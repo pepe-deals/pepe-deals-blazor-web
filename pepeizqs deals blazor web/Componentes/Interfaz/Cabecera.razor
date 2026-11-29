@@ -17,7 +17,6 @@
 @inject Servicios.TiendaNoOficial ServicioTiendasNoOficial
 @inject Servicios.Marketplace ServicioTiendasMarketplace
 @inject Servicios.Moneda ServicioMoneda
-@inject Servicios.Opciones ServicioOpciones
 
 @if (enseñarAlerta == true)
 {
@@ -597,13 +596,6 @@
                                                     </button>
                                                 }
 
-                                                @if (EnseñarOpciones() == true)
-                                                {
-                                                    <button @onclick="AlternarOpciones" style="font-size: 15px; width: 100%; text-align: right;">
-                                                        @DevolverOpcionesTexto()
-                                                    </button>
-                                                }
-
                                                 <hr style="margin: 5px 0px; border-top: var(--glaseadoCabeceraBorde) solid; opacity: 0.6;" />
 
                                                 @{
@@ -621,17 +613,78 @@
                             <NotAuthorized>
                                 <div style="display: flex; align-items: center; gap: 20px; margin-left: auto;">
                                     @*  @if (Herramientas.Bots.UserAgentEsBot(userAgent) == false)
-                                {
-                                    <a href="/login-steam" style="text-decoration: none; display: flex; justify-content: right;">
-                                        <img src="/imagenes/otros/loginsteam_1.webp" style="display: block; width: 85%;" />
-                                    </a>
-                                } *@
+                                    {
+                                        <a href="/login-steam" style="text-decoration: none; display: flex; justify-content: right;">
+                                            <img src="/imagenes/otros/loginsteam_1.webp" style="display: block; width: 85%;" />
+                                        </a>
+                                    } *@
 
-                                    <a class="boton-superior" href="/account/login" style="font-size: 15px;">
-                                        <div style="@GenerarEstilo("/account/login")">
-                                            @Herramientas.Idiomas.BuscarTexto(idioma, "Login", "Header")
-                                        </div>
-                                    </a>
+                                    <div class="menu-dropdown2">
+                                        <a @onclick="AbrirLogin" class="boton-superior" style="font-size: 15px; cursor: pointer;">
+                                            <div style="@GenerarEstilo("/account/login")">
+                                                @Herramientas.Idiomas.BuscarTexto(idioma, "Login", "Header")
+                                            </div>
+                                        </a>
+
+                                        @if (mostrarLoginDropdown == true)
+                                        {
+                                            <div class="menu-dropdown-contenido-derecha" style="min-width: 280px; top: 100%; left: 50%; right: auto; transform: translateX(-50%);">
+                                                @if (requiere2fa == false)
+                                                {
+                                                    <form @ref="formularioLogin" @onsubmit="LoginCabecera" @onsubmit:preventDefault="true" method="post" style="display: flex; flex-direction: column; gap: 10px; padding: 10px;">
+                                                        <input type="email" name="email" class="entrada-texto" autocomplete="username" required placeholder="@Herramientas.Idiomas.BuscarTexto(idioma, "String4", "Login")" />
+                                                        <input type="password" name="password" class="entrada-texto" autocomplete="current-password" required placeholder="@Herramientas.Idiomas.BuscarTexto(idioma, "String5", "Login")" />
+
+                                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                                            <div class="checkbox-caja">
+                                                                <input type="checkbox" class="checkbox-interior" name="rememberMe">
+                                                            </div>
+
+                                                            <div>
+                                                                @Herramientas.Idiomas.BuscarTexto(idioma, "String6", "Login")
+                                                            </div>
+                                                        </div>
+
+                                                        @if (string.IsNullOrEmpty(errorLogin) == false)
+                                                        {
+                                                            <div style="background-color: var(--fondoPeligro); padding: 10px; text-align: center;">@errorLogin</div>
+                                                        }
+
+                                                        <button type="submit" class="menu-dropdown-contenido-derecha-boton-login">
+                                                            @Herramientas.Idiomas.BuscarTexto(idioma, "String7", "Login")
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <form @key='"login2fa"' @ref="formulario2fa" @onsubmit="Login2faCabecera" @onsubmit:preventDefault="true" method="post" style="display: flex; flex-direction: column; gap: 10px; padding: 10px;">
+                                                        <div>@Herramientas.Idiomas.BuscarTexto(idioma, "String13", "Login")</div>
+
+                                                        <input type="text" name="codigo" class="entrada-texto" autocomplete="one-time-code" inputmode="numeric" maxlength="7" required />
+
+                                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                                            <div class="checkbox-caja">
+                                                                <input type="checkbox" class="checkbox-interior" name="rememberMachine">
+                                                            </div>
+
+                                                            <div>
+                                                                @Herramientas.Idiomas.BuscarTexto(idioma, "String14", "Login")
+                                                            </div>
+                                                        </div>
+
+                                                        @if (string.IsNullOrEmpty(errorLogin) == false)
+                                                        {
+                                                            <div style="background-color: var(--fondoPeligro); padding: 10px; text-align: center;">@errorLogin</div>
+                                                        }
+
+                                                        <button type="submit" class="menu-dropdown-contenido-derecha-boton-login">
+                                                            @Herramientas.Idiomas.BuscarTexto(idioma, "String7", "Login")
+                                                        </button>
+                                                    </form>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
 
                                     <a class="boton-superior" href="/account/register" style="font-size: 15px;">
                                         <div style="@GenerarEstilo("/account/register")">
@@ -2006,49 +2059,6 @@
 
     #endregion
 
-    #region Opciones
-
-    private bool EnseñarOpciones()
-    {
-        Uri enlace = new Uri(NavManager.Uri);
-        string enlaceTexto = enlace.AbsolutePath;
-
-        if (enlaceTexto == "/")
-        {
-            return true;
-        }
-        else if (enlaceTexto == "/wishlist")
-        {
-            return true;
-        }
-
-        return false;
-    }
-
-    private string DevolverOpcionesTexto()
-    {
-        Uri enlace = new Uri(NavManager.Uri);
-        string enlaceTexto = enlace.AbsolutePath;
-
-        if (enlaceTexto == "/")
-        {
-            return Herramientas.Idiomas.BuscarTexto(idioma, "String17", "Index");
-        }
-        else if (enlaceTexto == "/wishlist")
-        {
-            return Herramientas.Idiomas.BuscarTexto(idioma, "String12", "Wishlist");
-        }
-
-        return Herramientas.Idiomas.BuscarTexto(idioma, "String19", "Header");
-    }
-
-    private async Task AlternarOpciones()
-    {
-        ServicioOpciones.AlternarOpciones();
-    }
-
-    #endregion
-
     #region Deseados
 
     private async Task AbrirDeseado(MouseEventArgs e, string enlace)
@@ -2171,6 +2181,65 @@
                     BaseDatos.Recompensas.Historial.Insertar(usuarioId, monedasGanadas, "Daily", DateTime.Now)
                 );
             }
+        }
+    }
+
+    #endregion
+
+    #region Login
+
+    private string errorLogin = null;
+    private bool mostrarLoginDropdown = false;
+    private ElementReference formularioLogin;
+    private bool requiere2fa = false;
+    private ElementReference formulario2fa;
+
+    private void AbrirLogin()
+    {
+        mostrarLoginDropdown = !mostrarLoginDropdown;
+        requiere2fa = false;
+        errorLogin = null;
+    }
+
+    private async Task LoginCabecera()
+    {
+        errorLogin = null;
+
+        try
+        {
+            string estado = await moduloJs.InvokeAsync<string>("loginCabecera", formularioLogin);
+
+            if (estado == "2fa")
+            {
+                requiere2fa = true;
+            }
+            else if (estado == "error")
+            {
+                errorLogin = Herramientas.Idiomas.BuscarTexto(idioma, "String9", "Login");
+            }
+        }
+        catch
+        {
+            errorLogin = Herramientas.Idiomas.BuscarTexto(idioma, "String8", "Login");
+        }
+    }
+
+    private async Task Login2faCabecera()
+    {
+        errorLogin = null;
+
+        try
+        {
+            string estado = await moduloJs.InvokeAsync<string>("login2faCabecera", formulario2fa);
+
+            if (estado == "error")
+            {
+                errorLogin = Herramientas.Idiomas.BuscarTexto(idioma, "String9", "Login");
+            }
+        }
+        catch
+        {
+            errorLogin = Herramientas.Idiomas.BuscarTexto(idioma, "String8", "Login");
         }
     }
 

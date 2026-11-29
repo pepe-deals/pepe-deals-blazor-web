@@ -23,16 +23,7 @@
                 </div>
 
                 @{
-                    List<int> años = new List<int>();
-
-                    if (usuarioRegion == TiendaRegion.Europa)
-                    {
-                        años = juego.Historicos.Select(h => h.Fecha.Year).Distinct().Reverse().ToList();
-                    }
-                    else if (usuarioRegion == TiendaRegion.EstadosUnidos)
-                    {
-                        años = juego.HistoricosUS.Select(h => h.Fecha.Year).Distinct().Reverse().ToList();
-                    }
+                    List<int> años = ObtenerAños().Where(h => h.DRM == drmGrafico).Select(h => h.Fecha.Year).Distinct().OrderByDescending(a => a).ToList();
 
                     if (años?.Count > 0)
                     {
@@ -113,8 +104,13 @@
     {
         if (drmGrafico != JuegoDRM.NoEspecificado)
         {
-            añosMostrados.Add(añoGrafico);
-            añoGrafico = ObtenerAños().Select(h => h.Fecha.Year).Max();
+            List<int> añosDRM = ObtenerAños().Where(h => h.DRM == drmGrafico).Select(h => h.Fecha.Year).ToList();
+
+            if (añosDRM.Count > 0)
+            {
+                añoGrafico = añosDRM.Max();
+                añosMostrados.Add(añoGrafico);
+            }
 
             if (usuarioRegion == TiendaRegion.Europa)
             {

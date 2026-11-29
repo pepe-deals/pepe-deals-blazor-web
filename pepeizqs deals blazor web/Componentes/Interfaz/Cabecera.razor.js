@@ -138,3 +138,40 @@ function observarAlturaCabecera() {
 
     actualizar();
 }
+
+//Login
+let recordarSesion = false;
+
+async function enviarLogin(url, datos) {
+    const respuesta = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos)
+    });
+
+    if (!respuesta.ok) throw new Error(respuesta.status);
+
+    const { estado } = await respuesta.json();
+
+    if (estado === "ok") location.reload();
+
+    return estado;
+}
+
+export function loginCabecera(formulario) {
+    recordarSesion = formulario.elements.rememberMe.checked;
+
+    return enviarLogin("/account/login-cabecera", {
+        email: formulario.elements.email.value,
+        password: formulario.elements.password.value,
+        rememberMe: recordarSesion
+    });
+}
+
+export function login2faCabecera(formulario) {
+    return enviarLogin("/account/login2fa-cabecera", {
+        codigo: formulario.elements.codigo.value,
+        rememberMe: recordarSesion,
+        rememberMachine: formulario.elements.rememberMachine.checked
+    });
+}

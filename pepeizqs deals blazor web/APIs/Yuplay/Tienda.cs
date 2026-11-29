@@ -71,6 +71,7 @@ namespace APIs.Yuplay
 									nombre = nombre.Replace("(EU)", null);
 									nombre = nombre.Replace("(Steam)", null);
 									nombre = nombre.Replace("EU & NA", null);
+									nombre = nombre.Replace("EU  & US", null);
 									nombre = nombre.Trim();
 
 									string enlaceJuego = "https://www.yuplay.com" + producto.Enlace;

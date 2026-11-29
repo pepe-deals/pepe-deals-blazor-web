@@ -2807,7 +2807,7 @@ END DESC";
 				BaseDatos.Errores.Insertar.Mensaje("Juego DLCs", ex);
 			}
 
-			return new List<Juego>();
+			return null;
 		}
 
 		public static async Task<int> DLCsCantidad()

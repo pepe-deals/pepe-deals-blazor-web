@@ -166,37 +166,41 @@
 			{
 				foreach (var bundle in bundlesActuales)
 				{
-					<button @key="bundle.Id" @onclick="@(e => SeleccionarBundle(e, bundle))" class="boton-bundle">
-						<div style="width: 100%; text-align: center; height: 100%; display: flex; flex-direction: column; gap: 15px;">
-							@if (bundle.BundleTipo == Bundles2.BundleTipo.HumbleBundle)
-							{
-								<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(bundle.ImagenNoticia, 395, 222)" class="boton-bundle-imagen" alt="@bundle.Nombre" loading="lazy" />
-							}
-							else
-							{
-								<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(bundle.Imagen, 395, 222)" class="boton-bundle-imagen" alt="@bundle.Nombre" loading="lazy" />
-							}
+					string textoTooltip = bundle.Nombre + " • " + Bundles2.BundlesCargar.DevolverBundle(bundle.BundleTipo).Tienda;
 
-							@if (bundle.FechaEmpieza.AddDays(60) > bundle.FechaTermina)
-							{
-								<div style="text-align: center;">
-									<span class="contador-bundle-caja" hidden>
-										<span style="display: flex; align-items: center; gap: 20px; justify-content: center;">
-											<img src="@Bundles2.BundlesCargar.DevolverBundle(bundle.BundleTipo).ImagenIcono" style="width: 20px; height: 20px; display: block;" alt="@Bundles2.BundlesCargar.DevolverBundle(bundle.BundleTipo).Nombre" loading="lazy" />
+					<div class="tooltip-juego" data-tooltip="@textoTooltip">
+						<button @key="bundle.Id" @onclick="@(e => SeleccionarBundle(e, bundle))" class="boton-bundle">
+							<div style="width: 100%; text-align: center; height: 100%; display: flex; flex-direction: column; gap: 15px;">
+								@if (bundle.BundleTipo == Bundles2.BundleTipo.HumbleBundle)
+								{
+									<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(bundle.ImagenNoticia, 395, 222)" class="boton-bundle-imagen" alt="@bundle.Nombre" loading="lazy" />
+								}
+								else
+								{
+									<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(bundle.Imagen, 395, 222)" class="boton-bundle-imagen" alt="@bundle.Nombre" loading="lazy" />
+								}
 
-											<span class="contador-bundle" data-fin="@bundle.FechaTermina.ToUniversalTime().ToString("o")"></span>
+								@if (bundle.FechaEmpieza.AddDays(60) > bundle.FechaTermina)
+								{
+									<div style="text-align: center;">
+										<span class="contador-bundle-caja" hidden>
+											<span style="display: flex; align-items: center; gap: 20px; justify-content: center;">
+												<img src="@Bundles2.BundlesCargar.DevolverBundle(bundle.BundleTipo).ImagenIcono" style="width: 20px; height: 20px; display: block;" alt="@Bundles2.BundlesCargar.DevolverBundle(bundle.BundleTipo).Nombre" loading="lazy" />
+
+												<span class="contador-bundle" data-fin="@bundle.FechaTermina.ToUniversalTime().ToString("o")"></span>
+											</span>
 										</span>
-									</span>
-								</div>
-							}
-							else
-							{
-								<div style="display: flex; align-items: center; gap: 20px; justify-content: center; padding: 8px;">
-									<img src="@Bundles2.BundlesCargar.DevolverBundle(bundle.BundleTipo).ImagenIcono" style="width: 20px; height: 20px; display: block;" alt="@Bundles2.BundlesCargar.DevolverBundle(bundle.BundleTipo).Nombre" loading="lazy" />
-								</div>
-							}
-						</div>
-					</button>
+									</div>
+								}
+								else
+								{
+									<div style="display: flex; align-items: center; gap: 20px; justify-content: center; padding: 8px;">
+										<img src="@Bundles2.BundlesCargar.DevolverBundle(bundle.BundleTipo).ImagenIcono" style="width: 20px; height: 20px; display: block;" alt="@Bundles2.BundlesCargar.DevolverBundle(bundle.BundleTipo).Nombre" loading="lazy" />
+									</div>
+								}
+							</div>
+						</button>
+					</div>
 				}
 			}
 		</div>

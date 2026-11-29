@@ -32,7 +32,7 @@
         {
             <div style="display: flex; justify-items: center; justify-content: center;">
                 <div class="pepe-video-contenedor">
-                    <video id="reproductor" style="width: 100%; height: calc(100vh - 190px); max-height: 900px;" @onclick="() => AlternarPlay()" @onplay="EjecutarVideo">
+                    <video id="reproductor" style="width: 100%; height: calc(100vh - 190px); max-height: 900px;" @onclick="() => AlternarPlay()" @onplay="EjecutarVideo" @onended="VideoTerminado">
                         <source src="@mediaMostrar" />
                     </video>
 
@@ -378,7 +378,13 @@
 
     private void EjecutarVideo()
     {
+        estaReproduciendo = true;
         mediaMostrarCaptura = null;
+    }
+
+    private void VideoTerminado()
+    {
+        estaReproduciendo = false;
     }
 
     #region Video

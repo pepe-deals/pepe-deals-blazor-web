@@ -194,6 +194,20 @@
         background: rgba(99, 102, 241, .15);
     }
 
+    .menu-dropdown-contenido-derecha button.menu-dropdown-contenido-derecha-boton-login {
+        font-size: 16px;
+        text-align: center;
+        background-color: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.1);
+        transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+        .menu-dropdown-contenido-derecha button.menu-dropdown-contenido-derecha-boton-login:hover {
+            transform: scale(1.02);
+            background-color: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.2);
+        }
+
 .resultados-busqueda {
     opacity: 0;
     transform: translateY(-8px);

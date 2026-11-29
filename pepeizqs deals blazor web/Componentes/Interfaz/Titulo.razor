@@ -207,18 +207,6 @@
 			}
 		</script>
 	}
-	else if (tipo == Tipo.UltimasActualizaciones)
-	{
-		<script type="application/ld+json">
-			{
-				"@@context": "https://schema.org",
-				"@@type": "BreadcrumbList",
-				"itemListElement": [
-				@((MarkupString)contenidoJsonUltimasActualizaciones)
-				]
-			}
-		</script>
-	}
 </HeadContent>
 
 	@code {
@@ -465,8 +453,7 @@
 		Streaming,
 		Suscripciones,
 		UltimasNoticias,
-		UltimosAñadidos,
-		UltimasActualizaciones
+		UltimosAñadidos
 	}
 
 	protected override void OnInitialized()
@@ -737,14 +724,6 @@
 			titulo ??= Herramientas.Idiomas.BuscarTexto(idioma, "Title", "LastAdded");
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String1", "LastAdded");
 			enlace ??= "https://" + dominio + "/last-added/";
-			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywords;
-		}
-		else if (tipo == Tipo.UltimasActualizaciones)
-		{
-			titulo ??= Herramientas.Idiomas.BuscarTexto(idioma, "Title", "LastUpdates");
-			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String1", "LastUpdates");
-			enlace ??= "https://" + dominio + "/last-news/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
 			keywords2 ??= keywords;
 		}

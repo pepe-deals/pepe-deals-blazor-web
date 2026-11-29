@@ -204,7 +204,6 @@ builder.Services.AddScoped<Servicios.Avisos>();
 builder.Services.AddScoped<Servicios.TiendaNoOficial>();
 builder.Services.AddScoped<Servicios.Marketplace>();
 builder.Services.AddScoped<Servicios.Moneda>();
-builder.Services.AddScoped<Servicios.Opciones>();
 builder.Services.AddScoped<Servicios.DiseñoBundle>();
 
 #endregion
@@ -524,7 +523,7 @@ app.Use(async (contexto, siguiente) =>
 	}
 
 	// Redireccionar HTTP a HTTPS
-#nullable disable
+	#nullable disable
 
 	string piscinaApp = builder.Configuration.GetValue<string>("PoolWeb:Contenido");
 	string piscinaUsada = Environment.GetEnvironmentVariable("APP_POOL_ID", EnvironmentVariableTarget.Process);
@@ -735,6 +734,29 @@ app.MapControllers();
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
+
+#region Login Cabecera
+
+app.MapPost("/account/login-cabecera", async (LoginCabeceraDatos datos, SignInManager<Usuario> signInManager) =>
+{
+	var resultado = await signInManager.PasswordSignInAsync(datos.Email ?? "", datos.Password ?? "", datos.RememberMe, lockoutOnFailure: true);
+
+	string estado = resultado.Succeeded ? "ok" : resultado.RequiresTwoFactor ? "2fa" : "error";
+
+	return Results.Ok(new { estado });
+});
+
+
+app.MapPost("/account/login2fa-cabecera", async (LoginCabecera2faDatos datos, SignInManager<Usuario> signInManager) =>
+{
+	string codigo = (datos.Codigo ?? "").Replace(" ", "").Replace("-", "");
+
+	var resultado = await signInManager.TwoFactorAuthenticatorSignInAsync(codigo, datos.RememberMe, datos.RememberMachine);
+
+	return Results.Ok(new { estado = resultado.Succeeded ? "ok" : "error" });
+});
+
+#endregion
 
 #region Extension
 
@@ -1188,5 +1210,12 @@ public static class BloqueoTemporalIps
 
 	public static void Verificar(string ip) => ipsConDesafio.TryRemove(ip, out _);
 }
+
+#endregion
+
+#region Login Cabecera
+
+public record LoginCabeceraDatos(string Email, string Password, bool RememberMe);
+public record LoginCabecera2faDatos(string Codigo, bool RememberMe, bool RememberMachine);
 
 #endregion

@@ -12,7 +12,6 @@
 @using Tiendas2
 
 @inject IConfiguration Configuracion
-@inject Servicios.Opciones ServicioOpciones
 
 @{
 	#nullable disable
@@ -207,6 +206,22 @@
 													 @onmouseleave="@(e => CerrarAlSalirDelMenu("destacado", destacadoActual?.Juego?.Id ?? 0, drmDeseado))"
 													 class="destacado-dropdown-caja" style="position: absolute; right: 0; background-color: @destacadoActual?.Color; border: 1px solid rgba(255, 255, 255, 0.2); z-index: 1000; overflow: hidden; display: flex; flex-direction: column;">
 
+													<button @onclick="MostrarOcultarOpcionesDestacados"
+															style="width: 100%; padding: 10px 15px; text-align: left; border: 1px solid rgba(255, 255, 255, 0.1); cursor: pointer; background-color: var(--fondoBotonPequeño); transition: background-color 0.2s;"
+															onmouseover="this.style.backgroundColor='var(--fondoBotonPequeñoHover)'"
+															onmouseout="this.style.backgroundColor='var(--fondoBotonPequeño)'">
+														<div style="display: flex; align-items: center; gap: 10px; justify-content: right;">
+															<span style="color: var(--colorTexto); font-size: 16px;">
+																@Herramientas.Idiomas.BuscarTexto(idioma, "String18", "Index")
+															</span>
+															<div style="width: 20px; height: 20px; display: flex;">
+																<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="fill: var(--colorTexto); transform: rotate(@(usuarioEncimaOpcionesNoticias == true ? "180deg" : "0deg")); transition: transform 0.2s;">
+																	<path fill="var(--colorTexto)" d="M259.1 73.5C262.1 58.7 275.2 48 290.4 48L350.2 48C365.4 48 378.5 58.7 381.5 73.5L396 143.5C410.1 149.5 423.3 157.2 435.3 166.3L503.1 143.8C517.5 139 533.3 145 540.9 158.2L570.8 210C578.4 223.2 575.7 239.8 564.3 249.9L511 297.3C511.9 304.7 512.3 312.3 512.3 320C512.3 327.7 511.8 335.3 511 342.7L564.4 390.2C575.8 400.3 578.4 417 570.9 430.1L541 481.9C533.4 495 517.6 501.1 503.2 496.3L435.4 473.8C423.3 482.9 410.1 490.5 396.1 496.6L381.7 566.5C378.6 581.4 365.5 592 350.4 592L290.6 592C275.4 592 262.3 581.3 259.3 566.5L244.9 496.6C230.8 490.6 217.7 482.9 205.6 473.8L137.5 496.3C123.1 501.1 107.3 495.1 99.7 481.9L69.8 430.1C62.2 416.9 64.9 400.3 76.3 390.2L129.7 342.7C128.8 335.3 128.4 327.7 128.4 320C128.4 312.3 128.9 304.7 129.7 297.3L76.3 249.8C64.9 239.7 62.3 223 69.8 209.9L99.7 158.1C107.3 144.9 123.1 138.9 137.5 143.7L205.3 166.2C217.4 157.1 230.6 149.5 244.6 143.4L259.1 73.5zM320.3 400C364.5 399.8 400.2 363.9 400 319.7C399.8 275.5 363.9 239.8 319.7 240C275.5 240.2 239.8 276.1 240 320.3C240.2 364.5 276.1 400.2 320.3 400z" />
+																</svg>
+															</div>
+														</div>
+													</button>
+
 													@if (destacadoActual?.DeseadoImportado == false)
 													{
 														<button @onclick="@(async e => { await CambiarEstadoDeseado(e, usuarioId, destacadoActual, drmDeseado); })"
@@ -350,6 +365,19 @@ else
 					}
 				}
 			</div>
+
+			@if (string.IsNullOrEmpty(usuarioId) == false)
+			{
+				<div class="tooltip-juego" style="margin-left: 30px;" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String25", "Index")">
+					<button @onclick="MostrarOcultarOpcionesNoticias" @onmouseenter="_ => usuarioEncimaOpcionesNoticias = true" @onmouseleave="_ => usuarioEncimaOpcionesNoticias = false" style="background-color: transparent; border: 0px;">
+						<div style="width: 24px; height: 24px;">
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="fill: var(--colorTexto); transform: rotate(@(usuarioEncimaOpcionesNoticias == true ? "180deg" : "0deg")); transition: transform 0.2s;">
+								<path fill="var(--colorTexto)" d="M259.1 73.5C262.1 58.7 275.2 48 290.4 48L350.2 48C365.4 48 378.5 58.7 381.5 73.5L396 143.5C410.1 149.5 423.3 157.2 435.3 166.3L503.1 143.8C517.5 139 533.3 145 540.9 158.2L570.8 210C578.4 223.2 575.7 239.8 564.3 249.9L511 297.3C511.9 304.7 512.3 312.3 512.3 320C512.3 327.7 511.8 335.3 511 342.7L564.4 390.2C575.8 400.3 578.4 417 570.9 430.1L541 481.9C533.4 495 517.6 501.1 503.2 496.3L435.4 473.8C423.3 482.9 410.1 490.5 396.1 496.6L381.7 566.5C378.6 581.4 365.5 592 350.4 592L290.6 592C275.4 592 262.3 581.3 259.3 566.5L244.9 496.6C230.8 490.6 217.7 482.9 205.6 473.8L137.5 496.3C123.1 501.1 107.3 495.1 99.7 481.9L69.8 430.1C62.2 416.9 64.9 400.3 76.3 390.2L129.7 342.7C128.8 335.3 128.4 327.7 128.4 320C128.4 312.3 128.9 304.7 129.7 297.3L76.3 249.8C64.9 239.7 62.3 223 69.8 209.9L99.7 158.1C107.3 144.9 123.1 138.9 137.5 143.7L205.3 166.2C217.4 157.1 230.6 149.5 244.6 143.4L259.1 73.5zM320.3 400C364.5 399.8 400.2 363.9 400 319.7C399.8 275.5 363.9 239.8 319.7 240C275.5 240.2 239.8 276.1 240 320.3C240.2 364.5 276.1 400.2 320.3 400z" />
+							</svg>
+						</div>
+					</button>
+				</div>
+			}
 		</div>
 
 		<div class="cuerpo-ancho" style="display: flex; flex-direction: column; @(noticias.Count > 3 ? "margin-top: 30px;" : "margin-top: 20px;")">
@@ -412,6 +440,19 @@ else
 				</button>
 			}
 		</div>
+
+		@if (string.IsNullOrEmpty(usuarioId) == false)
+		{
+			<div class="tooltip-juego" style="margin-left: 30px;" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String19", "Index")">
+				<button @onclick="MostrarOcultarOpcionesMinimos" @onmouseenter="_ => usuarioEncimaOpcionesMinimos = true" @onmouseleave="_ => usuarioEncimaOpcionesMinimos = false" style="background-color: transparent; border: 0px;">
+					<div style="width: 24px; height: 24px;">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="fill: var(--colorTexto); transform: rotate(@(usuarioEncimaOpcionesMinimos == true ? "180deg" : "0deg")); transition: transform 0.2s;">
+							<path fill="var(--colorTexto)" d="M259.1 73.5C262.1 58.7 275.2 48 290.4 48L350.2 48C365.4 48 378.5 58.7 381.5 73.5L396 143.5C410.1 149.5 423.3 157.2 435.3 166.3L503.1 143.8C517.5 139 533.3 145 540.9 158.2L570.8 210C578.4 223.2 575.7 239.8 564.3 249.9L511 297.3C511.9 304.7 512.3 312.3 512.3 320C512.3 327.7 511.8 335.3 511 342.7L564.4 390.2C575.8 400.3 578.4 417 570.9 430.1L541 481.9C533.4 495 517.6 501.1 503.2 496.3L435.4 473.8C423.3 482.9 410.1 490.5 396.1 496.6L381.7 566.5C378.6 581.4 365.5 592 350.4 592L290.6 592C275.4 592 262.3 581.3 259.3 566.5L244.9 496.6C230.8 490.6 217.7 482.9 205.6 473.8L137.5 496.3C123.1 501.1 107.3 495.1 99.7 481.9L69.8 430.1C62.2 416.9 64.9 400.3 76.3 390.2L129.7 342.7C128.8 335.3 128.4 327.7 128.4 320C128.4 312.3 128.9 304.7 129.7 297.3L76.3 249.8C64.9 239.7 62.3 223 69.8 209.9L99.7 158.1C107.3 144.9 123.1 138.9 137.5 143.7L205.3 166.2C217.4 157.1 230.6 149.5 244.6 143.4L259.1 73.5zM320.3 400C364.5 399.8 400.2 363.9 400 319.7C399.8 275.5 363.9 239.8 319.7 240C275.5 240.2 239.8 276.1 240 320.3C240.2 364.5 276.1 400.2 320.3 400z" />
+						</svg>
+					</div>
+				</button>
+			</div>
+		}
 	</div>
 
 	<div class="portada-espacio" style="max-width: 1000px; width: 100vw; margin-top: 20px;">
@@ -455,6 +496,13 @@ else
 									tiendaJuego = juego.Juego.PreciosHistoricosNoOficialesEU[0].Tienda;
 									tiendaTipo = TiendaTipo.NoOficial;
 								}
+
+								if (juego.Juego.PreciosHistoricosMarketplacesEU?.Count > 0)
+								{
+									drmJuego = juego.Juego.PreciosHistoricosMarketplacesEU[0].DRM;
+									tiendaJuego = juego.Juego.PreciosHistoricosMarketplacesEU[0].Tienda;
+									tiendaTipo = TiendaTipo.Marketplace;
+								}
 							}
 							else if (usuarioRegion == TiendaRegion.EstadosUnidos)
 							{
@@ -470,6 +518,13 @@ else
 									drmJuego = juego.Juego.PreciosHistoricosNoOficialesUS[0].DRM;
 									tiendaJuego = juego.Juego.PreciosHistoricosNoOficialesUS[0].Tienda;
 									tiendaTipo = TiendaTipo.NoOficial;
+								}
+
+								if (juego.Juego.PreciosHistoricosMarketplacesUS?.Count > 0)
+								{
+									drmJuego = juego.Juego.PreciosHistoricosMarketplacesUS[0].DRM;
+									tiendaJuego = juego.Juego.PreciosHistoricosMarketplacesUS[0].Tienda;
+									tiendaTipo = TiendaTipo.Marketplace;
 								}
 							}
 
@@ -617,14 +672,14 @@ else
 	</div>	
 }
 
-@if (mostrarOpciones == true)
+@if (mostrarOpcionesDestacados == true)
 {
 	<div class="opciones-panel">
 		<div style="max-width: 800px; width: 100%; background-color: var(--fondoSubcabecera); border: 2px solid var(--fondoSubcabecera); margin: 20px auto; overflow-y: scroll; scrollbar-color: var(--fondoCodigo) var(--fondoOscuro); border-radius: 20px; box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);">
 			<div style="position: relative; display: flex; align-items: center; gap: 30px; padding: 20px 30px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); position: sticky;">
-				<button @onclick="MostrarOcultarOpciones" @onmouseenter="_ => usuarioEncimaOpciones = true" @onmouseleave="_ => usuarioEncimaOpciones = false" style="@(usuarioEncimaOpciones == true ? "background: var(--fondoBotonPequeñoHover);" : "background: var(--fondoBotonPequeño);") padding: 8px 10px; border: 0px; position: absolute;">
+				<button @onclick="MostrarOcultarOpcionesDestacados" @onmouseenter="_ => usuarioEncimaOpcionesDestacados = true" @onmouseleave="_ => usuarioEncimaOpcionesDestacados = false" style="@(usuarioEncimaOpcionesDestacados == true ? "background: var(--fondoBotonPequeñoHover);" : "background: var(--fondoBotonPequeño);") padding: 8px 10px; border: 0px; position: absolute;">
 					<div style="width: 24px; height: 24px;">
-						<svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="fill: var(--colorTexto); transform: rotate(@(usuarioEncimaOpciones == true ? "180deg" : "0deg")); transition: transform 0.2s;">
+						<svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="fill: var(--colorTexto); transform: rotate(@(usuarioEncimaOpcionesDestacados == true ? "180deg" : "0deg")); transition: transform 0.2s;">
 							<path d="M183.1 137.4C170.6 124.9 150.3 124.9 137.8 137.4C125.3 149.9 125.3 170.2 137.8 182.7L275.2 320L137.9 457.4C125.4 469.9 125.4 490.2 137.9 502.7C150.4 515.2 170.7 515.2 183.2 502.7L320.5 365.3L457.9 502.6C470.4 515.1 490.7 515.1 503.2 502.6C515.7 490.1 515.7 469.8 503.2 457.3L365.8 320L503.1 182.6C515.6 170.1 515.6 149.8 503.1 137.3C490.6 124.8 470.3 124.8 457.8 137.3L320.5 274.7L183.1 137.4z" />
 						</svg>
 					</div>
@@ -632,321 +687,348 @@ else
 
 				<div style="display: flex; flex-direction: column; gap: 5px; width: 100%; align-items: center;">
 					<div style="font-size: 20px;">
-						@Herramientas.Idiomas.BuscarTexto(idioma, "String17", "Index")
-					</div>
-
-					<div style="display: flex; align-items: center; gap: 15px;">
-						<button @onclick="(e) => EnseñarPestañasOpciones(0)" class="boton-pequeño" style="background: transparent; width: fit-content; font-size: 15px; box-shadow: none; color: var(--colorEnlace); @(mostrarPestañaDestacados == true ? "border-bottom: 2px solid var(--colorEnlace);" : "")">
-							@Herramientas.Idiomas.BuscarTexto(idioma, "String18", "Index")
-						</button>
-
-						<button @onclick="(e) => EnseñarPestañasOpciones(1)" class="boton-pequeño" style="background: transparent; width: fit-content; font-size: 15px; box-shadow: none; color: var(--colorEnlace); @(mostrarPestañaNoticias == true ? "border-bottom: 2px solid var(--colorEnlace);" : "")">
-							@Herramientas.Idiomas.BuscarTexto(idioma, "String25", "Index")
-						</button>
-
-						<button @onclick="(e) => EnseñarPestañasOpciones(2)" class="boton-pequeño" style="background: transparent; width: fit-content; font-size: 15px; box-shadow: none; color: var(--colorEnlace); @(mostrarPestañaMinimos == true ? "border-bottom: 2px solid var(--colorEnlace);" : "")">
-							@Herramientas.Idiomas.BuscarTexto(idioma, "String19", "Index")
-						</button>
+						@Herramientas.Idiomas.BuscarTexto(idioma, "String18", "Index")
 					</div>
 				</div>
 			</div>
 
 			<div style="display: flex; flex-direction: column; gap: 30px; padding: 20px;">
-				@if (mostrarPestañaDestacados == true)
-				{
-					<div style="border-radius: 10px;">
-						<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
-							@Herramientas.Idiomas.BuscarTexto(idioma, "String20", "Index")
-						</div>
-
-						<div style="display: flex; flex-direction: column; gap: 5px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
-							<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px;  box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
-								<div class="checkbox-caja">
-									<input type="checkbox" class="checkbox-interior" checked="@ocultarJuegosUsuarioSteamDestacados" @onchange="OcultarJuegosUsuarioSteamDestacados">
-								</div>
-
-								<div>
-									@Herramientas.Idiomas.BuscarTexto(idioma, "String23", "Index")
-								</div>
-							</div>
-
-							<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
-								<div class="checkbox-caja">
-									<input type="checkbox" class="checkbox-interior" checked="@ocultarJuegosBundlesDestacados" @onchange="OcultarJuegosBundlesDestacados">
-								</div>
-
-								<div style="width: 100%;">
-									@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String33", "Index"), cantidadMesesOcultarBundlesDestacados)
-								</div>
-
-								@if (ocultarJuegosBundlesDestacados == "checked")
-								{
-									<div style="background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid var(--glaseadoBorde); padding: 10px 15px;">
-										<input type="range" min="6" max="36" step="6" list="bundlesmeses" @bind-value="cantidadMesesOcultarBundlesDestacados" @bind-value:event="oninput" @bind-value:after="CambiarMesesOcultarBundlesDestacados"/>
-
-										<datalist id="bundlesmeses">
-											<option value="6" label="6"></option>
-											<option value="12" label="12"></option>
-											<option value="18" label="18"></option>
-											<option value="24" label="24"></option>
-											<option value="30" label="30"></option>
-											<option value="36" label="36"></option>
-										</datalist>
-									</div>
-								}
-							</div>
-
-							<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
-								<div class="checkbox-caja">
-									<input type="checkbox" class="checkbox-interior" checked="@ocultarJuegosGratisDestacados" @onchange="OcultarJuegosGratisDestacados">
-								</div>
-
-								<div>
-									@Herramientas.Idiomas.BuscarTexto(idioma, "String34", "Index")
-								</div>
-							</div>
-
-							<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
-								<div class="checkbox-caja">
-									<input type="checkbox" class="checkbox-interior" checked="@ocultarJuegosSuscripcionesDestacados" @onchange="OcultarJuegosSuscripcionesDestacados">
-								</div>
-
-								<div style="width: 100%;">
-									@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String35", "Index"), cantidadMesesOcultarSuscripcionesDestacados)
-								</div>
-
-								@if (ocultarJuegosSuscripcionesDestacados == "checked")
-								{
-									<div style="background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid var(--glaseadoBorde); padding: 10px 15px;">
-										<input type="range" min="6" max="36" step="6" list="suscripcionesmeses" @bind-value="cantidadMesesOcultarSuscripcionesDestacados" @bind-value:event="oninput" @bind-value:after="CambiarMesesOcultarSuscripcionesDestacados"/>
-
-										<datalist id="suscripcionesmeses">
-											<option value="6" label="6"></option>
-											<option value="12" label="12"></option>
-											<option value="18" label="18"></option>
-											<option value="24" label="24"></option>
-											<option value="30" label="30"></option>
-											<option value="36" label="36"></option>
-										</datalist>
-									</div>
-								}
-							</div>
-						</div>
+				<div style="border-radius: 10px;">
+					<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
+						@Herramientas.Idiomas.BuscarTexto(idioma, "String20", "Index")
 					</div>
 
-					<div style="border-radius: 10px;">
-						<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
-							@Herramientas.Idiomas.BuscarTexto(idioma, "String36", "Index")
-						</div>
+					<div style="display: flex; flex-direction: column; gap: 5px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+						<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px;  box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+							<div class="checkbox-caja">
+								<input type="checkbox" class="checkbox-interior" checked="@ocultarJuegosUsuarioSteamDestacados" @onchange="OcultarJuegosUsuarioSteamDestacados">
+							</div>
 
-						<div style="display: flex; flex-direction: column; gap: 5px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
-							<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
-								<div style="width: 100%;">
-									@Herramientas.Idiomas.BuscarTexto(idioma, "String32", "Index")
-								</div>
-
-								<div>
-									@minimoReseñasDestacados
-								</div>
-
-								<div style="background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid var(--glaseadoBorde); padding: 10px 15px;">
-									<input type="range" min="1000" max="5000" step="1000" list="minimoresenas" @bind-value="minimoReseñasDestacados" @bind-value:event="oninput" @bind-value:after="CambiarMinimoReseñasDestacados" />
-
-									<datalist id="minimoresenas">
-										<option value="1000" label="1000"></option>
-										<option value="2000" label="2000"></option>
-										<option value="3000" label="3000"></option>
-										<option value="4000" label="4000"></option>
-										<option value="5000" label="5000"></option>
-									</datalist>
-								</div>
+							<div>
+								@Herramientas.Idiomas.BuscarTexto(idioma, "String23", "Index")
 							</div>
 						</div>
-					</div>
-				}
-				
-				@if (mostrarPestañaNoticias == true)
-				{
-					<div style="border-radius: 10px;">
-						<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
-							@Herramientas.Idiomas.BuscarTexto(idioma, "String26", "Index") (@noticiasDias)
-						</div>
 
-						<div style="display: flex; flex-direction: column; gap: 5px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
-							<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+						<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+							<div class="checkbox-caja">
+								<input type="checkbox" class="checkbox-interior" checked="@ocultarJuegosBundlesDestacados" @onchange="OcultarJuegosBundlesDestacados">
+							</div>
+
+							<div style="width: 100%;">
+								@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String33", "Index"), cantidadMesesOcultarBundlesDestacados)
+							</div>
+
+							@if (ocultarJuegosBundlesDestacados == "checked")
+							{
 								<div style="background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid var(--glaseadoBorde); padding: 10px 15px;">
-									<input type="range" min="1" max="7" step="1" list="diasnoticias" @bind-value="noticiasDias" @bind-value:event="oninput" @bind-value:after="CambiarNoticiasDias" />
+									<input type="range" min="6" max="36" step="6" list="bundlesmeses" @bind-value="cantidadMesesOcultarBundlesDestacados" @bind-value:event="oninput" @bind-value:after="CambiarMesesOcultarBundlesDestacados" />
 
-									<datalist id="diasnoticias">
-										<option value="1" label="1"></option>
-										<option value="2" label="2"></option>
-										<option value="3" label="3"></option>
-										<option value="4" label="4"></option>
-										<option value="5" label="5"></option>
+									<datalist id="bundlesmeses">
 										<option value="6" label="6"></option>
-										<option value="7" label="7"></option>
+										<option value="12" label="12"></option>
+										<option value="18" label="18"></option>
+										<option value="24" label="24"></option>
+										<option value="30" label="30"></option>
+										<option value="36" label="36"></option>
 									</datalist>
 								</div>
-								
-								<div style="width: 100%; font-size: 14px;">
-									@Herramientas.Idiomas.BuscarTexto(idioma, "String27", "Index")
-								</div>
-							</div>
-						</div>
-					</div>
-				}
-				
-				@if (mostrarPestañaMinimos == true)
-				{
-					<div style="border-radius: 10px;">
-						<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
-							@Herramientas.Idiomas.BuscarTexto(idioma, "String20", "Index")
+							}
 						</div>
 
-						<div style="display: flex; flex-direction: column; gap: 5px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
-							<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
-								<div class="checkbox-caja">
-									<input type="checkbox" class="checkbox-interior" checked="@ocultarJuegosUsuarioSteamMinimos" @onchange="OcultarJuegosUsuarioSteamMinimos">
-								</div>
-
-								<div>
-									@Herramientas.Idiomas.BuscarTexto(idioma, "String23", "Index")
-								</div>
+						<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+							<div class="checkbox-caja">
+								<input type="checkbox" class="checkbox-interior" checked="@ocultarJuegosGratisDestacados" @onchange="OcultarJuegosGratisDestacados">
 							</div>
 
-							<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
-								<div class="checkbox-caja">
-									<input type="checkbox" class="checkbox-interior" checked="@ocultarJuegosUsuarioGogMinimos" @onchange="OcultarJuegosUsuarioGog">
-								</div>
-
-								<div>
-									@Herramientas.Idiomas.BuscarTexto(idioma, "String24", "Index")
-								</div>
+							<div>
+								@Herramientas.Idiomas.BuscarTexto(idioma, "String34", "Index")
 							</div>
 						</div>
-					</div>
 
-					<div style="border-radius: 10px;">
-						<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
-							@Herramientas.Idiomas.BuscarTexto(idioma, "String36", "Index")
-						</div>
+						<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+							<div class="checkbox-caja">
+								<input type="checkbox" class="checkbox-interior" checked="@ocultarJuegosSuscripcionesDestacados" @onchange="OcultarJuegosSuscripcionesDestacados">
+							</div>
 
-						<div style="display: flex; flex-direction: column; gap: 5px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
-							<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
-								<div style="width: 100%;">
-									@Herramientas.Idiomas.BuscarTexto(idioma, "String32", "Index")
-								</div>
+							<div style="width: 100%;">
+								@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String35", "Index"), cantidadMesesOcultarSuscripcionesDestacados)
+							</div>
 
-								<div>
-									@minimoReseñasMinimos
-								</div>
-
+							@if (ocultarJuegosSuscripcionesDestacados == "checked")
+							{
 								<div style="background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid var(--glaseadoBorde); padding: 10px 15px;">
-									<input type="range" min="100" max="1000" step="100" list="minimoresenas" @bind-value="minimoReseñasMinimos" @bind-value:event="oninput" @bind-value:after="CambiarMinimoReseñasMinimos" />
+									<input type="range" min="6" max="36" step="6" list="suscripcionesmeses" @bind-value="cantidadMesesOcultarSuscripcionesDestacados" @bind-value:event="oninput" @bind-value:after="CambiarMesesOcultarSuscripcionesDestacados" />
 
-									<datalist id="minimoresenas">
-										<option value="100" label="100"></option>
-										<option value="200" label="200"></option>
-										<option value="300" label="300"></option>
-										<option value="400" label="400"></option>
-										<option value="500" label="500"></option>
-										<option value="600" label="600"></option>
-										<option value="700" label="700"></option>
-										<option value="800" label="800"></option>
-										<option value="900" label="900"></option>
-										<option value="1000" label="1000"></option>
+									<datalist id="suscripcionesmeses">
+										<option value="6" label="6"></option>
+										<option value="12" label="12"></option>
+										<option value="18" label="18"></option>
+										<option value="24" label="24"></option>
+										<option value="30" label="30"></option>
+										<option value="36" label="36"></option>
 									</datalist>
 								</div>
+							}
+						</div>
+					</div>
+				</div>
+
+				<div style="border-radius: 10px;">
+					<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
+						@Herramientas.Idiomas.BuscarTexto(idioma, "String36", "Index")
+					</div>
+
+					<div style="display: flex; flex-direction: column; gap: 5px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+						<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+							<div style="width: 100%;">
+								@Herramientas.Idiomas.BuscarTexto(idioma, "String32", "Index")
 							</div>
 
-							<div style="background-color: var(--fondoSubsubcabecera); display: flex; flex-direction: column; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
-								<div>
-									@Herramientas.Idiomas.BuscarTexto(idioma, "String21", "Index")
-								</div>
-
-								<hr/>
-
-								<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px;">
-									@foreach (var drm in drms)
-									{
-										string iconoDRM = string.Empty;
-										string nombreDRM = string.Empty;
-
-										foreach (var drm2 in JuegoDRM2.GenerarListado())
-										{
-											if (drm2.Id == drm.DRMId)
-											{
-												iconoDRM = drm2.Imagen;
-												nombreDRM = drm2.Nombre;
-											}
-										}
-
-										<div style="display: flex; align-items: center;" title="@nombreDRM">
-											<div class="checkbox-caja">
-												<input type="checkbox" class="checkbox-interior" checked="@drm.Checkbox" @onchange="@(e => EnseñarJuegosDRM(e, drm.DRMId))">
-											</div>
-
-											@if (drm.DRMId != JuegoDRM.DRMFree)
-											{
-												<div style="margin-left: 20px;">
-													<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(iconoDRM)" style="max-width: 24px; max-height: 24px; display: block;" title="@nombreDRM" loading="lazy" />
-												</div>
-											}
-											else
-											{
-												<div style="margin-left: 20px;">
-													<label style="font-size: 10px; max-width: 24px; text-align: center; display: block; line-height: 16px;">@nombreDRM</label>
-												</div>
-											}
-										</div>
-									}
-								</div>
+							<div>
+								@minimoReseñasDestacados
 							</div>
 
-							<div style="background-color: var(--fondoSubsubcabecera); display: flex; flex-direction: column; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
-								<div>
-									@Herramientas.Idiomas.BuscarTexto(idioma, "String22", "Index")
-								</div>
+							<div style="background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid var(--glaseadoBorde); padding: 10px 15px;">
+								<input type="range" min="1000" max="5000" step="1000" list="minimoresenas" @bind-value="minimoReseñasDestacados" @bind-value:event="oninput" @bind-value:after="CambiarMinimoReseñasDestacados" />
 
-								<hr/>
-
-								<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
-									@foreach (var categoria in categorias)
-									{
-										string nombreCategoria = string.Empty;
-
-										if (categoria.Categoria == JuegoTipo.Game)
-										{
-											nombreCategoria = Herramientas.Idiomas.BuscarTexto(idioma, "String28", "Index");
-										}
-										else if (categoria.Categoria == JuegoTipo.DLC)
-										{
-											nombreCategoria = Herramientas.Idiomas.BuscarTexto(idioma, "String29", "Index");
-										}
-										else if (categoria.Categoria == JuegoTipo.Music)
-										{
-											nombreCategoria = Herramientas.Idiomas.BuscarTexto(idioma, "String30", "Index");
-										}
-										else if (categoria.Categoria == JuegoTipo.Software)
-										{
-											nombreCategoria = Herramientas.Idiomas.BuscarTexto(idioma, "String31", "Index");
-										}
-
-										<div style="display: flex; align-items: center;" title="@nombreCategoria">
-											<div class="checkbox-caja">
-												<input type="checkbox" class="checkbox-interior" checked="@categoria.Checkbox" @onchange="@(e => EnseñarJuegosCategoria(e, categoria.Categoria))">
-											</div>
-
-											<div style="margin-left: 15px;">
-												<label style="font-size: 14px; display: block;">@nombreCategoria</label>
-											</div>
-										</div>
-									}
-								</div>
+								<datalist id="minimoresenas">
+									<option value="1000" label="1000"></option>
+									<option value="2000" label="2000"></option>
+									<option value="3000" label="3000"></option>
+									<option value="4000" label="4000"></option>
+									<option value="5000" label="5000"></option>
+								</datalist>
 							</div>
 						</div>
 					</div>
-				}			
+				</div>
+			</div>
+		</div>
+	</div>
+}
+
+@if (mostrarOpcionesNoticias == true)
+{
+	<div class="opciones-panel">
+		<div style="max-width: 800px; width: 100%; background-color: var(--fondoSubcabecera); border: 2px solid var(--fondoSubcabecera); margin: 20px auto; overflow-y: scroll; scrollbar-color: var(--fondoCodigo) var(--fondoOscuro); border-radius: 20px; box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);">
+			<div style="position: relative; display: flex; align-items: center; gap: 30px; padding: 20px 30px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); position: sticky;">
+				<button @onclick="MostrarOcultarOpcionesNoticias" @onmouseenter="_ => usuarioEncimaOpcionesNoticias = true" @onmouseleave="_ => usuarioEncimaOpcionesNoticias = false" style="@(usuarioEncimaOpcionesNoticias == true ? "background: var(--fondoBotonPequeñoHover);" : "background: var(--fondoBotonPequeño);") padding: 8px 10px; border: 0px; position: absolute;">
+					<div style="width: 24px; height: 24px;">
+						<svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="fill: var(--colorTexto); transform: rotate(@(usuarioEncimaOpcionesNoticias == true ? "180deg" : "0deg")); transition: transform 0.2s;">
+							<path d="M183.1 137.4C170.6 124.9 150.3 124.9 137.8 137.4C125.3 149.9 125.3 170.2 137.8 182.7L275.2 320L137.9 457.4C125.4 469.9 125.4 490.2 137.9 502.7C150.4 515.2 170.7 515.2 183.2 502.7L320.5 365.3L457.9 502.6C470.4 515.1 490.7 515.1 503.2 502.6C515.7 490.1 515.7 469.8 503.2 457.3L365.8 320L503.1 182.6C515.6 170.1 515.6 149.8 503.1 137.3C490.6 124.8 470.3 124.8 457.8 137.3L320.5 274.7L183.1 137.4z" />
+						</svg>
+					</div>
+				</button>
+
+				<div style="display: flex; flex-direction: column; gap: 5px; width: 100%; align-items: center;">
+					<div style="font-size: 20px;">
+						@Herramientas.Idiomas.BuscarTexto(idioma, "String25", "Index")
+					</div>
+				</div>
+			</div>
+
+			<div style="display: flex; flex-direction: column; gap: 30px; padding: 20px;">
+				<div style="border-radius: 10px;">
+					<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
+						@Herramientas.Idiomas.BuscarTexto(idioma, "String26", "Index") (@noticiasDias)
+					</div>
+
+					<div style="display: flex; flex-direction: column; gap: 5px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+						<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+							<div style="background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid var(--glaseadoBorde); padding: 10px 15px;">
+								<input type="range" min="1" max="7" step="1" list="diasnoticias" @bind-value="noticiasDias" @bind-value:event="oninput" @bind-value:after="CambiarNoticiasDias" />
+
+								<datalist id="diasnoticias">
+									<option value="1" label="1"></option>
+									<option value="2" label="2"></option>
+									<option value="3" label="3"></option>
+									<option value="4" label="4"></option>
+									<option value="5" label="5"></option>
+									<option value="6" label="6"></option>
+									<option value="7" label="7"></option>
+								</datalist>
+							</div>
+								
+							<div style="width: 100%; font-size: 14px;">
+								@Herramientas.Idiomas.BuscarTexto(idioma, "String27", "Index")
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+}
+
+@if (mostrarOpcionesMinimos == true)
+{
+	<div class="opciones-panel">
+		<div style="max-width: 800px; width: 100%; background-color: var(--fondoSubcabecera); border: 2px solid var(--fondoSubcabecera); margin: 20px auto; overflow-y: scroll; scrollbar-color: var(--fondoCodigo) var(--fondoOscuro); border-radius: 20px; box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);">
+			<div style="position: relative; display: flex; align-items: center; gap: 30px; padding: 20px 30px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); position: sticky;">
+				<button @onclick="MostrarOcultarOpcionesMinimos" @onmouseenter="_ => usuarioEncimaOpcionesMinimos = true" @onmouseleave="_ => usuarioEncimaOpcionesMinimos = false" style="@(usuarioEncimaOpcionesMinimos == true ? "background: var(--fondoBotonPequeñoHover);" : "background: var(--fondoBotonPequeño);") padding: 8px 10px; border: 0px; position: absolute;">
+					<div style="width: 24px; height: 24px;">
+						<svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="fill: var(--colorTexto); transform: rotate(@(usuarioEncimaOpcionesMinimos == true ? "180deg" : "0deg")); transition: transform 0.2s;">
+							<path d="M183.1 137.4C170.6 124.9 150.3 124.9 137.8 137.4C125.3 149.9 125.3 170.2 137.8 182.7L275.2 320L137.9 457.4C125.4 469.9 125.4 490.2 137.9 502.7C150.4 515.2 170.7 515.2 183.2 502.7L320.5 365.3L457.9 502.6C470.4 515.1 490.7 515.1 503.2 502.6C515.7 490.1 515.7 469.8 503.2 457.3L365.8 320L503.1 182.6C515.6 170.1 515.6 149.8 503.1 137.3C490.6 124.8 470.3 124.8 457.8 137.3L320.5 274.7L183.1 137.4z" />
+						</svg>
+					</div>
+				</button>
+
+				<div style="display: flex; flex-direction: column; gap: 5px; width: 100%; align-items: center;">
+					<div style="font-size: 20px;">
+						@Herramientas.Idiomas.BuscarTexto(idioma, "String19", "Index")
+					</div>
+				</div>
+			</div>
+
+			<div style="display: flex; flex-direction: column; gap: 30px; padding: 20px;">						
+				<div style="border-radius: 10px;">
+					<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
+						@Herramientas.Idiomas.BuscarTexto(idioma, "String20", "Index")
+					</div>
+
+					<div style="display: flex; flex-direction: column; gap: 5px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+						<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+							<div class="checkbox-caja">
+								<input type="checkbox" class="checkbox-interior" checked="@ocultarJuegosUsuarioSteamMinimos" @onchange="OcultarJuegosUsuarioSteamMinimos">
+							</div>
+
+							<div>
+								@Herramientas.Idiomas.BuscarTexto(idioma, "String23", "Index")
+							</div>
+						</div>
+
+						<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+							<div class="checkbox-caja">
+								<input type="checkbox" class="checkbox-interior" checked="@ocultarJuegosUsuarioGogMinimos" @onchange="OcultarJuegosUsuarioGog">
+							</div>
+
+							<div>
+								@Herramientas.Idiomas.BuscarTexto(idioma, "String24", "Index")
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div style="border-radius: 10px;">
+					<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
+						@Herramientas.Idiomas.BuscarTexto(idioma, "String36", "Index")
+					</div>
+
+					<div style="display: flex; flex-direction: column; gap: 5px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+						<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+							<div style="width: 100%;">
+								@Herramientas.Idiomas.BuscarTexto(idioma, "String32", "Index")
+							</div>
+
+							<div>
+								@minimoReseñasMinimos
+							</div>
+
+							<div style="background: rgba(0,0,0,0.2); border-radius: 10px; border: 1px solid var(--glaseadoBorde); padding: 10px 15px;">
+								<input type="range" min="100" max="1000" step="100" list="minimoresenas" @bind-value="minimoReseñasMinimos" @bind-value:event="oninput" @bind-value:after="CambiarMinimoReseñasMinimos" />
+
+								<datalist id="minimoresenas">
+									<option value="100" label="100"></option>
+									<option value="200" label="200"></option>
+									<option value="300" label="300"></option>
+									<option value="400" label="400"></option>
+									<option value="500" label="500"></option>
+									<option value="600" label="600"></option>
+									<option value="700" label="700"></option>
+									<option value="800" label="800"></option>
+									<option value="900" label="900"></option>
+									<option value="1000" label="1000"></option>
+								</datalist>
+							</div>
+						</div>
+
+						<div style="background-color: var(--fondoSubsubcabecera); display: flex; flex-direction: column; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+							<div>
+								@Herramientas.Idiomas.BuscarTexto(idioma, "String21", "Index")
+							</div>
+
+							<hr />
+
+							<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px;">
+								@foreach (var drm in drms)
+								{
+									string iconoDRM = string.Empty;
+									string nombreDRM = string.Empty;
+
+									foreach (var drm2 in JuegoDRM2.GenerarListado())
+									{
+										if (drm2.Id == drm.DRMId)
+										{
+											iconoDRM = drm2.Imagen;
+											nombreDRM = drm2.Nombre;
+										}
+									}
+
+									<div style="display: flex; align-items: center;" title="@nombreDRM">
+										<div class="checkbox-caja">
+											<input type="checkbox" class="checkbox-interior" checked="@drm.Checkbox" @onchange="@(e => EnseñarJuegosDRM(e, drm.DRMId))">
+										</div>
+
+										@if (drm.DRMId != JuegoDRM.DRMFree)
+										{
+											<div style="margin-left: 20px;">
+												<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(iconoDRM)" style="max-width: 24px; max-height: 24px; display: block;" title="@nombreDRM" loading="lazy" />
+											</div>
+										}
+										else
+										{
+											<div style="margin-left: 20px;">
+												<label style="font-size: 10px; max-width: 24px; text-align: center; display: block; line-height: 16px;">@nombreDRM</label>
+											</div>
+										}
+									</div>
+								}
+							</div>
+						</div>
+
+						<div style="background-color: var(--fondoSubsubcabecera); display: flex; flex-direction: column; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+							<div>
+								@Herramientas.Idiomas.BuscarTexto(idioma, "String22", "Index")
+							</div>
+
+							<hr />
+
+							<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+								@foreach (var categoria in categorias)
+								{
+									string nombreCategoria = string.Empty;
+
+									if (categoria.Categoria == JuegoTipo.Game)
+									{
+										nombreCategoria = Herramientas.Idiomas.BuscarTexto(idioma, "String28", "Index");
+									}
+									else if (categoria.Categoria == JuegoTipo.DLC)
+									{
+										nombreCategoria = Herramientas.Idiomas.BuscarTexto(idioma, "String29", "Index");
+									}
+									else if (categoria.Categoria == JuegoTipo.Music)
+									{
+										nombreCategoria = Herramientas.Idiomas.BuscarTexto(idioma, "String30", "Index");
+									}
+									else if (categoria.Categoria == JuegoTipo.Software)
+									{
+										nombreCategoria = Herramientas.Idiomas.BuscarTexto(idioma, "String31", "Index");
+									}
+
+									<div style="display: flex; align-items: center;" title="@nombreCategoria">
+										<div class="checkbox-caja">
+											<input type="checkbox" class="checkbox-interior" checked="@categoria.Checkbox" @onchange="@(e => EnseñarJuegosCategoria(e, categoria.Categoria))">
+										</div>
+
+										<div style="margin-left: 15px;">
+											<label style="font-size: 14px; display: block;">@nombreCategoria</label>
+										</div>
+									</div>
+								}
+							</div>
+						</div>
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -1174,8 +1256,6 @@ else
 
 				#endregion
 			}
-
-			ServicioOpciones.OnMostrarOpcionesChanged += StateHasChanged;
 		}
 
 		//------------------------------------------------
@@ -1821,47 +1901,51 @@ else
 
 	#endregion
 
-	#region Opciones
-
-	private bool mostrarOpciones => ServicioOpciones.MostrarOpciones;
-
-	private async Task MostrarOcultarOpciones()
-	{
-		ServicioOpciones.AlternarOpciones();
-	}
-
 	async ValueTask IAsyncDisposable.DisposeAsync()
 	{
-		ServicioOpciones.OnMostrarOpcionesChanged -= StateHasChanged;
-
 		cronometro?.Dispose();
 		cronometroMinimos?.Dispose();
 		cronometroNoticias?.Dispose();
 	}
 
-	private bool usuarioEncimaOpciones = false;
+	#region Opciones
 
-	private bool mostrarPestañaDestacados = true;
-	private bool mostrarPestañaNoticias = false;
-	private bool mostrarPestañaMinimos = false;
+	private bool mostrarOpcionesDestacados = false;
+	private bool usuarioEncimaOpcionesDestacados = false;
 
-	private void EnseñarPestañasOpciones(int enseñar)	
+	private async Task MostrarOcultarOpcionesDestacados()
 	{
-		mostrarPestañaDestacados = false;
-		mostrarPestañaNoticias = false;
-		mostrarPestañaMinimos = false;
+		mostrarOpcionesDestacados = !mostrarOpcionesDestacados;
 
-		if (enseñar == 0)
+		if (mostrarOpcionesDestacados == true)
 		{
-			mostrarPestañaDestacados = true;
+			usuarioEncimaOpcionesDestacados = false;
 		}
-		else if (enseñar == 1)
+	}
+
+	private bool mostrarOpcionesNoticias = false;
+	private bool usuarioEncimaOpcionesNoticias = false;
+
+	private async Task MostrarOcultarOpcionesNoticias()
+	{
+		mostrarOpcionesNoticias = !mostrarOpcionesNoticias;
+
+		if (mostrarOpcionesNoticias == true)
 		{
-			mostrarPestañaNoticias = true;
+			usuarioEncimaOpcionesNoticias = false;
 		}
-		else if (enseñar == 2)
+	}
+
+	private bool mostrarOpcionesMinimos = false;
+	private bool usuarioEncimaOpcionesMinimos = false;
+
+	private async Task MostrarOcultarOpcionesMinimos()
+	{
+		mostrarOpcionesMinimos = !mostrarOpcionesMinimos;
+
+		if (mostrarOpcionesMinimos == true)
 		{
-			mostrarPestañaMinimos = true;
+			usuarioEncimaOpcionesMinimos = false;
 		}
 	}
 
