@@ -115,6 +115,10 @@ namespace Herramientas
 				
 				return null;
 			}
+			finally
+			{
+				respuesta?.Dispose();
+			}
 		}
 
 		public static async Task<string> GZipFormato(string enlace) 

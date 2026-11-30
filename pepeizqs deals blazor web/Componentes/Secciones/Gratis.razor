@@ -453,7 +453,8 @@ else
 
         //--------------------------------------------------------------------
 
-        juegosActuales ??= await BaseDatos.Gratis.Buscar.Actuales();
+        Task<List<Juegos.JuegoGratis>> tareaJuegosActuales = juegosActuales != null ? Task.FromResult(juegosActuales) : BaseDatos.Gratis.Buscar.Actuales();
+        juegosActuales = await tareaJuegosActuales;
 
         if (juegosActuales?.Count > 0)
         {

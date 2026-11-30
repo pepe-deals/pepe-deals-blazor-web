@@ -649,7 +649,8 @@
 	{
 		if (id > 0)
 		{
-			noticia ??= await BaseDatos.Noticias.Buscar.UnaNoticia(id);
+			Task<Noticias.Noticia> tareaNoticia = noticia != null ? Task.FromResult(noticia) : BaseDatos.Noticias.Buscar.UnaNoticia(id);
+			noticia = await tareaNoticia;
 
 			if (noticia != null)
 			{

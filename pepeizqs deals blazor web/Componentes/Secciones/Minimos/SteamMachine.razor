@@ -525,11 +525,11 @@
 
 		if (seccionActual == SeccionMachine.Verificados)
 		{
-			await MostrarVerificados(true);
+			await MostrarVerificados(true, true);
 		}
 		else if (seccionActual == SeccionMachine.Jugables)
 		{
-			await MostrarJugables(true);
+			await MostrarJugables(true, true);
 		}
 	}
 
@@ -590,7 +590,7 @@
 		await MostrarVerificados(true);
 	}
 
-	private async Task MostrarVerificados(bool limpiarLista)
+	private async Task MostrarVerificados(bool limpiarLista = false, bool cargaInicial = false)
 	{
 		if (limpiarLista == true)
 		{
@@ -605,7 +605,17 @@
 
 		await ExcluirDRMs();
 
-		var juegos = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicionJuegos, 0, null, drmsListado, null, null, null, descuentoMinimo, precioMaximo, null, null, steamMachineListado, null, 0, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds);
+		List<Juego> juegos = null;
+
+		if (cargaInicial == true)
+		{
+			Task<List<Juego>> tareaJuegos = juegos != null ? Task.FromResult(juegos) : BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicionJuegos, 0, null, drmsListado, null, null, null, descuentoMinimo, precioMaximo, null, null, steamMachineListado, null, 0, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds);
+			juegos = await tareaJuegos;
+		}
+		else
+		{
+			juegos = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicionJuegos, 0, null, drmsListado, null, null, null, descuentoMinimo, precioMaximo, null, null, steamMachineListado, null, 0, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds);
+		}
 
 		if (juegos?.Count == 0 && juegosMostrar?.Count == 0)
 		{
@@ -699,7 +709,7 @@
 		await MostrarJugables(true);
 	}
 
-	private async Task MostrarJugables(bool limpiarLista)
+	private async Task MostrarJugables(bool limpiarLista = false, bool cargaInicial = false)
 	{
 		if (limpiarLista == true)
 		{
@@ -714,7 +724,17 @@
 
 		await ExcluirDRMs();
 
-		var juegos = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicionJuegos, 0, null, drmsListado, null, null, null, descuentoMinimo, precioMaximo, null, null, steamMachineListado, null, 0, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds);
+		List<Juego> juegos = null;
+
+		if (cargaInicial == true)
+		{
+			Task<List<Juego>> tareaJuegos = juegos != null ? Task.FromResult(juegos) : BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicionJuegos, 0, null, drmsListado, null, null, null, descuentoMinimo, precioMaximo, null, null, steamMachineListado, null, 0, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds);
+			juegos = await tareaJuegos;
+		}
+		else
+		{
+			juegos = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicionJuegos, 0, null, drmsListado, null, null, null, descuentoMinimo, precioMaximo, null, null, steamMachineListado, null, 0, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds);
+		}
 
 		if (juegos?.Count == 0 && juegosMostrar?.Count == 0)
 		{

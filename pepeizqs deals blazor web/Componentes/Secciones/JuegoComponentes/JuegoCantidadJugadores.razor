@@ -33,40 +33,37 @@
     [Parameter]
     public string userAgent { get; set; }
 
-    protected override async Task OnAfterRenderAsync(bool primerRender)
+    protected override async Task OnInitializedAsync()
     {
-        if (primerRender == true)
+        try
         {
-            try
+            if (juego.Tipo != JuegoTipo.Game || juego.Caracteristicas?.FechaLanzamientoSteam == null || Herramientas.Bots.UserAgentEsBot(userAgent) == true)
             {
-                if (juego.Tipo != JuegoTipo.Game || juego.Caracteristicas?.FechaLanzamientoSteam == null || Herramientas.Bots.UserAgentEsBot(userAgent) == true)
-                {
-                    return;
-                }
-
-                if (DateTime.Now <= juego.Caracteristicas.FechaLanzamientoSteam)
-                {
-                    return;
-                }
-
-                bool actualizar = juego.CantidadJugadores == null || juego.CantidadJugadores.Fecha.AddMinutes(30) < DateTime.Now;
-
-                if (actualizar == false)
-                {
-                    return;
-                }
-
-                JuegoCantidadJugadoresSteam cantidadNueva = new JuegoCantidadJugadoresSteam();
-                cantidadNueva.Cantidad = await APIs.Steam.Juego.CargarCantidadJugadores(juego.IdSteam.ToString());
-                cantidadNueva.Fecha = DateTime.Now;
-
-                juego.CantidadJugadores = cantidadNueva;
-
-                await InvokeAsync(StateHasChanged);
-
-                await global::BaseDatos.Juegos.Actualizar.CantidadJugadoresSteam(juego);
+                return;
             }
-            catch { }
+
+            if (DateTime.Now <= juego.Caracteristicas.FechaLanzamientoSteam)
+            {
+                return;
+            }
+
+            bool actualizar = juego.CantidadJugadores == null || juego.CantidadJugadores.Fecha.AddMinutes(30) < DateTime.Now;
+
+            if (actualizar == false)
+            {
+                return;
+            }
+
+            JuegoCantidadJugadoresSteam cantidadNueva = new JuegoCantidadJugadoresSteam();
+            cantidadNueva.Cantidad = await APIs.Steam.Juego.CargarCantidadJugadores(juego.IdSteam.ToString());
+            cantidadNueva.Fecha = DateTime.Now;
+
+            juego.CantidadJugadores = cantidadNueva;
+
+            await InvokeAsync(StateHasChanged);
+
+            await global::BaseDatos.Juegos.Actualizar.CantidadJugadoresSteam(juego);
         }
+        catch { }
     }
 }

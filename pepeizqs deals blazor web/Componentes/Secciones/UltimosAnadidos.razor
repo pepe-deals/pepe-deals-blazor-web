@@ -113,6 +113,7 @@
 			}
 		}
 
-		juegosMostrar ??= await Buscar.Ultimos("juegos", 500);
+		Task<List<Juegos.Juego>> tareaJuegosMostrar = juegosMostrar != null ? Task.FromResult(juegosMostrar) : Buscar.Ultimos("juegos", 500);
+		juegosMostrar = await tareaJuegosMostrar;
 	}
 }

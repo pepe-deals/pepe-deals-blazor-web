@@ -21,7 +21,7 @@ else
 
 <div style="display: flex; align-items: center; justify-content: center; margin-top: 40px; transition: transform 0.3s ease, opacity 0.3s ease; flex-wrap: wrap;">
 	<div class="caja-streaming">
-        <button @onclick="@(e => StreamingAbrir(e, Streaming2.StreamingTipo.Desconocido))" class="boton-bundles" style="@CambiarEstilo(Streaming2.StreamingTipo.Desconocido) border: 0px; height: 50px; padding: 15px 25px; display: inline-flex; align-items: center; color: var(--colorTexto); border-radius: inherit;">
+        <button @onclick="@(e => StreamingAbrir(e, Streaming2.StreamingTipo.Desconocido, false))" class="boton-bundles" style="@CambiarEstilo(Streaming2.StreamingTipo.Desconocido) border: 0px; height: 50px; padding: 15px 25px; display: inline-flex; align-items: center; color: var(--colorTexto); border-radius: inherit;">
             <div>
                 <h1 style="font-size: 16px; margin: 0px;">
                     @Herramientas.Idiomas.BuscarTexto(idioma, "String1", "Streaming")
@@ -37,7 +37,7 @@ else
                 {
                     if (streaming.Id != Streaming2.StreamingTipo.Desconocido)
                     {
-                        <button @onclick="@(e => StreamingAbrir(e, streaming.Id))" class="boton-streaming" style="@CambiarEstilo(streaming.Id) border: 0px; height: 50px; padding: 15px 25px; display: inline-flex; align-items: center; color: var(--colorTexto); border-radius: inherit;">
+                        <button @onclick="@(e => StreamingAbrir(e, streaming.Id, false))" class="boton-streaming" style="@CambiarEstilo(streaming.Id) border: 0px; height: 50px; padding: 15px 25px; display: inline-flex; align-items: center; color: var(--colorTexto); border-radius: inherit;">
                             <img src="@streaming.ImagenIcono" style="width: 20px; height: 20px; display: block;" alt="@streaming.Nombre" />
 						</button>
                     }
@@ -47,7 +47,7 @@ else
             {
                 var elegido = Streaming2.StreamingCargar.DevolverStreaming(streamingSeleccionado);
 
-                <button @onclick="@(e => StreamingAbrir(e, elegido.Id))" class="boton-streaming" style="@CambiarEstilo(elegido.Id) border: 0px; height: 50px; padding: 15px 25px; display: inline-flex; align-items: center; gap: 10px; color: var(--colorTexto); border-radius: inherit;">
+                <button @onclick="@(e => StreamingAbrir(e, elegido.Id, false))" class="boton-streaming" style="@CambiarEstilo(elegido.Id) border: 0px; height: 50px; padding: 15px 25px; display: inline-flex; align-items: center; gap: 10px; color: var(--colorTexto); border-radius: inherit;">
                     <img src="@elegido.ImagenIcono" style="width: 20px; height: 20px; display: block;" alt="@elegido.Nombre" />
 
                     <div style="font-size: 16px;">
@@ -115,7 +115,7 @@ else
         <div class="streaming-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; padding: 40px;">
             @foreach (var streaming in Streaming2.StreamingCargar.GenerarListado())
             {
-                <button @onclick="@(e => StreamingAbrir(e, streaming.Id))" class="boton-pequeño suscripcion-grid" style="display: flex; flex-direction: column; align-items: center; padding: 20px;">
+                <button @onclick="@(e => StreamingAbrir(e, streaming.Id, false))" class="boton-pequeño suscripcion-grid" style="display: flex; flex-direction: column; align-items: center; padding: 20px;">
                     <div style="width: 220px; height: 50px; display: flex; justify-content: center;">
                         <img src="@streaming.ImagenLogo" alt="@streaming.Nombre" style="max-width: 100%; max-height: 100%; object-fit: contain; display: block;" />
                     </div>
@@ -366,7 +366,7 @@ else
 
             if (streamingSeleccionado != Streaming2.StreamingTipo.Desconocido)
             {
-                await StreamingAbrir(streamingSeleccionado);
+                await StreamingAbrir(streamingSeleccionado, true);
             }
         }
     }
@@ -402,14 +402,14 @@ else
         }
     }
 
-    private async Task StreamingAbrir(MouseEventArgs e, Streaming2.StreamingTipo streaming)
+    private async Task StreamingAbrir(MouseEventArgs e, Streaming2.StreamingTipo streaming, bool cargaInicial)
     {
         streamingSeleccionado = streaming;
 
         if (streaming != Streaming2.StreamingTipo.Desconocido)
         {
             await CambiarEnlace(streaming);
-            await StreamingAbrir(streaming);
+            await StreamingAbrir(streaming, cargaInicial);
         }
         else
         {
@@ -424,11 +424,20 @@ else
         }
     }
 
-    private async Task StreamingAbrir(Streaming2.StreamingTipo streaming)
+    private async Task StreamingAbrir(Streaming2.StreamingTipo streaming, bool cargaInicial)
     {
         streamingSeleccionado = streaming;
 
-        juegos = await BaseDatos.Streaming.Buscar.BuscarJuegos("streaming" + Herramientas.EnlaceAdaptador.Nombre(streaming.ToString().ToLower()), ordenarPor, textoBuscador);
+        if (cargaInicial == false || juegos == null)
+        {
+            juegos = await BaseDatos.Streaming.Buscar.BuscarJuegos("streaming" + Herramientas.EnlaceAdaptador.Nombre(streaming.ToString().ToLower()), ordenarPor, textoBuscador);
+        }
+        else
+        {
+            Task<List<JuegoStreaming>> tareaJuegos = juegos != null ? Task.FromResult(juegos) : BaseDatos.Streaming.Buscar.BuscarJuegos("streaming" + Herramientas.EnlaceAdaptador.Nombre(streaming.ToString().ToLower()), ordenarPor, textoBuscador);
+            juegos = await tareaJuegos;
+        }
+
         drmContador = new Dictionary<JuegoDRM, int>();
 
         if (juegos?.Count > 0)
@@ -585,7 +594,7 @@ else
     {
         ordenarPor = nuevoOrdenar;
 
-        await StreamingAbrir(streamingSeleccionado);
+        await StreamingAbrir(streamingSeleccionado, false);
     }
 
     private bool mostrarMostrar = false;
@@ -599,7 +608,7 @@ else
     {
         mostrar = nuevoMostrar;
 
-        await StreamingAbrir(streamingSeleccionado);
+        await StreamingAbrir(streamingSeleccionado, false);
     }
 
     #region Buscador
@@ -617,7 +626,7 @@ else
 
     private async Task TextoCambiaBuscador()
     {
-        await StreamingAbrir(streamingSeleccionado);
+        await StreamingAbrir(streamingSeleccionado, false);
 
         if (haEscrito == false)
         {

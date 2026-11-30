@@ -737,7 +737,8 @@
 			bundle = bundleYaCargado;
 		}
 
-		bundle ??= await BaseDatos.Bundles.Buscar.UnBundle(bundleId);
+		Task<Bundles2.Bundle> tareaBundle = bundle != null ? Task.FromResult(bundle) : BaseDatos.Bundles.Buscar.UnBundle(bundleId);
+		bundle = await tareaBundle;
 
 		if (bundle != null)
 		{

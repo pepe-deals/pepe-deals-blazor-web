@@ -234,6 +234,7 @@ namespace APIs.IndieGala
 
 											nombre = nombre.Replace("(US)", null);
 											nombre = nombre.Replace("(EU)", null);
+											nombre = nombre.Replace("(Eu)", null);
 											nombre = nombre.Replace(" - Early Access", null);
 											nombre = nombre.Trim();
 

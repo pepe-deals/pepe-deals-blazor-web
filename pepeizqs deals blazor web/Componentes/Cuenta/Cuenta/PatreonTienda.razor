@@ -97,11 +97,11 @@ else
 
 			<div style="display: flex; align-items: center; justify-content: center; margin-bottom: 40px; transition: transform 0.3s ease, opacity 0.3s ease; width: fit-content; margin-left: auto; margin-right: auto; flex-wrap: wrap;">
 				<div class="caja-patreontienda">
-					<button @onclick="MostrarTodosJuegos" class="boton-patreontienda" style="@fondoTodosJuegos border: 0px; height: 50px; padding: 15px 25px; display: flex; align-items: center; color: var(--colorTexto); border-radius: inherit;">
+					<button @onclick="@(e => MostrarTodosJuegos(false))" class="boton-patreontienda" style="@fondoTodosJuegos border: 0px; height: 50px; padding: 15px 25px; display: flex; align-items: center; color: var(--colorTexto); border-radius: inherit;">
 						@Herramientas.Idiomas.BuscarTexto(idioma, "String2", "PatreonStore")
 					</button>
 
-					<button @onclick="MostrarJuegosNoTiene" class="boton-patreontienda" style="@fondoJuegosNoTiene border: 0px; height: 50px; padding: 15px 25px; display: flex; align-items: center; color: var(--colorTexto); border-radius: inherit;">
+					<button @onclick="@(e => MostrarJuegosNoTiene(false))" class="boton-patreontienda" style="@fondoJuegosNoTiene border: 0px; height: 50px; padding: 15px 25px; display: flex; align-items: center; color: var(--colorTexto); border-radius: inherit;">
 						@Herramientas.Idiomas.BuscarTexto(idioma, "String5", "PatreonStore")
 					</button>
 				</div>
@@ -488,7 +488,7 @@ else
 					{
 						entradas = await BaseDatos.Recompensas.Historial.Leer(usuarioId);
 					}
-				
+
 					if (usuarioAdmin == true)
 					{
 						usuarioPatreon = true;
@@ -503,11 +503,11 @@ else
 					{
 						if (opciones.PatreonOption1 == true)
 						{
-							await MostrarJuegosNoTiene();
+							await MostrarJuegosNoTiene(true);
 						}
 						else
 						{
-							await MostrarTodosJuegos();
+							await MostrarTodosJuegos(true);
 						}
 					}
 				}
@@ -600,20 +600,20 @@ else
 	private string fondoTodosJuegos = "background: transparent;";
 	private string fondoJuegosNoTiene = "background: transparent;";
 
-	private async Task MostrarTodosJuegos()
+	private async Task MostrarTodosJuegos(bool cargaInicial)
 	{
 		fondoTodosJuegos = "background: var(--botonSeleccionado);";
 		fondoJuegosNoTiene = "background: transparent;";
 
-		await CargarJuegos(false);
+		await CargarJuegos(false, cargaInicial);
 	}
 
-	private async Task MostrarJuegosNoTiene()
+	private async Task MostrarJuegosNoTiene(bool cargaInicial)
 	{
 		fondoTodosJuegos = "background: transparent;";
 		fondoJuegosNoTiene = "background: var(--botonSeleccionado);";
 
-		await CargarJuegos(true);
+		await CargarJuegos(true, cargaInicial);
 	}
 
 	private bool cargando = false;
@@ -621,13 +621,21 @@ else
 	[PersistentState] public List<RecompensaJuego> juegos { get; set; }
 	private List<(RecompensaJuego recompensa, global::Juegos.Juego juego)> juegosConDatos;
 
-	private async Task CargarJuegos(bool ocultarJuegos2)
+	private async Task CargarJuegos(bool ocultarJuegos2, bool cargaInicial)
 	{
 		cargando = true;
 
 		ocultarJuegos = ocultarJuegos2;
 
-		juegos ??= await BaseDatos.Recompensas.Juegos.Disponibles();
+		if (cargaInicial == true)
+		{
+			Task<List<RecompensaJuego>> tareaJuegos = juegos != null ? Task.FromResult(juegos) : BaseDatos.Recompensas.Juegos.Disponibles();
+			juegos = await tareaJuegos;
+		}
+		else
+		{
+			juegos ??= await BaseDatos.Recompensas.Juegos.Disponibles();
+		}
 
 		juegosConDatos = new List<(RecompensaJuego, global::Juegos.Juego)>();
 

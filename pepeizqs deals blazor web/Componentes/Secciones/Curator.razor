@@ -592,7 +592,8 @@
 
 		if (string.IsNullOrEmpty(slug) == false)
 		{
-			curator ??= await BaseDatos.Curators.Buscar.Uno(slug);
+			Task<BaseDatos.Curators.Curator> tareaCurator = curator != null ? Task.FromResult(curator) : BaseDatos.Curators.Buscar.Uno(slug);
+			curator = await tareaCurator;
 		}
 
 		if (curator == null)
@@ -655,7 +656,8 @@
 				}
 			}
 
-			juegosCurator ??= await global::BaseDatos.Juegos.Buscar.MultiplesJuegosSteam3(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, curator.SteamIds);
+			Task<List<global::Juegos.Juego>> tareaJuegosCurator = juegosCurator != null ? Task.FromResult(juegosCurator) : global::BaseDatos.Juegos.Buscar.MultiplesJuegosSteam3(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, curator.SteamIds);
+			juegosCurator = await tareaJuegosCurator;
 
 			if (juegosCurator?.Count > 0)
 			{

@@ -1053,7 +1053,7 @@ else
 
 	[CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-	private static string idioma = "en";
+	private string idioma = "en";
 	private string usuarioId = null;
 	private string userAgent = null;
 	private string dominio = null;
@@ -1237,12 +1237,12 @@ else
 
 				if (string.IsNullOrEmpty(opciones.HistoricalLowsCategories2) == false)
 				{
-					categorias = GenerarListaCategorias(JsonSerializer.Deserialize<List<int>>(opciones.HistoricalLowsCategories2));
+					categorias = GenerarListaCategorias(idioma, JsonSerializer.Deserialize<List<int>>(opciones.HistoricalLowsCategories2));
 				}
 
 				if (string.IsNullOrEmpty(opciones.HistoricalLowsTags) == false)
 				{
-					etiquetas = GenerarListaEtiquetas(JsonSerializer.Deserialize<List<int>>(opciones.HistoricalLowsTags));
+					etiquetas = GenerarListaEtiquetas(idioma, JsonSerializer.Deserialize<List<int>>(opciones.HistoricalLowsTags));
 				}
 
 				if (opciones.HistoricalLowsRelease == null)
@@ -1553,6 +1553,56 @@ else
 				opciones ??= await BaseDatos.Usuarios.Buscar.OpcionesMinimos(usuarioId);
 			}
 		}
+
+		if (opciones == null)
+		{
+			categorias = GenerarListaCategorias(idioma);
+			etiquetas = GenerarListaEtiquetas(idioma);
+
+			await OrdenarReseñasCantidad(true, false, true);
+		}
+		else
+		{
+			if (opciones.HistoricalLowsSort == null)
+			{
+				opciones.HistoricalLowsSort = 1;
+			}
+
+			if (opciones.HistoricalLowsSort == 0)
+			{
+				await OrdenarReseñasPorcentaje(true, false, true);
+			}
+			else if (opciones.HistoricalLowsSort == 1)
+			{
+				await OrdenarReseñasCantidad(true, false, true);
+			}
+			else if (opciones.HistoricalLowsSort == 2)
+			{
+				await OrdenarNombreAZ(true, false, true);
+			}
+			else if (opciones.HistoricalLowsSort == 3)
+			{
+				await OrdenarNombreZA(true, false, true);
+			}
+			else if (opciones.HistoricalLowsSort == 4)
+			{
+				await OrdenarPrecio(true, false, true);
+			}
+			else if (opciones.HistoricalLowsSort == 5)
+			{
+				await OrdenarDescuento(true, false, true);
+			}
+			else if (opciones.HistoricalLowsSort == 6)
+			{
+				await OrdenarFechaDetectado(true, false, true);
+			}
+			else if (opciones.HistoricalLowsSort == 7)
+			{
+				await OrdenarFechaLanzamiento(true, false, true);
+			}
+		}
+
+		cargado = true;
 	}
 
 	private IJSObjectReference moduloJs;
@@ -1568,52 +1618,6 @@ else
 			catch { }
 
 			await CambiarEnlace();
-
-			cargado = false;
-
-			if (opciones == null)
-			{
-				await OrdenarReseñasCantidad(true);
-			}
-			else
-			{
-				if (opciones.HistoricalLowsSort == null)
-				{
-					opciones.HistoricalLowsSort = 1;
-				}
-
-				if (opciones.HistoricalLowsSort == 0)
-				{
-					await OrdenarReseñasPorcentaje(true);
-				}
-				else if (opciones.HistoricalLowsSort == 1)
-				{
-					await OrdenarReseñasCantidad(true);
-				}
-				else if (opciones.HistoricalLowsSort == 2)
-				{
-					await OrdenarNombreAZ(true);
-				}
-				else if (opciones.HistoricalLowsSort == 3)
-				{
-					await OrdenarNombreZA(true);
-				}
-				else if (opciones.HistoricalLowsSort == 4)
-				{
-					await OrdenarPrecio(true);
-				}
-				else if (opciones.HistoricalLowsSort == 5)
-				{
-					await OrdenarDescuento(true);
-				}
-				else if (opciones.HistoricalLowsSort == 6)
-				{
-					await OrdenarFechaDetectado(true);
-				}
-			}
-
-			cargado = true;
-			await InvokeAsync(StateHasChanged);
 		}
 	}
 
@@ -1700,7 +1704,7 @@ else
 		return JuegoDRM.NoEspecificado;
 	}
 
-	private async Task OrdenarReseñasPorcentaje(bool buscar = true, bool fusionar = false)
+	private async Task OrdenarReseñasPorcentaje(bool buscar = true, bool fusionar = false, bool cargaInicial = false)
 	{
 		mostrarOrdenar = false;
 
@@ -1710,7 +1714,15 @@ else
 		{
 			await ExcluirDRMs();
 
-			juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 1, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			if (cargaInicial == true)
+			{
+				Task<List<Juego>> tareaJuegosGestor = juegosGestor != null ? Task.FromResult(juegosGestor) : BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 1, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+				juegosGestor = await tareaJuegosGestor;
+			}
+			else
+			{
+				juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 1, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			}
 
 			if (juegosGestor?.Count > 0)
 			{
@@ -1747,7 +1759,7 @@ else
 		}
 	}
 
-	private async Task OrdenarReseñasCantidad(bool buscar = true, bool fusionar = false)
+	private async Task OrdenarReseñasCantidad(bool buscar = true, bool fusionar = false, bool cargaInicial = false)
 	{
 		mostrarOrdenar = false;
 
@@ -1757,7 +1769,15 @@ else
 		{
 			await ExcluirDRMs();
 
-			juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 0, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			if (cargaInicial == true)
+			{
+				Task<List<Juego>> tareaJuegosGestor = juegosGestor != null ? Task.FromResult(juegosGestor) : BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 0, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+				juegosGestor = await tareaJuegosGestor;
+			}
+			else
+			{
+				juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 0, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			}	
 
 			if (juegosGestor?.Count > 0)
 			{
@@ -1795,7 +1815,7 @@ else
 		}
 	}
 
-	private async Task OrdenarNombreAZ(bool buscar = true, bool fusionar = false)
+	private async Task OrdenarNombreAZ(bool buscar = true, bool fusionar = false, bool cargaInicial = false)
 	{
 		mostrarOrdenar = false;
 
@@ -1805,7 +1825,15 @@ else
 		{
 			await ExcluirDRMs();
 
-			juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 2, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			if (cargaInicial == true)
+			{
+				Task<List<Juego>> tareaJuegosGestor = juegosGestor != null ? Task.FromResult(juegosGestor) : BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 2, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+				juegosGestor = await tareaJuegosGestor;
+			}
+			else
+			{
+				juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 2, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			}
 
 			if (juegosGestor?.Count > 0)
 			{
@@ -1843,7 +1871,7 @@ else
 		}
 	}
 
-	private async Task OrdenarNombreZA(bool buscar = true, bool fusionar = false)
+	private async Task OrdenarNombreZA(bool buscar = true, bool fusionar = false, bool cargaInicial = false)
 	{
 		mostrarOrdenar = false;
 
@@ -1853,7 +1881,15 @@ else
 		{
 			await ExcluirDRMs();
 
-			juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 3, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			if (cargaInicial == true)
+			{
+				Task<List<Juego>> tareaJuegosGestor = juegosGestor != null ? Task.FromResult(juegosGestor) : BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 3, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+				juegosGestor = await tareaJuegosGestor;
+			}
+			else
+			{
+				juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 3, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			}
 
 			if (juegosGestor?.Count > 0)
 			{
@@ -1891,7 +1927,7 @@ else
 		}
 	}
 
-	private async Task OrdenarPrecio(bool buscar = true, bool fusionar = false)
+	private async Task OrdenarPrecio(bool buscar = true, bool fusionar = false, bool cargaInicial = false)
 	{
 		mostrarOrdenar = false;
 
@@ -1901,7 +1937,15 @@ else
 		{
 			await ExcluirDRMs();
 
-			juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 4, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			if (cargaInicial == true)
+			{
+				Task<List<Juego>> tareaJuegosGestor = juegosGestor != null ? Task.FromResult(juegosGestor) : BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 4, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+				juegosGestor = await tareaJuegosGestor;
+			}
+			else
+			{
+				juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 4, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			}
 
 			if (juegosGestor?.Count > 0)
 			{
@@ -1939,7 +1983,7 @@ else
 		}
 	}
 
-	private async Task OrdenarDescuento(bool buscar = true, bool fusionar = false)
+	private async Task OrdenarDescuento(bool buscar = true, bool fusionar = false, bool cargaInicial = false)
 	{
 		mostrarOrdenar = false;
 
@@ -1949,7 +1993,15 @@ else
 		{
 			await ExcluirDRMs();
 
-			juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 5, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			if (cargaInicial == true)
+			{
+				Task<List<Juego>> tareaJuegosGestor = juegosGestor != null ? Task.FromResult(juegosGestor) : BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 5, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+				juegosGestor = await tareaJuegosGestor;
+			}
+			else
+			{
+				juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 5, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			}
 
 			if (juegosGestor?.Count > 0)
 			{
@@ -1987,7 +2039,7 @@ else
 		}
 	}
 
-	private async Task OrdenarFechaDetectado(bool buscar = true, bool fusionar = false)
+	private async Task OrdenarFechaDetectado(bool buscar = true, bool fusionar = false, bool cargaInicial = false)
 	{
 		mostrarOrdenar = false;
 
@@ -1997,7 +2049,15 @@ else
 		{
 			await ExcluirDRMs();
 
-			juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 6, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			if (cargaInicial == true)
+			{
+				Task<List<Juego>> tareaJuegosGestor = juegosGestor != null ? Task.FromResult(juegosGestor) : BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 6, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+				juegosGestor = await tareaJuegosGestor;
+			}
+			else
+			{
+				juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 6, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			}
 
 			if (juegosGestor?.Count > 0)
 			{
@@ -2035,7 +2095,7 @@ else
 		}
 	}
 
-	private async Task OrdenarFechaLanzamiento(bool buscar = true, bool fusionar = false)
+	private async Task OrdenarFechaLanzamiento(bool buscar = true, bool fusionar = false, bool cargaInicial = false)
 	{
 		mostrarOrdenar = false;
 
@@ -2045,7 +2105,15 @@ else
 		{
 			await ExcluirDRMs();
 
-			juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 7, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			if (cargaInicial == true)
+			{
+				Task<List<Juego>> tareaJuegosGestor = juegosGestor != null ? Task.FromResult(juegosGestor) : BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 7, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+				juegosGestor = await tareaJuegosGestor;
+			}
+			else
+			{
+				juegosGestor = await BaseDatos.Juegos.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, posicion, 7, tiendas, drmsListado, tipos, GenerarListaCategoriasSeleccionadas(categorias), GenerarListaEtiquetasSeleccionadas(etiquetas), descuentoMinimo, precioMaximo, deckListado, steamosListado, null, null, lanzamientoElegido, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			}
 
 			if (juegosGestor?.Count > 0)
 			{
@@ -2403,7 +2471,7 @@ else
 
 			if (string.IsNullOrEmpty(usuarioId) == false)
 			{
-				await BaseDatos.Usuarios.Actualizar.Opcion("HistoricalLowsOption4", (bool)opciones.HistoricalLowsOption1, usuarioId);
+				await BaseDatos.Usuarios.Actualizar.Opcion("HistoricalLowsOption4", (bool)opciones.HistoricalLowsOption4, usuarioId);
 			}
 
 			await ElegirOrdenamiento(false);
@@ -3005,7 +3073,7 @@ else
 		await ElegirOrdenamiento(true);
 	}
 
-	private List<MostrarJuegoEtiqueta> etiquetas = GenerarListaEtiquetas();
+	private List<MostrarJuegoEtiqueta> etiquetas = null;
 
 	public class MostrarJuegoEtiqueta
 	{
@@ -3015,7 +3083,7 @@ else
 		public string Contenido { get; set; }
 	}
 
-	private static List<MostrarJuegoEtiqueta> GenerarListaEtiquetas(List<int> viejaLista = null)
+	private static List<MostrarJuegoEtiqueta> GenerarListaEtiquetas(string idioma, List<int> viejaLista = null)
 	{
 		List<MostrarJuegoEtiqueta> nuevaLista = new List<MostrarJuegoEtiqueta>();
 
@@ -3142,7 +3210,7 @@ else
 		await ElegirOrdenamiento(true);
 	}
 
-	private List<MostrarJuegoCategoria> categorias = GenerarListaCategorias();
+	private List<MostrarJuegoCategoria> categorias = null;
 
 	public class MostrarJuegoCategoria
 	{
@@ -3152,7 +3220,7 @@ else
 		public string Contenido { get; set; }
 	}
 
-	private static List<MostrarJuegoCategoria> GenerarListaCategorias(List<int> viejaLista = null)
+	private static List<MostrarJuegoCategoria> GenerarListaCategorias(string idioma, List<int> viejaLista = null)
 	{
 		List<MostrarJuegoCategoria> nuevaLista = new List<MostrarJuegoCategoria>();
 

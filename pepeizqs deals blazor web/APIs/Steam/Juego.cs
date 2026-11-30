@@ -831,12 +831,9 @@ namespace APIs.Steam
 				}
 				catch { }
 
-				if (api != null)
+				if (api?.Datos != null)
 				{
-					if (api.Datos != null)
-					{
-						return api.Datos.Cantidad;
-					}
+					return api.Datos.Cantidad;
 				}
 			}
 

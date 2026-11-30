@@ -283,7 +283,7 @@
                                                             <hr />
 
                                                             <div style="white-space: pre-line; max-width: 100%; overflow-wrap: anywhere;">
-                                                                @reseñas.ReviewText
+                                                                @ConvertirBBCode(reseñas.ReviewText)
                                                             </div>
                                                         </div>
                                                     </a>
@@ -362,7 +362,8 @@
             }
             else
             {
-                reseñasAmpliadas = await BaseDatos.Reseñas.Buscar.Cargar(juego.Id, idiomaSteam);
+                Task<JuegoReseñasAmpliado> tareaReseñasAmpliadas = reseñasAmpliadas != null ? Task.FromResult(reseñasAmpliadas) : BaseDatos.Reseñas.Buscar.Cargar(juego.Id, idiomaSteam);
+                reseñasAmpliadas = await tareaReseñasAmpliadas;
             }
 
             cargado = true;
@@ -447,5 +448,52 @@
         }
 
         return null;
+    }
+
+    private static MarkupString ConvertirBBCode(string texto)
+    {
+        if (string.IsNullOrEmpty(texto) == true)
+        {
+            return new MarkupString(string.Empty);
+        }
+
+        string html = System.Net.WebUtility.HtmlEncode(texto);
+
+        var opciones = System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Singleline;
+
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"\[b\](.*?)\[/b\]", "<strong>$1</strong>", opciones);
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"\[u\](.*?)\[/u\]", "<strong>$1</strong>", opciones);
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"\[h1\](.*?)\[/h1\]", "<div style=\"font-size: 18px;\">$1</div>", opciones);
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"\[h2\](.*?)\[/h2\]", "<div style=\"font-size: 22px;\">$1</div>", opciones);
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"\[url=\s*(https?://[^\]\s]+)\s*\](.*?)\[/url\]", "<a href=\"$1\" target=\"_blank\" rel=\"nofollow ugc noopener\">$2</a>", opciones);
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"\[u\](.*?)\[/u\]", "<u>$1</u>", opciones);
+
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"\[list\](.*?)\[/list\]", coincidencia =>
+        {
+            string[] elementos = coincidencia.Groups[1].Value
+                .Replace("[/*]", string.Empty)
+                .Split("[*]", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            return "<ul style=\"margin: 0px;\">" + string.Concat(elementos.Select(elemento => "<li>" + elemento + "</li>")) + "</ul>";
+        }, opciones);
+
+        string patronQuote = @"\[quote(?:=([^\]]*))?\]\s*((?:(?!\[quote[=\]]).)*?)\s*\[/quote\]";
+        string anterior;
+
+        do
+        {
+            anterior = html;
+
+            html = System.Text.RegularExpressions.Regex.Replace(html, patronQuote, coincidencia =>
+            {
+                string autor = coincidencia.Groups[1].Value.Split(';')[0];
+                string cabecera = string.IsNullOrEmpty(autor) == false ? "<strong>" + autor + ":</strong><br />" : string.Empty;
+
+                return "<blockquote style=\"margin: 0px; padding: 5px 15px; border-left: 3px solid var(--colorEnlace); background: rgba(0,0,0,.15);\">" + cabecera + coincidencia.Groups[2].Value + "</blockquote>";
+            }, opciones);
+        }
+        while (html != anterior);
+
+        return new MarkupString(html);
     }
 }

@@ -609,7 +609,7 @@ else
 				ordenamientoUsuario = await BaseDatos.Usuarios.Buscar.BundlesOrden(usuarioId);
 			}
 
-			await CargarBundles(ordenamientoUsuario);
+			await CargarBundles(ordenamientoUsuario, true);
 		}
 	}
 
@@ -678,12 +678,20 @@ else
 
 	private async void ElegirOrdenamiento(MouseEventArgs e, int nuevoNumero)
 	{
-		await CargarBundles(nuevoNumero);
+		await CargarBundles(nuevoNumero, false);
 	}
 
-	private async Task CargarBundles(int ordenamientoNumero)
+	private async Task CargarBundles(int ordenamientoNumero, bool cargaInicial)
 	{
-		bundlesActuales = await BaseDatos.Bundles.Buscar.Actuales(ordenamientoNumero, tipoSeleccionado);
+		if (cargaInicial == true)
+		{
+			Task<List<Bundles2.Bundle>> tareaBundlesActuales = bundlesActuales != null ? Task.FromResult(bundlesActuales) : BaseDatos.Bundles.Buscar.Actuales(ordenamientoNumero, tipoSeleccionado); ;
+			bundlesActuales = await tareaBundlesActuales;
+		}
+		else
+		{
+			bundlesActuales = await BaseDatos.Bundles.Buscar.Actuales(ordenamientoNumero, tipoSeleccionado);
+		}
 
 		cargadoBundles = true;
 

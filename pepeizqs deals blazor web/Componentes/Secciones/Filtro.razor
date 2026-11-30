@@ -756,7 +756,8 @@ else
 			descripcion = Herramientas.Idiomas.BuscarTexto("en", "seo-Filter", "Filter");
 		}
 
-		resultadosGestor ??= await BaseDatos.Juegos.Buscar.Filtro(usuarioTiendasNoOficial, usuarioRegion, idsLista, posicion);
+		Task<List<Juegos.Juego>> tareaResultadosGestor = resultadosGestor != null ? Task.FromResult(resultadosGestor) : BaseDatos.Juegos.Buscar.Filtro(usuarioTiendasNoOficial, usuarioRegion, idsLista, posicion);
+		resultadosGestor = await tareaResultadosGestor;
 
 		cargado = true;
 	}

@@ -491,7 +491,7 @@
 
                         if (añadirDivAnalisisJugadores == true && cargarComponentes == true)
                         {
-                            <div style="padding: 0px 20px 0px 0px; display: flex; flex-direction: row; align-items: stretch; gap: 15px;">
+                            <div class="juego-cantidad-jugadores-cabecera">
                                 @if (string.IsNullOrEmpty(juego.Analisis?.Cantidad) == false && string.IsNullOrEmpty(juego.Analisis?.Porcentaje) == false)
                                 {
                                     if (juego.Analisis.Cantidad.Length > 1)
@@ -3870,7 +3870,8 @@
             }
         }
 
-        juego ??= await BaseDatos.Juegos.Buscar.UnJuego(juegoId);
+        Task<Juegos.Juego> tareaJuego = juego != null ? Task.FromResult(juego) : BaseDatos.Juegos.Buscar.UnJuego(juegoId);
+        juego = await tareaJuego;
 
         if (juego != null)
         {
@@ -3970,6 +3971,8 @@
 
         if (juego.BundlesActuales?.Count > 0)
         {
+            List<int> ids = new List<int>();
+
             foreach (var bundleActual in juego.BundlesActuales)
             {
                 bool añadir = true;
@@ -3988,24 +3991,35 @@
 
                 if (añadir == true)
                 {
-                    if (juego.Bundles == null)
-                    {
-                        juego.Bundles = new List<Juegos.JuegoBundle>();
-                    }
-
-                    Bundles2.Bundle bundle = await BaseDatos.Bundles.Buscar.UnBundle(bundleActual.id);
-
-                    juego.Bundles.Add(new Juegos.JuegoBundle { 
-                        BundleId = bundleActual.id, 
-                        Tipo = bundle.BundleTipo,
-                        JuegoId = juego.Id,
-                        Nombre = bundle.Nombre,
-                        Imagen = bundle.Imagen,
-                        Enlace = bundle.Enlace,
-                        FechaEmpieza = bundle.FechaEmpieza,
-                        FechaTermina = bundle.FechaTermina
-                    });
+                    ids.Add(bundleActual.id);
                 }                    
+            }
+
+            if (ids.Count > 0)
+            {
+                if (juego.Bundles == null)
+                {
+                    juego.Bundles = new List<Juegos.JuegoBundle>();
+                }
+
+                List<Bundles2.Bundle> bundles = await BaseDatos.Bundles.Buscar.VariosBundles(ids);
+
+                if (bundles?.Count > 0)
+                {
+                    foreach (var bundle in bundles)
+                    {
+                        juego.Bundles.Add(new Juegos.JuegoBundle { 
+                            BundleId = bundle.Id, 
+                            Tipo = bundle.BundleTipo,
+                            JuegoId = juego.Id,
+                            Nombre = bundle.Nombre,
+                            Imagen = bundle.Imagen,
+                            Enlace = bundle.Enlace,
+                            FechaEmpieza = bundle.FechaEmpieza,
+                            FechaTermina = bundle.FechaTermina
+                        });
+                    }
+                }
             }
         }
 
@@ -4020,6 +4034,8 @@
 
         if (juego.BundlesPasados?.Count > 0)
         {
+            List<int> ids = new List<int>();
+
             foreach (var bundlePasado in juego.BundlesPasados)
             {
                 bool añadir = true;
@@ -4038,24 +4054,35 @@
 
                 if (añadir == true)
                 {
-                    if (juego.Bundles == null)
+                    ids.Add(bundlePasado.id);
+                }
+            }
+
+            if (ids.Count > 0)
+            {
+                if (juego.Bundles == null)
+                {
+                    juego.Bundles = new List<Juegos.JuegoBundle>();
+                }
+
+                List<Bundles2.Bundle> bundles = await BaseDatos.Bundles.Buscar.VariosBundles(ids);
+
+                if (bundles?.Count > 0)
+                {
+                    foreach (var bundle in bundles)
                     {
-                        juego.Bundles = new List<Juegos.JuegoBundle>();
+                        juego.Bundles.Add(new Juegos.JuegoBundle { 
+                            BundleId = bundle.Id, 
+                            Tipo = bundle.BundleTipo,
+                            JuegoId = juego.Id,
+                            Nombre = bundle.Nombre,
+                            Imagen = bundle.Imagen,
+                            Enlace = bundle.Enlace,
+                            FechaEmpieza = bundle.FechaEmpieza,
+                            FechaTermina = bundle.FechaTermina
+                        });
                     }
-
-                    Bundles2.Bundle bundle = await BaseDatos.Bundles.Buscar.UnBundle(bundlePasado.id);
-
-                    juego.Bundles.Add(new Juegos.JuegoBundle { 
-                        BundleId = bundlePasado.id, 
-                        Tipo = bundle.BundleTipo,
-                        JuegoId = juego.Id,
-                        Nombre = bundle.Nombre,
-                        Imagen = bundle.Imagen,
-                        Enlace = bundle.Enlace,
-                        FechaEmpieza = bundle.FechaEmpieza,
-                        FechaTermina = bundle.FechaTermina
-                    });
-                }                    
+                }
             }
         }
 

@@ -294,7 +294,8 @@
 
 		//--------------------------------------------------------------------
 
-		noticiasMostrar ??= await BaseDatos.Noticias.Buscar.Actuales(new List<NoticiaTipo> { tipoSeleccionado });
+		Task<List<Noticias.Noticia>> tareaNoticiasMostrar = noticiasMostrar != null ? Task.FromResult(noticiasMostrar) : BaseDatos.Noticias.Buscar.Actuales(new List<NoticiaTipo> { tipoSeleccionado });
+		noticiasMostrar = await tareaNoticiasMostrar;
 
 		if (noticiasMostrar?.Count > 0)
 		{

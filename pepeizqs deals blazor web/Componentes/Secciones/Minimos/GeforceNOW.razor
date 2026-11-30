@@ -18,7 +18,7 @@
 
 		<div style="display: flex; align-items: center; justify-content: center; margin-bottom: 10px; transition: transform 0.3s ease, opacity 0.3s ease; width: fit-content; margin-left: auto; margin-right: auto;">
 			<div class="caja-geforcenow">
-				<button @onclick="MostrarSteam" class="boton-geforcenow" style="@fondoSteam border: 0px; height: 50px; padding: 15px 25px; display: flex; align-items: center; color: var(--colorTexto); border-radius: inherit; @(mostrarBuscador ? "" : "gap: 20px;")">
+				<button @onclick="@(e => MostrarSteam())" class="boton-geforcenow" style="@fondoSteam border: 0px; height: 50px; padding: 15px 25px; display: flex; align-items: center; color: var(--colorTexto); border-radius: inherit; @(mostrarBuscador ? "" : "gap: 20px;")">
 					<div style="width: 24px; height: 24px;">
 						<img src="@JuegoDRM2.SacarImagen(JuegoDRM.Steam)" alt="@JuegoDRM2.DevolverDRM(JuegoDRM.Steam)" style="width: 100%; height: 100%;" />
 					</div>
@@ -523,7 +523,7 @@
 			}
 		}
 
-		await MostrarSteam();
+		await MostrarSteam(true);
 	}
 
 	private async Task ExcluirDRMs()
@@ -570,7 +570,7 @@
 
 	private string fondoSteam = "background: transparent;";
 
-	private async Task MostrarSteam()
+	private async Task MostrarSteam(bool cargaInicial = false)
 	{
 		llegadoLimite = false;
 		posicionJuegos = 0;
@@ -580,7 +580,7 @@
 		fondoGog = "background: transparent;";
 		fondoEpic = "background: transparent;";
 
-		await MostrarCompatibles(true);
+		await MostrarCompatibles(true, cargaInicial);
 	}
 
 	private string fondoGog = "background: transparent;";
@@ -613,7 +613,7 @@
 		await MostrarCompatibles(true);
 	}
 
-	private async Task MostrarCompatibles(bool limpiarLista)
+	private async Task MostrarCompatibles(bool limpiarLista = false, bool cargaInicial = false)
 	{
 		if (limpiarLista == true)
 		{
@@ -622,7 +622,17 @@
 
 		await ExcluirDRMs();
 
-		var juegos = await BaseDatos.Juegos.Buscar.MinimosStreaming(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, "streaminggeforcenow", drmActual, posicionJuegos, descuentoMinimo, precioMaximo, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+		List<Juego> juegos = null;
+
+		if (cargaInicial == true)
+		{
+			Task<List<Juego>> tareaJuegos = juegos != null ? Task.FromResult(juegos) : BaseDatos.Juegos.Buscar.MinimosStreaming(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, "streaminggeforcenow", drmActual, posicionJuegos, descuentoMinimo, precioMaximo, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+			juegos = await tareaJuegos;
+		}
+		else
+		{
+			juegos = await BaseDatos.Juegos.Buscar.MinimosStreaming(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, "streaminggeforcenow", drmActual, posicionJuegos, descuentoMinimo, precioMaximo, minimoReseñas, textoBuscador, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+		}
 
 		if (juegos?.Count == 0 && juegosMostrar?.Count == 0)
 		{

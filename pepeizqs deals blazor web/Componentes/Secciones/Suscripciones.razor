@@ -655,7 +655,7 @@ else
 
             if (suscripcionSeleccionada != Suscripciones2.SuscripcionTipo.Desconocido)
             {
-                await SuscripcionAbrir(suscripcionSeleccionada);
+                await SuscripcionAbrir(suscripcionSeleccionada, true);
             }
             else
             {
@@ -673,7 +673,9 @@ else
             if (suscripcionSeleccionadaTexto == "last-added")
             {
                 mostrarUltimas = true;
-                suscripcionesUltimas ??= await BaseDatos.Suscripciones.Buscar.UltimasAñadidas();
+
+                Task<List<JuegoSuscripcion>> tareaSuscripcionesUltimas = suscripcionesUltimas != null ? Task.FromResult(suscripcionesUltimas) : BaseDatos.Suscripciones.Buscar.UltimasAñadidas();
+                suscripcionesUltimas = await tareaSuscripcionesUltimas;
             }
         }
     }
@@ -716,7 +718,7 @@ else
         if (suscripcionSeleccionada != Suscripciones2.SuscripcionTipo.Desconocido)
         {
             await CambiarEnlace(suscripcionSeleccionada);
-            await SuscripcionAbrir(suscripcionSeleccionada);
+            await SuscripcionAbrir(suscripcionSeleccionada, false);
         }
         else
         {
@@ -739,20 +741,36 @@ else
         }
     }
 
-    private async Task SuscripcionAbrir(Suscripciones2.SuscripcionTipo suscripcion)
+    private async Task SuscripcionAbrir(Suscripciones2.SuscripcionTipo suscripcion, bool cargaInicial)
     {
         suscripcionSeleccionada = suscripcion;
         suscripcionSeleccionada2 = Suscripciones2.SuscripcionesCargar.DevolverSuscripcion(suscripcionSeleccionada);
         imagenFondo = suscripcionSeleccionada2.ImagenFondo;
         colorSuscripcion = suscripcionSeleccionada2.ColorDestacado;
 
-        if (Herramientas.Bots.UserAgentEsBot(userAgent) == true)
+        if (cargaInicial == true)
         {
-            juegosActuales = await BaseDatos.Suscripciones.Buscar.Actuales(suscripcionSeleccionada, ordenarPor, textoBuscador, 10);
+            if (Herramientas.Bots.UserAgentEsBot(userAgent) == true)
+            {
+                Task<List<JuegoSuscripcion>> tareaJuegosActuales = juegosActuales != null ? Task.FromResult(juegosActuales) : BaseDatos.Suscripciones.Buscar.Actuales(suscripcionSeleccionada, ordenarPor, textoBuscador, 10);
+                juegosActuales = await tareaJuegosActuales;
+            }
+            else
+            {
+                Task<List<JuegoSuscripcion>> tareaJuegosActuales = juegosActuales != null ? Task.FromResult(juegosActuales) : BaseDatos.Suscripciones.Buscar.Actuales(suscripcionSeleccionada, ordenarPor, textoBuscador);
+                juegosActuales = await tareaJuegosActuales;
+            }
         }
         else
         {
-            juegosActuales = await BaseDatos.Suscripciones.Buscar.Actuales(suscripcionSeleccionada, ordenarPor, textoBuscador);
+            if (Herramientas.Bots.UserAgentEsBot(userAgent) == true)
+            {
+                juegosActuales = await BaseDatos.Suscripciones.Buscar.Actuales(suscripcionSeleccionada, ordenarPor, textoBuscador, 10);
+            }
+            else
+            {
+                juegosActuales = await BaseDatos.Suscripciones.Buscar.Actuales(suscripcionSeleccionada, ordenarPor, textoBuscador);
+            }
         }
     }
 
@@ -791,7 +809,7 @@ else
     {
         ordenarPor = nuevoOrdenar;
 
-        await SuscripcionAbrir(suscripcionSeleccionada);
+        await SuscripcionAbrir(suscripcionSeleccionada, false);
     }
 
     private async Task CargarArchivo(MouseEventArgs e)
@@ -894,7 +912,7 @@ else
 
     private async Task TextoCambiaBuscador()
     {
-        await SuscripcionAbrir(suscripcionSeleccionada);
+        await SuscripcionAbrir(suscripcionSeleccionada, false);
 
         if (haEscrito == false)
         {
