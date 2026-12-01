@@ -8,7 +8,7 @@
 @if (usuario != null)
 {
     <div style="padding: 30px; display: flex; flex-direction: column; gap: 10px;">
-        <div style="display: flex; align-items: center; gap: 20px; background-color: var(--fondoCuentaBloque); padding: 20px; border-radius: 5px; border: 1px solid var(--glaseadoBorde);">
+        <div class="caja-cuenta-bloque">
             <input type="text" style="display:none" /> @*Cebo del autocompletado para navegadores*@
 
             <div style="font-size: 14px; min-width: 200px; text-align: right; flex-shrink: 0;">
@@ -18,7 +18,7 @@
             <input value="@contraseñaActual" @onchange="@(e => CambiarActualContraseña(e))" type="password" class="entrada-texto" autocomplete="current-password" aria-required="true" placeholder="@Herramientas.Idiomas.BuscarTexto(idioma, "ChangePassword2", "Account")" />
         </div>
 
-        <div style="display: flex; align-items: center; gap: 20px; background-color: var(--fondoCuentaBloque); padding: 20px; border-radius: 5px; border: 1px solid var(--glaseadoBorde);">
+        <div class="caja-cuenta-bloque">
             <div style="font-size: 14px; min-width: 200px; text-align: right; flex-shrink: 0;">
                 @Herramientas.Idiomas.BuscarTexto(idioma, "ChangePassword3", "Account")
             </div>
@@ -35,7 +35,7 @@
             </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 20px; background-color: var(--fondoCuentaBloque); padding: 20px; border-radius: 5px; border: 1px solid var(--glaseadoBorde);">
+        <div class="caja-cuenta-bloque">
             <div style="font-size: 14px; min-width: 200px; text-align: right; flex-shrink: 0;">
                 @Herramientas.Idiomas.BuscarTexto(idioma, "ChangePassword5", "Account")
             </div>

@@ -1630,9 +1630,9 @@
         try
         {
             cargandoBusqueda = true;
-            await InvokeAsync(StateHasChanged);
+            // await InvokeAsync(StateHasChanged);
 
-            await Task.Delay(retraso, token);
+            // await Task.Delay(retraso, token);
 
             var resultados = await BaseDatos.Juegos.Buscar.Nombre3(usuarioTiendasNoOficial, usuarioMarketplace, usuarioRegion, texto, resultadosMaximos, 10, 10, excluirJuegosIds);
 

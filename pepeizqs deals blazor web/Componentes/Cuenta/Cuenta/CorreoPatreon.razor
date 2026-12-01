@@ -5,19 +5,21 @@
 @inject UserManager<Usuario> UserManager
 @inject IHttpContextAccessor Contexto
 
-<div style="display: flex; flex-direction: column; gap: 20px; padding: 30px; margin: 30px; background-color: var(--fondoCuentaBloque); border-radius: 5px; border: 1px solid var(--glaseadoBorde);">
-	<div style="font-size: 14px;">
-		@Herramientas.Idiomas.BuscarTexto(idioma, "String14", "PatreonStore")
-	</div>
-
-	<input value="@correoAlternativo" @onchange="@(e => CambiarCorreo(e))" class="entrada-texto" placeholder="@Herramientas.Idiomas.BuscarTexto(idioma, "String15", "PatreonStore")" />
-
-	@if (string.IsNullOrEmpty(correoAlternativo) == false && correoUsado == true)
-	{
+<div style="padding: 30px; display: flex; flex-direction: column; gap: 15px;">
+	<div class="caja-cuenta-bloque">
 		<div style="font-size: 14px;">
-			@Herramientas.Idiomas.BuscarTexto(idioma, "String16", "PatreonStore")
+			@Herramientas.Idiomas.BuscarTexto(idioma, "String14", "PatreonStore")
 		</div>
-	}
+
+		<input value="@correoAlternativo" @onchange="@(e => CambiarCorreo(e))" class="entrada-texto" placeholder="@Herramientas.Idiomas.BuscarTexto(idioma, "String15", "PatreonStore")" />
+
+		@if (string.IsNullOrEmpty(correoAlternativo) == false && correoUsado == true)
+		{
+			<div style="font-size: 14px;">
+				@Herramientas.Idiomas.BuscarTexto(idioma, "String16", "PatreonStore")
+			</div>
+		}
+	</div>
 </div>
 
 @code {

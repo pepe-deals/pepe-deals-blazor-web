@@ -21,7 +21,7 @@ namespace APIs.GeforceNOW
                 ImagenLogo = "/imagenes/streaming/geforcenow_logo.webp",
                 ImagenIcono = "/imagenes/streaming/geforcenow_icono.webp",
 				PrecioMinimo = 10.99,
-				EnlaceCuota = "https://www.nvidia.com/geforce-now/premium-memberships/"
+				EnlaceCuota = "https://www.nvidia.com/geforce-now/"
 			};
 
             return geforcenow;

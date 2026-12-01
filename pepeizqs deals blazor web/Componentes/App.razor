@@ -54,13 +54,13 @@
 
     <link rel="manifest" href="/manifest.json" />
 
-    <meta name="og:site_name" content="pepe's deals" />
+    <meta property="og:site_name" content="pepe's deals" />
     <meta name="robots" content="noimageindex" />
 
     @if (string.IsNullOrEmpty(enlace) == false)
     {
         <link rel="canonical" href="@enlace" />
-        <meta name="og:url" content="@enlace" />
+        <meta property="og:url" content="@enlace" />
 
         if (enlace.Contains("/news/") == true)
         {
@@ -79,7 +79,7 @@
     <link title="pepe's deals • @Herramientas.Idiomas.BuscarTexto(idioma, "Title", "LastNews")" rel="alternate" type="application/rss+xml" href="https://@dominio/rss-en.xml" />
 
     <meta name="twitter:site" content="@@pepeizqdeals" />
-    <meta name="twitter:domain" content="pepeizqdeals.com" />
+    <meta name="twitter:domain" content="pepe.deals" />
     <meta name="twitter:card" content="summary_large_image" />
     
     <meta name="msapplication-TileColor" content="#007272" />

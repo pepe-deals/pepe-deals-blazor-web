@@ -22,3 +22,13 @@
     .entrada-texto:hover {
         border-bottom: 1px solid var(--colorEnlace);
     }
+
+.caja-cuenta-bloque {
+    background-color: rgba(0,0,0,.2);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border: 1px solid rgba(0,0,0,.5);
+    padding: 20px;
+}

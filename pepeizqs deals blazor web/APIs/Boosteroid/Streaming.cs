@@ -18,7 +18,7 @@ namespace APIs.Boosteroid
 				Nombre = "Boosteroid",
 				ImagenLogo = "/imagenes/streaming/boosteroid_logo.webp",
 				ImagenIcono = "/imagenes/streaming/boosteroid_icono.webp",
-				PrecioMinimo = 7.49,
+				PrecioMinimo = 16.89,
 				EnlaceCuota = "https://cloud.boosteroid.com/profile/account/billing-plans"
 			};
 

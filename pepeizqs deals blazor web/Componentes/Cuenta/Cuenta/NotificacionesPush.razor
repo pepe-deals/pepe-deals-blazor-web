@@ -27,7 +27,7 @@ else
         {
             <div style="display: flex; flex-direction: column; gap: 30px;">
                 <div style="display: flex; align-items: center; gap: 30px;">
-                    <div style="background-color: var(--fondoBien); color: var(--colorTexto); padding: 10px 20px; display: flex; align-items: center; gap: 15px; width: fit-content; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 1px 0px rgba(0, 0, 0, 0.1);">
+                    <div style="background-color: var(--fondoBien); color: var(--colorTexto); padding: 10px 20px; display: flex; align-items: center; gap: 15px; width: fit-content; border: 1px solid rgba(255,255,255,0.2); box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 1px 0px rgba(0, 0, 0, 0.1);">
                         <svg class="svg-boton" style="width: 24px; height: 24px;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
                             <path d="M530.8 134.1C545.1 144.5 548.3 164.5 537.9 178.8L281.9 530.8C276.4 538.4 267.9 543.1 258.5 543.9C249.1 544.7 240 541.2 233.4 534.6L105.4 406.6C92.9 394.1 92.9 373.8 105.4 361.3C117.9 348.8 138.2 348.8 150.7 361.3L252.2 462.8L486.2 141.1C496.6 126.8 516.6 123.6 530.9 134z" />
                         </svg>
@@ -37,7 +37,7 @@ else
                         </div>
                     </div>
 
-                    <button class="boton-pequeño" @onclick="DesactivarNotificaciones" style="width: fit-content; padding: 10px 15px; background-color: var(--fondoPeligro); box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 1px 0px rgba(0, 0, 0, 0.1);">
+                    <button class="boton-pequeño" @onclick="DesactivarNotificaciones" style="width: fit-content; padding: 10px 15px; background-color: var(--fondoPeligro); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 1px 0px rgba(0, 0, 0, 0.1);">
                         @Herramientas.Idiomas.BuscarTexto(idioma, "String4", "AccountNotificationsPush")
                     </button>
                 </div>
@@ -199,9 +199,11 @@ else
     [Parameter]
     public string idioma { get; set; }
 
+    [Parameter]
+    public string usuarioId { get; set; }
+
     private bool navegadorSoportaNotificaciones = true;
     private bool usuarioSuscrito = false;
-    private string usuarioId = null;
 
     private Usuario usuario = new Usuario();
 

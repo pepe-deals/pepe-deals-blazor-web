@@ -7,7 +7,7 @@
 	<div style="display: flex; align-items: center; gap: 10px; justify-content: center; background-color: rgba(0,0,0,.2);
 		width: 100%; padding: 15px 25px; border: 1px solid rgba(0,0,0,.3);">
 
-		<a href="@enlaceActualizacion" target="_blank" style="text-decoration: none; margin-left: auto; margin-right: auto;">
+		<a href="@enlaceActualizacion" target="_blank" style="text-decoration: none; margin-left: auto; margin-right: auto; width: 100%; text-align: center;">
 			@titulo
 		</a>
 
@@ -33,7 +33,8 @@
 
 	protected override async Task OnInitializedAsync()
 	{
-		ultimoAviso = await BaseDatos.Pepeizqapps.Buscar.UltimoAviso();
+		Task<BaseDatos.Pepeizqapps.Noticia> tareaUltimoAviso = ultimoAviso != null ? Task.FromResult(ultimoAviso) : BaseDatos.Pepeizqapps.Buscar.UltimoAviso();
+		ultimoAviso = await tareaUltimoAviso;
 
 		if (ultimoAviso != null)
 		{
@@ -43,6 +44,8 @@
 			{
 				titulo = titulo.Replace("en pepe.deals", null);
 				titulo = titulo.Replace("en pepe's deals", null);
+				titulo = titulo.Replace("de pepe.deals", null);
+				titulo = titulo.Replace("de pepe's deals", null);
 				titulo = titulo.Trim();
 			}
 			else

@@ -262,6 +262,18 @@ namespace APIs.GOG
 
 			if (string.IsNullOrEmpty(html) == false)
 			{
+				if (html.Contains("\"message\":\"Product " + id + " not found\"") == true)
+				{
+					galaxy = new JuegoGalaxyGOG();
+					
+					DateTime fechaImposible = DateTime.Now;
+					fechaImposible.AddYears(1000);
+
+					galaxy.Fecha = fechaImposible;
+
+					return galaxy;
+				}
+
 				if (html.Contains("error404__img") == true)
 				{
 					return null;

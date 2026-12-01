@@ -1,0 +1,51 @@
+﻿@using Dapper
+@using System.Security.Cryptography
+@using System.Text
+
+<div style="padding: 30px; display: flex; flex-direction: column; gap: 15px;">
+    <button class="boton-pequeño" @onclick="Generar" style="width: fit-content; padding: 6px 12px;">
+        @Herramientas.Idiomas.BuscarTexto(idioma, "String44", "Account")
+    </button>
+
+    @if (token != null)
+    {
+        <input type="text" class="entrada-texto" readonly value="@token" style="width: 100%;" />
+
+        <div>@Herramientas.Idiomas.BuscarTexto(idioma, "String45", "Account")</div>
+    }
+</div>
+
+@code {
+
+    #nullable disable
+
+    [Parameter]
+    public string idioma { get; set; }
+
+    [Parameter]
+    public string usuarioId { get; set; }
+
+    private string token = null;
+
+    private async Task Generar()
+    {
+        if (string.IsNullOrEmpty(usuarioId) == true)
+        {
+            return;
+        }
+
+        string nuevoToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(nuevoToken));
+
+        await Herramientas.Conexiones.Pepedeals.RestoOperaciones(async (conexion, sentencia) =>
+        {
+            await conexion.ExecuteAsync("DELETE FROM extensionTokens WHERE usuarioId = @usuarioId",
+                new { usuarioId }, transaction: sentencia);
+
+            return await conexion.ExecuteAsync("INSERT INTO extensionTokens (hash, usuarioId) VALUES (@hash, @usuarioId)",
+                new { hash, usuarioId }, transaction: sentencia);
+        });
+
+        token = nuevoToken;
+    }
+}

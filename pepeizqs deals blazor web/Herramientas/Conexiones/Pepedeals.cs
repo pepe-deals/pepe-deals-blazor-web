@@ -1,6 +1,5 @@
 ﻿#nullable disable
 
-using Herramientas;
 using Microsoft.Data.SqlClient;
 using System.Data;
 

@@ -366,17 +366,79 @@
                                 </div>
                             }
 
-                            @if (juego.Tipo == JuegoTipo.DLC)
+                            @if (juego.Tipo == JuegoTipo.DLC || juego.Tipo == JuegoTipo.Music)
                             {
-                                @if (string.IsNullOrEmpty(juego.MayorEdad) == false)
-                                {
-                                    if (juego.MayorEdad.ToLower() == "true")
+                                <div style="margin-left: auto; display: flex; align-items: center; gap: 15px;">
+                                    @if (string.IsNullOrEmpty(juego.Maestro) == false)
                                     {
-                                        <div style="font-size: 14px; padding: 5px 10px; background-color: var(--fondoAlerta); border: 1px solid rgba(0,0,0,.3);">
-                                            @Herramientas.Idiomas.BuscarTexto(idioma, "String105", "Game")
-                                        </div>   
+                                        if (juego.Maestro != "no")
+                                        {
+                                            Juegos.Juego? juegoMaestro = juegosMaestroCache.TryGetValue(juego.Maestro, out Juegos.Juego? jm) ? jm : null;
+
+                                            if (juegoMaestro != null)
+                                            {
+                                                string nombreMaestro = juegoMaestro.Nombre;
+                                                string enlaceMaestro = "/game/" + juegoMaestro.Id.ToString() + "/" + Herramientas.EnlaceAdaptador.Nombre(juegoMaestro.Nombre) + "/";
+
+                                                string fondoBotonDlc = string.Empty;
+                                                string mensajeTooltipDlc = string.Empty;
+
+                                                @if (juego.Tipo == JuegoTipo.DLC)
+                                                {
+                                                    fondoBotonDlc = "background-color: var(--fondoDlc);";
+                                                    mensajeTooltipDlc = string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String116", "Game"), nombreMaestro);
+                                                }
+                                                else if (juego.Tipo == JuegoTipo.Music)
+                                                {
+                                                    fondoBotonDlc = "background-color: var(--fondoBandaSonora);";
+                                                    mensajeTooltipDlc = string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String117", "Game"), nombreMaestro);
+                                                }
+
+                                                <div class="tooltip-juego" data-tooltip="@mensajeTooltipDlc">
+                                                    <a class="boton-pequeño" style="padding: 6px 10px; text-decoration: none; border: 1px solid rgba(255,255,255,.2); @fondoBotonDlc" href="@enlaceMaestro" target="_self" @onclick="(e => AbrirEnlace(e, enlaceMaestro, false))">
+                                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                                            <div style="width: 20px; height: 20px;">
+                                                                @if (juego.Tipo == JuegoTipo.DLC)
+                                                                {
+                                                                    <svg style="fill: color-mix(in srgb, var(--fondoDlc) 50%, var(--colorTexto));" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                                                                        <path d="M320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320C64 461.4 178.6 576 320 576zM303 441L223 361C213.6 351.6 213.6 336.4 223 327.1C232.4 317.8 247.6 317.7 256.9 327.1L295.9 366.1L295.9 216C295.9 202.7 306.6 192 319.9 192C333.2 192 343.9 202.7 343.9 216L343.9 366.1L382.9 327.1C392.3 317.7 407.5 317.7 416.8 327.1C426.1 336.5 426.2 351.7 416.8 361L336.8 441C327.4 450.4 312.2 450.4 302.9 441z"/>
+                                                                    </svg>
+                                                                }
+                                                                else if (juego.Tipo == JuegoTipo.Music)
+                                                                {
+                                                                    <svg style="fill: color-mix(in srgb, var(--fondoBandaSonora) 50%, var(--colorTexto));" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                                                                        <path d="M532 71C539.6 77.1 544 86.3 544 96L544 400C544 444.2 501 480 448 480C395 480 352 444.2 352 400C352 355.8 395 320 448 320C459.2 320 470 321.6 480 324.6L480 207.9L256 257.7L256 464C256 508.2 213 544 160 544C107 544 64 508.2 64 464C64 419.8 107 384 160 384C171.2 384 182 385.6 192 388.6L192 160C192 145 202.4 132 217.1 128.8L505.1 64.8C514.6 62.7 524.5 65 532.1 71.1z"/>
+                                                                    </svg>                                                      
+                                                                }
+                                                            </div>
+
+                                                            <div style="font-size: 14px; text-align: center;">
+                                                                @if (juego.Tipo == JuegoTipo.DLC)
+                                                                {
+                                                                    @Herramientas.Idiomas.BuscarTexto(idioma, "String84", "Game")
+                                                                }
+                                                                else if (juego.Tipo == JuegoTipo.Music)
+                                                                {
+                                                                    @Herramientas.Idiomas.BuscarTexto(idioma, "String93", "Game")
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                            }
+                                        }
                                     }
-                                }
+
+                                    @if (string.IsNullOrEmpty(juego.MayorEdad) == false)
+                                    {
+                                        if (juego.MayorEdad.ToLower() == "true")
+                                        {
+                                            <div style="font-size: 14px; padding: 5px 10px; background-color: var(--fondoAlerta); border: 1px solid rgba(0,0,0,.3);">
+                                                @Herramientas.Idiomas.BuscarTexto(idioma, "String105", "Game")
+                                            </div>   
+                                        }
+                                    }
+                                </div>
                             }
 
                             @if (string.IsNullOrEmpty(usuarioId) == false)
@@ -401,71 +463,6 @@
                             }
                         </div>
                     </div>
-
-                    @if (juego.Tipo == JuegoTipo.DLC || juego.Tipo == JuegoTipo.Music)
-                    {
-                        if (string.IsNullOrEmpty(juego.Maestro) == false)
-                        {
-                            if (juego.Maestro != "no")
-                            {
-                                Juegos.Juego? juegoMaestro = juegosMaestroCache.TryGetValue(juego.Maestro, out Juegos.Juego? jm) ? jm : null;
-
-                                if (juegoMaestro != null)
-                                {
-                                    string nombreMaestro = juegoMaestro.Nombre;
-                                    string enlaceMaestro = "/game/" + juegoMaestro.Id.ToString() + "/" + Herramientas.EnlaceAdaptador.Nombre(juegoMaestro.Nombre) + "/";
-
-                                    string fondoBotonDlc = string.Empty;
-                                    string mensajeTooltipDlc = string.Empty;
-
-                                    @if (juego.Tipo == JuegoTipo.DLC)
-                                    {
-                                        fondoBotonDlc = "background-color: var(--fondoDlc);";
-                                        mensajeTooltipDlc = string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String116", "Game"), nombreMaestro);
-                                    }
-                                    else if (juego.Tipo == JuegoTipo.Music)
-                                    {
-                                        fondoBotonDlc = "background-color: var(--fondoBandaSonora);";
-                                        mensajeTooltipDlc = string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String117", "Game"), nombreMaestro);
-                                    }
-
-                                    <div style="margin-left: auto; margin-right: 5px;">
-                                        <div class="tooltip-juego" data-tooltip="@mensajeTooltipDlc">
-                                            <a class="boton-pequeño" style="text-align: center; padding: 10px 30px; text-decoration: none; @fondoBotonDlc" href="@enlaceMaestro" target="_self" @onclick="(e => AbrirEnlace(e, enlaceMaestro, false))">
-                                                <div style="display: flex; flex-direction: column; gap: 10px;">
-                                                    <div style="width: 100%; height: 30px; display: flex; justify-content: center;">
-                                                        @if (juego.Tipo == JuegoTipo.DLC)
-                                                        {
-                                                            <svg style="fill: color-mix(in srgb, var(--fondoDlc) 50%, var(--colorTexto));" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-                                                                <path d="M320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320C64 461.4 178.6 576 320 576zM303 441L223 361C213.6 351.6 213.6 336.4 223 327.1C232.4 317.8 247.6 317.7 256.9 327.1L295.9 366.1L295.9 216C295.9 202.7 306.6 192 319.9 192C333.2 192 343.9 202.7 343.9 216L343.9 366.1L382.9 327.1C392.3 317.7 407.5 317.7 416.8 327.1C426.1 336.5 426.2 351.7 416.8 361L336.8 441C327.4 450.4 312.2 450.4 302.9 441z"/>
-                                                            </svg>
-                                                        }
-                                                        else if (juego.Tipo == JuegoTipo.Music)
-                                                        {
-                                                            <svg style="fill: color-mix(in srgb, var(--fondoBandaSonora) 50%, var(--colorTexto));" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-                                                                <path d="M532 71C539.6 77.1 544 86.3 544 96L544 400C544 444.2 501 480 448 480C395 480 352 444.2 352 400C352 355.8 395 320 448 320C459.2 320 470 321.6 480 324.6L480 207.9L256 257.7L256 464C256 508.2 213 544 160 544C107 544 64 508.2 64 464C64 419.8 107 384 160 384C171.2 384 182 385.6 192 388.6L192 160C192 145 202.4 132 217.1 128.8L505.1 64.8C514.6 62.7 524.5 65 532.1 71.1z"/>
-                                                            </svg>                                                      
-                                                        }
-                                                    </div>
-
-                                                    <div style="font-size: 14px; text-align: center;">
-                                                        @if (juego.Tipo == JuegoTipo.DLC)
-                                                        {
-                                                            @Herramientas.Idiomas.BuscarTexto(idioma, "String84", "Game")
-                                                        }
-                                                        else if (juego.Tipo == JuegoTipo.Music)
-                                                        {
-                                                            @Herramientas.Idiomas.BuscarTexto(idioma, "String93", "Game")
-                                                        }
-                                                    </div>
-                                                </div>
-                                            </a>
-                                        </div>
-                                    </div>
-                                }
-                            }
-                        }
-                    }
 
                     @{
                         bool añadirDivAnalisisJugadores = false;

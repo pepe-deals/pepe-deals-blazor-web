@@ -113,6 +113,7 @@ namespace APIs.Loaded
 								"PC- DLC",
 								"PC DLC (Steam)",
 								"DLC (Global)",
+								"DLC (EU & UK)",
 								"PC (STEAM)",
 								"PC (Steam) - DLC",
 								"PC (Steam) (EU & UK)",

@@ -13,7 +13,7 @@
     <div style="padding: 30px; display: flex; flex-direction: column; gap: 10px;">
         @if (correoConfirmado == true)
         {
-            <div style="display: flex; align-items: center; gap: 20px; background-color: var(--fondoCuentaBloque); padding: 20px; border-radius: 5px; border: 1px solid var(--glaseadoBorde);">
+            <div class="caja-cuenta-bloque">
                 <div style="font-size: 14px; min-width: 150px; text-align: right; flex-shrink: 0;">
                     @Herramientas.Idiomas.BuscarTexto(idioma, "Mail1", "Account")
                 </div>
@@ -23,7 +23,7 @@
         }
         else
         {
-            <div style="background-color: var(--fondoCuentaBloque); padding: 20px; border-radius: 5px; border: 1px solid var(--glaseadoBorde);">
+            <div class="caja-cuenta-bloque">
                 <div style="display: flex; align-items: center; gap: 20px;">
                     <div style="font-size: 14px; min-width: 150px; text-align: right; flex-shrink: 0;">
                         @Herramientas.Idiomas.BuscarTexto(idioma, "Mail1", "Account")
@@ -46,7 +46,7 @@
             </div>
         }
 
-        <div style="display: flex; align-items: center; gap: 20px; background-color: var(--fondoCuentaBloque); padding: 20px; border-radius: 5px; border: 1px solid var(--glaseadoBorde);">
+        <div class="caja-cuenta-bloque">
             <div style="font-size: 14px; min-width: 150px; text-align: right; flex-shrink: 0;">
                 @Herramientas.Idiomas.BuscarTexto(idioma, "Mail4", "Account")
             </div>

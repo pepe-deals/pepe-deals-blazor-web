@@ -463,6 +463,7 @@
 
         html = System.Text.RegularExpressions.Regex.Replace(html, @"\[b\](.*?)\[/b\]", "<strong>$1</strong>", opciones);
         html = System.Text.RegularExpressions.Regex.Replace(html, @"\[u\](.*?)\[/u\]", "<strong>$1</strong>", opciones);
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"\[i\](.*?)\[/i\]", "<i>$1</i>", opciones);
         html = System.Text.RegularExpressions.Regex.Replace(html, @"\[h1\](.*?)\[/h1\]", "<div style=\"font-size: 18px;\">$1</div>", opciones);
         html = System.Text.RegularExpressions.Regex.Replace(html, @"\[h2\](.*?)\[/h2\]", "<div style=\"font-size: 22px;\">$1</div>", opciones);
         html = System.Text.RegularExpressions.Regex.Replace(html, @"\[url=\s*(https?://[^\]\s]+)\s*\](.*?)\[/url\]", "<a href=\"$1\" target=\"_blank\" rel=\"nofollow ugc noopener\">$2</a>", opciones);

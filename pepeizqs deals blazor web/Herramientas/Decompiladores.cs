@@ -99,18 +99,21 @@ namespace Herramientas
 					cuerpo = await respuesta.Content.ReadAsStringAsync();
 				}
 
-				global::BaseDatos.Errores.Insertar.Mensaje(
-					"Decompilador",
-					"Estado: " + ((int?)respuesta?.StatusCode)?.ToString() + Environment.NewLine + Environment.NewLine +
-					"Razon: " + respuesta?.ReasonPhrase + Environment.NewLine + Environment.NewLine +
-					"Cuerpo: " + cuerpo + Environment.NewLine + Environment.NewLine +
-					"Error: " + ex.Message,
-					enlace
-				);
+				if (enlace.Contains("https://api.gog.com") == false)
+				{
+					BaseDatos.Errores.Insertar.Mensaje(
+						"Decompilador",
+						"Estado: " + ((int?)respuesta?.StatusCode)?.ToString() + Environment.NewLine + Environment.NewLine +
+						"Razon: " + respuesta?.ReasonPhrase + Environment.NewLine + Environment.NewLine +
+						"Cuerpo: " + cuerpo + Environment.NewLine + Environment.NewLine +
+						"Error: " + ex.Message,
+						enlace
+					);
+				}
 
 				if (enlace.Contains("https://store.steampowered.com/") == true || enlace.Contains("https://steamcommunity.com/") == true)
 				{
-					await global::BaseDatos.Admin.Actualizar.Fecha("steamapi", DateTime.Now);
+					await BaseDatos.Admin.Actualizar.Fecha("steamapi", DateTime.Now);
 				}
 				
 				return null;

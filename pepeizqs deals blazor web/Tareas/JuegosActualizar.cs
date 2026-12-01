@@ -123,8 +123,15 @@ namespace Tareas
 
 											if (datosGOG != null)
 											{
-												juego.GalaxyGOG = datosGOG;
-												juego.Idiomas = await APIs.GOG.Juego.GalaxyIdiomas(ficha.IdPlataforma.ToString(), juego.Idiomas);
+												if (datosGOG.Fecha.Year < 3000)
+												{
+													juego.GalaxyGOG = datosGOG;
+													juego.Idiomas = await APIs.GOG.Juego.GalaxyIdiomas(ficha.IdPlataforma.ToString(), juego.Idiomas);
+												}
+												else
+												{
+													juego.GalaxyGOG.Fecha = datosGOG.Fecha;
+												}
 
 												await BaseDatos.Juegos.Actualizar.GalaxyGOG(juego);
 											}

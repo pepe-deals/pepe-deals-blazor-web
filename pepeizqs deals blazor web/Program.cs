@@ -1,7 +1,9 @@
 ﻿using ApexCharts;
 using AspNet.Security.OpenId.Steam;
+using Dapper;
 using Herramientas;
 using Herramientas.Afiliados;
+using Juegos;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics;
@@ -9,6 +11,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.FileProviders;
@@ -18,6 +21,7 @@ using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Net;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -517,7 +521,7 @@ app.Use(async (contexto, siguiente) =>
 	// Links muertos para Google Search Console (13/01/2026)
 	if (ruta.StartsWith("/link/", StringComparison.OrdinalIgnoreCase) && ruta.Contains("/news/") == false)
 	{
-		contexto.Response.StatusCode = StatusCodes.Status301MovedPermanently;
+		contexto.Response.StatusCode = StatusCodes.Status410Gone;
 		contexto.Response.Headers.Location = "/";
 		return;
 	}
@@ -559,7 +563,9 @@ app.Use(async (contexto, siguiente) =>
 		await siguiente();
 
 		// Evitar peticiones a recursos que no existen despues de enviar una peticion
-		if (contexto.Response.StatusCode == 404 && contexto.Response.HasStarted == false)
+		if (contexto.Response.StatusCode == 404 && contexto.Response.HasStarted == false
+			&& contexto.Request.Path.StartsWithSegments("/.well-known") == false
+			&& contexto.Request.Path.StartsWithSegments("/extension") == false)
 		{
 			contexto.Response.StatusCode = StatusCodes.Status301MovedPermanently;
 			contexto.Response.Headers.Location = "/";
@@ -710,6 +716,60 @@ if (Directory.Exists(imagenesRuta) == true)
 		RequestPath = "/imagenes"
 	});
 }
+
+#endregion
+
+#region Mierdas de IA de Google que no puedo ofrecer
+
+app.MapGet("/.well-known/ai-catalog.json", () => Results.NotFound());
+app.MapGet("/.well-known/ard.json", () => Results.NotFound());
+
+#endregion
+
+#region Extension Login
+
+app.MapPost("/extension/importar", async (HttpRequest peticion, List<string> ids) =>
+{
+	string token = peticion.Headers.Authorization.ToString().Replace("Bearer ", "");
+	byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+
+	string usuarioId = await Herramientas.Conexiones.Pepedeals.Select(async conexion =>
+	{
+		return await conexion.QueryFirstOrDefaultAsync<string>("SELECT usuarioId FROM extensionTokens WHERE hash = @hash", new { hash });
+	});
+
+	if (usuarioId == null)
+	{
+		return Results.Unauthorized();
+	}
+
+	return Results.Ok();
+});
+
+app.MapGet("/extension/cuenta", async (HttpRequest peticion, UserManager<Usuario> usuarioManager) =>
+{
+	string token = peticion.Headers.Authorization.ToString().Replace("Bearer ", "");
+	byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+
+	string usuarioId = await Herramientas.Conexiones.Pepedeals.Select(async conexion =>
+	{
+		return await conexion.QueryFirstOrDefaultAsync<string>("SELECT usuarioId FROM extensionTokens WHERE hash = @hash", new { hash });
+	});
+
+	if (usuarioId == null)
+	{
+		return Results.Unauthorized();
+	}
+
+	Usuario usuario = await usuarioManager.FindByIdAsync(usuarioId);
+
+	if (usuario == null)
+	{
+		return Results.Unauthorized();
+	}
+
+	return Results.Json(new { email = usuario.Email, avatar = usuario.Avatar });
+});
 
 #endregion
 
