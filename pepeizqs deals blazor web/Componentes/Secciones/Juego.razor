@@ -366,7 +366,7 @@
                                 </div>
                             }
 
-                            @if (juego.Tipo == JuegoTipo.DLC || juego.Tipo == JuegoTipo.Music)
+                            @if (juego.Tipo == JuegoTipo.DLC || juego.Tipo == JuegoTipo.Music || juego.Tipo == JuegoTipo.Software)
                             {
                                 <div style="margin-left: auto; display: flex; align-items: center; gap: 15px;">
                                     @if (string.IsNullOrEmpty(juego.Maestro) == false)
@@ -385,12 +385,12 @@
 
                                                 @if (juego.Tipo == JuegoTipo.DLC)
                                                 {
-                                                    fondoBotonDlc = "background-color: var(--fondoDlc);";
+                                                    fondoBotonDlc = "background: color-mix(in srgb, var(--fondoDlc) 75%, var(--fondoBotonPequeño));";
                                                     mensajeTooltipDlc = string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String116", "Game"), nombreMaestro);
                                                 }
                                                 else if (juego.Tipo == JuegoTipo.Music)
                                                 {
-                                                    fondoBotonDlc = "background-color: var(--fondoBandaSonora);";
+                                                    fondoBotonDlc = "background: color-mix(in srgb, var(--fondoBandaSonora) 75%, var(--fondoBotonPequeño));";
                                                     mensajeTooltipDlc = string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String117", "Game"), nombreMaestro);
                                                 }
 
@@ -429,7 +429,7 @@
                                         }
                                     }
 
-                                    @if (string.IsNullOrEmpty(juego.MayorEdad) == false)
+                                    @if (juego.Tipo == JuegoTipo.DLC && string.IsNullOrEmpty(juego.MayorEdad) == false)
                                     {
                                         if (juego.MayorEdad.ToLower() == "true")
                                         {
@@ -3697,7 +3697,7 @@
 
     private bool cargarComponentes = false;
 
-    private bool estaExcluido = false;
+    [PersistentState] public bool estaExcluido { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -3881,76 +3881,14 @@
             Task tareaStreaming = (cargadoStreaming == true) ? Task.CompletedTask : CargarStreaming();
             Task tareaDLCs = (cargadoDLCs == true && Herramientas.Bots.UserAgentEsBot(userAgent) == false) ? Task.CompletedTask : CargarDLCs();
             Task tareaBandasSonoras = (cargadoBandasSonoras == true && Herramientas.Bots.UserAgentEsBot(userAgent) == false) ? Task.CompletedTask : CargarBandasSonoras();
+            Task tareaUsuarioTieneDesea = (cargadoUsuarioTieneDesea == false && string.IsNullOrEmpty(usuarioId) == false && Herramientas.Bots.UserAgentEsBot(userAgent) == false) ? CargarUsuarioTieneDesea() : Task.CompletedTask;
+            Task tareaUsuarioEstaExcluido = (cargadoUsuarioEstaExcluido == false && string.IsNullOrEmpty(usuarioId) == false && Herramientas.Bots.UserAgentEsBot(userAgent) == false) ? CargarUsuarioEstaExcluido() : Task.CompletedTask;
+            Task tareaApi = (cargadoApi == false && juego.IdSteam > 0) ? CargarApi() : Task.CompletedTask;
 
             await Task.WhenAll(tareaBundlesActuales, tareaBundlesPasados, tareaDRMsMinimosOficiales, usuarioTiendasNoOficial == true ? tareaDRMsMinimosNoOficiales : Task.CompletedTask, usuarioTiendasMarketplace == true ? tareaDRMsMinimosMarketplaces : Task.CompletedTask, 
                                tareaSuscripciones, tareaStreaming, tareaDLCs, tareaBandasSonoras,
-                               ComprobareYActualizarSteam(), ComprobareYActualizarGOG(), ComprobareYActualizarEpic(), ComprobareYActualizarXbox());
-
-            if (string.IsNullOrEmpty(usuarioId) == false && Herramientas.Bots.UserAgentEsBot(userAgent) == false)
-            {
-                usuarioTieneDesea ??= await GenerarTieneDesea();
-
-                estaExcluido = Herramientas.UsuarioJuegos.ComprobarSiEstaExcluido(juegosUsuarioIndex?.Excluidos, juego.Id);
-            }
-
-            if (juego.IdSteam > 0)
-            {
-                #region API
-
-                bool actualizarDatosAPI = false;
-                TimeSpan tiempoComprobar = TimeSpan.FromDays(30);
-
-                if (juego.Caracteristicas?.FechaLanzamientoSteam != null)
-                {
-                    if (DateTime.Now.Subtract(juego.Caracteristicas.FechaLanzamientoSteam).TotalDays < 1)
-                    {
-                        tiempoComprobar = TimeSpan.FromHours(6);
-                    }
-                    else if (DateTime.Now.Subtract(juego.Caracteristicas.FechaLanzamientoSteam).TotalDays < 3)
-                    {
-                        tiempoComprobar = TimeSpan.FromHours(12);
-                    }
-                    else if (DateTime.Now.Subtract(juego.Caracteristicas.FechaLanzamientoSteam).TotalDays < 7)
-                    {
-                        tiempoComprobar = TimeSpan.FromDays(1);
-                    }
-                    else if (DateTime.Now.Subtract(juego.Caracteristicas.FechaLanzamientoSteam).TotalDays < 14)
-                    {
-                        tiempoComprobar = TimeSpan.FromDays(3);
-                    }
-                    else if (DateTime.Now.Subtract(juego.Caracteristicas.FechaLanzamientoSteam).TotalDays < 30)
-                    {
-                        tiempoComprobar = TimeSpan.FromDays(5);
-                    }
-                }
-
-                if (juego.FechaSteamAPIComprobacion.Add(tiempoComprobar) < DateTime.Now)
-                {
-                    actualizarDatosAPI = true;
-                }
-
-                if (juego.Categorias == null)
-                {
-                    actualizarDatosAPI = true;
-
-                    if (juego.Tipo == JuegoTipo.Music)
-                    {
-                        actualizarDatosAPI = false;
-                    }
-                }
-
-                if (juego.Media?.Capturas2 == null)
-                {
-                    actualizarDatosAPI = true;
-                }
-
-                if (actualizarDatosAPI == true)
-                {
-                    await BaseDatos.JuegosActualizar.Insertar.Ejecutar(juego.Id, juego.IdSteam, "SteamAPI");
-                }
-
-                #endregion
-            }
+                               ComprobareYActualizarSteam(), ComprobareYActualizarGOG(), ComprobareYActualizarEpic(), ComprobareYActualizarXbox(),
+                               tareaUsuarioTieneDesea, tareaUsuarioEstaExcluido, tareaApi);
         }
         else
         {
@@ -3958,7 +3896,7 @@
         }
     }
 
-    #region Inicio
+    #region Inicio Tareas
 
     [PersistentState] public bool cargadoBundlesActuales { get; set; }
 
@@ -4232,6 +4170,89 @@
         }
 
         cargadoBandasSonoras = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioTieneDesea { get; set; }
+
+    private async Task CargarUsuarioTieneDesea()
+    {
+        cargadoUsuarioTieneDesea = false;
+
+        usuarioTieneDesea = await GenerarTieneDesea();
+
+        cargadoUsuarioTieneDesea = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioEstaExcluido { get; set; }
+
+    private async Task CargarUsuarioEstaExcluido()
+    {
+        cargadoUsuarioEstaExcluido = false;
+
+        estaExcluido = Herramientas.UsuarioJuegos.ComprobarSiEstaExcluido(juegosUsuarioIndex?.Excluidos, juego.Id);
+
+        cargadoUsuarioEstaExcluido = true;
+    }
+
+    [PersistentState] public bool cargadoApi { get; set; }
+
+    private async Task CargarApi()
+    {
+        cargadoApi = false;
+
+        bool actualizarDatosAPI = false;
+        TimeSpan tiempoComprobar = TimeSpan.FromDays(30);
+
+        if (juego.Caracteristicas?.FechaLanzamientoSteam != null)
+        {
+            if (DateTime.Now.Subtract(juego.Caracteristicas.FechaLanzamientoSteam).TotalDays < 1)
+            {
+                tiempoComprobar = TimeSpan.FromHours(6);
+            }
+            else if (DateTime.Now.Subtract(juego.Caracteristicas.FechaLanzamientoSteam).TotalDays < 3)
+            {
+                tiempoComprobar = TimeSpan.FromHours(12);
+            }
+            else if (DateTime.Now.Subtract(juego.Caracteristicas.FechaLanzamientoSteam).TotalDays < 7)
+            {
+                tiempoComprobar = TimeSpan.FromDays(1);
+            }
+            else if (DateTime.Now.Subtract(juego.Caracteristicas.FechaLanzamientoSteam).TotalDays < 14)
+            {
+                tiempoComprobar = TimeSpan.FromDays(3);
+            }
+            else if (DateTime.Now.Subtract(juego.Caracteristicas.FechaLanzamientoSteam).TotalDays < 30)
+            {
+                tiempoComprobar = TimeSpan.FromDays(5);
+            }
+        }
+
+        if (juego.FechaSteamAPIComprobacion.Add(tiempoComprobar) < DateTime.Now)
+        {
+            actualizarDatosAPI = true;
+        }
+
+        if (juego.Categorias == null)
+        {
+            actualizarDatosAPI = true;
+
+            if (juego.Tipo == JuegoTipo.Music)
+            {
+                actualizarDatosAPI = false;
+            }
+        }
+
+        if (juego.Media?.Capturas2 == null)
+        {
+            actualizarDatosAPI = true;
+        }
+
+        if (actualizarDatosAPI == true)
+        {
+            await BaseDatos.JuegosActualizar.Insertar.Ejecutar(juego.Id, juego.IdSteam, "SteamAPI");
+        }
+
+        cargadoApi = true;
     }
 
     #endregion
@@ -4550,7 +4571,7 @@
 
                         if (juegosSteam?.Count > 0)
                         {
-                            juegosSteam.ForEach(x => {if (x.Id == juego.IdSteam) {
+                            juegosSteam.ForEach(x => {if (x.Id > 0 && x.Id == juego.IdSteam) {
                                     JuegoTieneDesea nuevoJuegoUsuario = new JuegoTieneDesea();
                                     nuevoJuegoUsuario.DRM = JuegoDRM.Steam;
                                     nuevoJuegoUsuario.Tiene = true;
@@ -4569,7 +4590,10 @@
 
                         if (juegosGog?.Count > 0)
                         {
-                            juegosGog.ForEach(x => {if (x.Id == juego.IdGog) {
+                            juegosGog.ForEach(x =>
+                            {
+                                if (x.Id > 0 && x.Id == juego.IdGog)
+                                {
                                     JuegoTieneDesea nuevoJuegoUsuario = new JuegoTieneDesea();
                                     nuevoJuegoUsuario.DRM = JuegoDRM.GOG;
                                     nuevoJuegoUsuario.Tiene = true;

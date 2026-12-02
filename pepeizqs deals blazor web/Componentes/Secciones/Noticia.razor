@@ -129,53 +129,46 @@
 		<pepeizqs_deals_blazor_web.Componentes.Admin.Noticia idioma="@idioma" dominio="@dominio" noticiaId="@noticia.Id" />
 	}
 
-	string estiloCaja = "border-radius: 10px;";
+	<div style="background: rgba(0,0,0,.5); border-bottom: 2px solid rgba(0,0,0,.2);">
+		<div class="cuerpo-ancho" style="display: flex; align-items: center; gap: 30px; flex-wrap: nowrap; padding: 25px 5px;">
+			@{
+				string imagenIcono = string.Empty;
 
-	if (noticia.NoticiaTipo == NoticiaTipo.Bundles)
-	{
-		estiloCaja = string.Empty;
-	}
-
-	<div class="cuerpo-ancho" style="@estiloCaja">
-		<div style="background: color-mix(in srgb, var(--fondoSubcabecera) 45%, var(--fondoBotonPequeño)); border: 2px solid rgba(0,0,0,.5); border-top-left-radius: 10px; border-top-right-radius: 10px; margin-top: 40px;">
-			<div style="display: flex; align-items: center; gap: 30px; flex-wrap: nowrap; padding: 30px 40px;">
-				@{
-					string imagenIcono = string.Empty;
-
-					if (noticia.NoticiaTipo == NoticiaTipo.Bundles)
-					{
-						imagenIcono = BundlesCargar.DevolverBundle(noticia.BundleTipo).ImagenIcono;
-					}
-					else if (noticia.NoticiaTipo == NoticiaTipo.Gratis)
-					{
-						imagenIcono = GratisCargar.DevolverGratis(noticia.GratisTipo).ImagenIcono;
-					}
-					else if (noticia.NoticiaTipo == NoticiaTipo.Suscripciones)
-					{
-						imagenIcono = SuscripcionesCargar.DevolverSuscripcion(noticia.SuscripcionTipo).ImagenIcono;
-					}
-
-					if (string.IsNullOrEmpty(imagenIcono) == false)
-					{
-						<div>
-							<img src="@imagenIcono" style="max-width: 30px; max-height: 30px; display: block;" alt="Icon" />
-						</div>
-					}
+				if (noticia.NoticiaTipo == NoticiaTipo.Bundles)
+				{
+					imagenIcono = BundlesCargar.DevolverBundle(noticia.BundleTipo).ImagenIcono;
+				}
+				else if (noticia.NoticiaTipo == NoticiaTipo.Gratis)
+				{
+					imagenIcono = GratisCargar.DevolverGratis(noticia.GratisTipo).ImagenIcono;
+				}
+				else if (noticia.NoticiaTipo == NoticiaTipo.Suscripciones)
+				{
+					imagenIcono = SuscripcionesCargar.DevolverSuscripcion(noticia.SuscripcionTipo).ImagenIcono;
 				}
 
-				<h1 style="font-size: 20px; margin: 0px; line-height: 30px;">
-					@titulo
-				</h1>
-
-				<div style="margin-left: auto; display: flex; justify-content: right;">
-					<div style="font-size: 18px;">
-						@noticia.FechaEmpieza.ToString("d/M/yyyy")
+				if (string.IsNullOrEmpty(imagenIcono) == false)
+				{
+					<div>
+						<img src="@imagenIcono" style="max-width: 24px; max-height: 24px; display: block;" alt="Icon" />
 					</div>
+				}
+			}
+
+			<h1 style="font-size: 20px; margin: 0px; line-height: 28px;">
+				@titulo
+			</h1>
+
+			<div style="margin-left: auto; display: flex; justify-content: right;">
+				<div style="font-size: 16px;">
+					@noticia.FechaEmpieza.ToString("d/M/yyyy")
 				</div>
 			</div>
 		</div>
+	</div>
 
-		<div style="position: relative; display: flex; flex-direction: column; gap: 40px;">
+	<div class="cuerpo-ancho">
+		<div style="position: relative; display: flex; flex-direction: column; gap: 40px; @(noticia.NoticiaTipo == NoticiaTipo.Bundles ? "margin-top: 30px;" : "margin-top: 60px;")">
 			@if (noticia.NoticiaTipo == NoticiaTipo.Bundles)
 			{
 				if (noticia.BundleId > 0)
@@ -315,7 +308,7 @@
 			}
 		</div>
 
-		<div style="background: color-mix(in srgb, var(--fondoSubcabecera) 45%, var(--fondoBotonPequeño)); border: 2px solid rgba(0,0,0,.5); border-top: 0px; border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; display: flex; align-items: center; gap: 15px; padding: 30px 40px; margin-bottom: 60px;">
+		<div style="background: rgba(0,0,0,.25); border: 1px solid rgba(0,0,0,.5); border-top: 0px; border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; display: flex; align-items: center; gap: 15px; padding: 30px 40px; margin-bottom: 60px;">
 			<div>
 				@Herramientas.Idiomas.BuscarTexto(idioma, "String11", "News"):
 			</div>
@@ -412,36 +405,38 @@
 
 	@if (noticiaAnterior != null || noticiaSiguiente != null)
 	{
-		<div class="cuerpo-ancho" style="padding: 30px; display: flex; align-items: center; gap: 40px; background-color: var(--fondoSubsubcabecera); border: 2px solid rgba(0,0,0,.5); border-width: 2px 2px 0 2px; border-top-left-radius: 20px; border-top-right-radius: 20px;">
-			@if (noticiaAnterior?.Id > 0)
-			{
-				string enlaceAnterior = "/news/" + noticiaAnterior.Id + "/" + Herramientas.EnlaceAdaptador.Nombre(Herramientas.Idiomas.ElegirTexto(idioma, noticiaAnterior.TituloEn, noticiaAnterior.TituloEs)) + "/";
+		<div style="background-color: rgba(255,255,255,0.1); border-top: 1px solid rgba(255,255,255,.2);">
+			<div class="cuerpo-ancho" style="padding: 20px 5px; display: flex; align-items: center; gap: 40px;">
+				@if (noticiaAnterior?.Id > 0)
+				{
+					string enlaceAnterior = "/news/" + noticiaAnterior.Id + "/" + Herramientas.EnlaceAdaptador.Nombre(Herramientas.Idiomas.ElegirTexto(idioma, noticiaAnterior.TituloEn, noticiaAnterior.TituloEs)) + "/";
 
-				<a href="@enlaceAnterior" class="boton-pequeño" style="color: var(--colorTextoVisitado); background-color: var(--fondoBotonPequeño); border: 0px; padding: 12px 20px; text-decoration: none; width: 50%; display: flex; align-items: center; gap: 15px; justify-content: flex-end;">
-					<div style="max-width: 16px;">
-						<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
-							<path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.2 288 416 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-306.7 0L214.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z" />
-						</svg>
-					</div>
+					<a href="@enlaceAnterior" class="boton-pequeño" style="color: var(--colorTextoVisitado); background-color: var(--fondoBotonPequeño); border: 0px; padding: 12px 20px; text-decoration: none; width: 50%; display: flex; align-items: center; gap: 15px; justify-content: flex-end;">
+						<div style="max-width: 16px;">
+							<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+								<path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.2 288 416 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-306.7 0L214.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z" />
+							</svg>
+						</div>
 
-					@Herramientas.Idiomas.ElegirTexto(idioma, noticiaAnterior.TituloEn, noticiaAnterior.TituloEs)
-				</a>
-			}
+						@Herramientas.Idiomas.ElegirTexto(idioma, noticiaAnterior.TituloEn, noticiaAnterior.TituloEs)
+					</a>
+				}
 
-			@if (noticiaSiguiente?.Id > 0)
-			{
-				string enlaceSiguiente = "/news/" + noticiaSiguiente.Id + "/" + Herramientas.EnlaceAdaptador.Nombre(Herramientas.Idiomas.ElegirTexto(idioma, noticiaSiguiente.TituloEn, noticiaSiguiente.TituloEs)) + "/";
+				@if (noticiaSiguiente?.Id > 0)
+				{
+					string enlaceSiguiente = "/news/" + noticiaSiguiente.Id + "/" + Herramientas.EnlaceAdaptador.Nombre(Herramientas.Idiomas.ElegirTexto(idioma, noticiaSiguiente.TituloEn, noticiaSiguiente.TituloEs)) + "/";
 
-				<a href="@enlaceSiguiente" class="boton-pequeño" style="color: var(--colorTextoVisitado); background-color: var(--fondoBotonPequeño); border: 0px; padding: 12px 20px; text-decoration: none; width: 50%; display: flex; align-items: center; gap: 15px; justify-content: flex-end;">
-					@Herramientas.Idiomas.ElegirTexto(idioma, noticiaSiguiente.TituloEn, noticiaSiguiente.TituloEs)
+					<a href="@enlaceSiguiente" class="boton-pequeño" style="color: var(--colorTextoVisitado); background-color: var(--fondoBotonPequeño); border: 0px; padding: 12px 20px; text-decoration: none; width: 50%; display: flex; align-items: center; gap: 15px; justify-content: flex-end;">
+						@Herramientas.Idiomas.ElegirTexto(idioma, noticiaSiguiente.TituloEn, noticiaSiguiente.TituloEs)
 
-					<div style="max-width: 16px;">
-						<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
-							<path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z" />
-						</svg>
-					</div>
-				</a>
-			}
+						<div style="max-width: 16px;">
+							<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+								<path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z" />
+							</svg>
+						</div>
+					</a>
+				}
+			</div>	
 		</div>
 	}
 }
@@ -642,10 +637,10 @@
 			}
 		}
 
-		await CargarNoticia();
+		await CargarNoticia(true);
 	}
 
-	private async Task CargarNoticia()
+	private async Task CargarNoticia(bool cargaInicial = false)
 	{
 		if (id > 0)
 		{
@@ -663,8 +658,16 @@
 				enlaceIngles = "https://" + dominio + "/news/" + id.ToString() + "/" + Herramientas.EnlaceAdaptador.Nombre(noticia.TituloEn) + "/";
 				enlaceEspañol = "https://" + dominio + "/news/" + id.ToString() + "/" + Herramientas.EnlaceAdaptador.Nombre(noticia.TituloEs) + "/";
 
-				noticiaAnterior ??= await BaseDatos.Noticias.Buscar.UnaNoticiaTitulos(id - 1);
-				noticiaSiguiente ??= await BaseDatos.Noticias.Buscar.UnaNoticiaTitulos(id + 1);
+				if (cargaInicial == false)
+				{
+					cargadoNoticiaAnterior = false;
+					cargadoNoticiaSiguiente = false;
+				}
+
+				Task tareaNoticiaAnterior = (cargadoNoticiaAnterior == false) ? CargarNoticiaAnterior() : Task.CompletedTask;
+				Task tareaNoticiaSiguiente = (cargadoNoticiaSiguiente == false) ? CargarNoticiaSiguiente() : Task.CompletedTask;
+
+				await Task.WhenAll(tareaNoticiaAnterior, tareaNoticiaSiguiente);				
 			}
 			else
 			{
@@ -672,6 +675,32 @@
 			}
 		}
 	}
+
+	#region Inicio Tareas
+
+	[PersistentState] public bool cargadoNoticiaAnterior { get; set; }
+
+	private async Task CargarNoticiaAnterior()
+	{
+		cargadoNoticiaAnterior = false;
+
+		noticiaAnterior = await BaseDatos.Noticias.Buscar.UnaNoticiaTitulos(id - 1);
+
+		cargadoNoticiaAnterior = true;
+	}
+
+	[PersistentState] public bool cargadoNoticiaSiguiente { get; set; }
+
+	private async Task CargarNoticiaSiguiente()
+	{
+		cargadoNoticiaSiguiente = false;
+
+		noticiaSiguiente = await BaseDatos.Noticias.Buscar.UnaNoticiaTitulos(id + 1);
+
+		cargadoNoticiaSiguiente = true;
+	}
+
+	#endregion
 
 	[PersistentState] public Bundles2.Bundle bundleCache { get; set; }
 
@@ -690,7 +719,7 @@
 			noticiaSiguiente = null;
 			juegos = null;
 
-			await CargarNoticia();
+			await CargarNoticia(false);
 		}
 
 		if (noticia != null)

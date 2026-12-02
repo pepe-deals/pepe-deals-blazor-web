@@ -119,6 +119,8 @@ namespace APIs.WinGameStore
                             if (descuento > 0)
                             {
                                 string nombre = WebUtility.HtmlDecode(juego.Nombre);
+								nombre = nombre.Replace("(DLC)", null);
+								nombre = nombre.Trim();
 
                                 string enlace = juego.Enlace;
 

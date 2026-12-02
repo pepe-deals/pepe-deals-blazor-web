@@ -3,127 +3,142 @@
 @using Tiendas2
 @using global::Juegos
 
-@if (pendientesTiendas.Any(p => p.Pendientes.Count > 0) || pendientesSuscripciones.Any(p => p.Pendientes.Count > 0) || pendientesStreamings.Any(p => p.Pendientes.Count > 0) || pendientesPlataformas.Any(p => p.Pendientes.Count > 0))
+@if ((pendientesTiendas != null && pendientesTiendas.Any(p => p.Pendientes.Count > 0)) || 
+     (pendientesSuscripciones != null && pendientesSuscripciones.Any(p => p.Pendientes.Count > 0)) || 
+     (pendientesStreamings != null && pendientesStreamings.Any(p => p.Pendientes.Count > 0)) || 
+     (pendientesPlataformas != null && pendientesPlataformas.Any(p => p.Pendientes.Count > 0)))
 {
     <div style="display: flex; justify-content: space-between; flex-direction: row; gap: 40px;">
         <div class="caja-admin-pendientes" style="min-width: 300px; display: flex; flex-direction: column; gap: 5px; height: fit-content;">
-            @foreach (var pendiente in pendientesTiendas)
+            @if (pendientesTiendas?.Count > 0)
             {
-                if (pendiente.Pendientes.Count > 0)
+                foreach (var pendiente in pendientesTiendas)
                 {
-                    string fondo = string.Empty;
+                    if (pendiente.Pendientes.Count > 0)
+                    {
+                        string fondo = string.Empty;
 
-                    if (string.IsNullOrEmpty(idTiendaPendiente) == true && string.IsNullOrEmpty(idSuscripcionPendiente) == true && string.IsNullOrEmpty(idStreamingPendiente) == true && string.IsNullOrEmpty(idPlataformaPendiente) == true)
-                    {
-                        idTiendaPendiente = pendiente.Tienda.Id;
-                    }
-                    else
-                    {
-                        if (idTiendaPendiente != pendiente.Tienda.Id)
+                        if (string.IsNullOrEmpty(idTiendaPendiente) == true && string.IsNullOrEmpty(idSuscripcionPendiente) == true && string.IsNullOrEmpty(idStreamingPendiente) == true && string.IsNullOrEmpty(idPlataformaPendiente) == true)
                         {
-                            fondo = "background-color: transparent;";
+                            idTiendaPendiente = pendiente.Tienda.Id;
                         }
-                    }
+                        else
+                        {
+                            if (idTiendaPendiente != pendiente.Tienda.Id)
+                            {
+                                fondo = "background-color: transparent;";
+                            }
+                        }
 
-                    <button @onclick="@(e => ClickearTiendaPendientes(e, pendiente.Tienda.Id, pendiente.Tienda.Nombre))" class="boton-pequeño" style="display: block; box-shadow: none; padding: 6px 12px; @fondo">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <img src="@pendiente.Tienda.ImagenIcono" style="height: 16px; width: 16px; display: block;" />
+                        <button @onclick="@(e => ClickearTiendaPendientes(e, pendiente.Tienda.Id, pendiente.Tienda.Nombre))" class="boton-pequeño" style="display: block; box-shadow: none; padding: 6px 12px; @fondo">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <img src="@pendiente.Tienda.ImagenIcono" style="height: 16px; width: 16px; display: block;" />
 
-                            <div>
-                                @pendiente.Tienda.Nombre (@pendiente.Pendientes.Count)
+                                <div>
+                                    @pendiente.Tienda.Nombre (@pendiente.Pendientes.Count)
+                                </div>
                             </div>
-                        </div>
-                    </button>
+                        </button>
+                    }
                 }
             }
 
-            @foreach (var pendiente in pendientesSuscripciones)
+            @if (pendientesSuscripciones?.Count > 0)
             {
-                if (pendiente.Pendientes.Count > 0)
+                foreach (var pendiente in pendientesSuscripciones)
                 {
-                    string fondo = string.Empty;
+                    if (pendiente.Pendientes.Count > 0)
+                    {
+                        string fondo = string.Empty;
 
-                    if (string.IsNullOrEmpty(idTiendaPendiente) == true && string.IsNullOrEmpty(idSuscripcionPendiente) == true && string.IsNullOrEmpty(idStreamingPendiente) == true && string.IsNullOrEmpty(idPlataformaPendiente) == true)
-                    {
-                        idSuscripcionPendiente = pendiente.Suscripcion.Id.ToString();
-                    }
-                    else
-                    {
-                        if (idSuscripcionPendiente != pendiente.Suscripcion.Id.ToString())
+                        if (string.IsNullOrEmpty(idTiendaPendiente) == true && string.IsNullOrEmpty(idSuscripcionPendiente) == true && string.IsNullOrEmpty(idStreamingPendiente) == true && string.IsNullOrEmpty(idPlataformaPendiente) == true)
                         {
-                            fondo = "background-color: transparent;";
+                            idSuscripcionPendiente = pendiente.Suscripcion.Id.ToString();
                         }
-                    }
+                        else
+                        {
+                            if (idSuscripcionPendiente != pendiente.Suscripcion.Id.ToString())
+                            {
+                                fondo = "background-color: transparent;";
+                            }
+                        }
 
-                    <button @onclick="@(e => ClickearSuscripcionPendientes(e, pendiente.Suscripcion.Id.ToString(), pendiente.Suscripcion.Nombre))" class="boton-pequeño" style="display: block; padding: 6px 12px; box-shadow: none; @fondo">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <img src="@pendiente.Suscripcion.ImagenIcono" style="height: 16px; width: 16px; display: block;" />
+                        <button @onclick="@(e => ClickearSuscripcionPendientes(e, pendiente.Suscripcion.Id.ToString(), pendiente.Suscripcion.Nombre))" class="boton-pequeño" style="display: block; padding: 6px 12px; box-shadow: none; @fondo">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <img src="@pendiente.Suscripcion.ImagenIcono" style="height: 16px; width: 16px; display: block;" />
 
-                            <div>
-                                @pendiente.Suscripcion.Nombre (@pendiente.Pendientes.Count)
+                                <div>
+                                    @pendiente.Suscripcion.Nombre (@pendiente.Pendientes.Count)
+                                </div>
                             </div>
-                        </div>
-                    </button>
+                        </button>
+                    }
+                }
+            }
+            
+            @if (pendientesStreamings?.Count > 0)
+            {
+                foreach (var pendiente in pendientesStreamings)
+                {
+                    if (pendiente.Pendientes.Count > 0)
+                    {
+                        string fondo = string.Empty;
+
+                        if (string.IsNullOrEmpty(idTiendaPendiente) == true && string.IsNullOrEmpty(idSuscripcionPendiente) == true && string.IsNullOrEmpty(idStreamingPendiente) == true && string.IsNullOrEmpty(idPlataformaPendiente) == true)
+                        {
+                            idStreamingPendiente = pendiente.Streaming.Id.ToString();
+                        }
+                        else
+                        {
+                            if (idStreamingPendiente != pendiente.Streaming.Id.ToString())
+                            {
+                                fondo = "background-color: transparent;";
+                            }
+                        }
+
+                        <button @onclick="@(e => ClickearStreamingPendientes(e, pendiente.Streaming.Id.ToString(), pendiente.Streaming.Nombre))" class="boton-pequeño" style="display: block; padding: 6px 12px; box-shadow: none; @fondo">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <img src="@pendiente.Streaming.ImagenIcono" style="height: 16px; width: 16px; display: block;" />
+
+                                <div>
+                                    @pendiente.Streaming.Nombre (@pendiente.Pendientes.Count)
+                                </div>
+                            </div>
+                        </button>
+                    }
                 }
             }
 
-            @foreach (var pendiente in pendientesStreamings)
+            @if (pendientesPlataformas?.Count > 0)
             {
-                if (pendiente.Pendientes.Count > 0)
+                foreach (var pendiente in pendientesPlataformas)
                 {
-                    string fondo = string.Empty;
+                    if (pendiente.Pendientes.Count > 0)
+                    {
+                        string fondo = string.Empty;
 
-                    if (string.IsNullOrEmpty(idTiendaPendiente) == true && string.IsNullOrEmpty(idSuscripcionPendiente) == true && string.IsNullOrEmpty(idStreamingPendiente) == true && string.IsNullOrEmpty(idPlataformaPendiente) == true)
-                    {
-                        idStreamingPendiente = pendiente.Streaming.Id.ToString();
-                    }
-                    else
-                    {
-                        if (idStreamingPendiente != pendiente.Streaming.Id.ToString())
+                        if (string.IsNullOrEmpty(idTiendaPendiente) == true && string.IsNullOrEmpty(idSuscripcionPendiente) == true && string.IsNullOrEmpty(idStreamingPendiente) == true && string.IsNullOrEmpty(idPlataformaPendiente) == true)
                         {
-                            fondo = "background-color: transparent;";
+                            idPlataformaPendiente = pendiente.Plataforma.Id.ToString();
                         }
-                    }
-
-                    <button @onclick="@(e => ClickearStreamingPendientes(e, pendiente.Streaming.Id.ToString(), pendiente.Streaming.Nombre))" class="boton-pequeño" style="display: block; padding: 6px 12px; box-shadow: none; @fondo">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <img src="@pendiente.Streaming.ImagenIcono" style="height: 16px; width: 16px; display: block;" />
-
-                            <div>
-                                @pendiente.Streaming.Nombre (@pendiente.Pendientes.Count)
-                            </div>
-                        </div>
-                    </button>
-                }
-            }
-
-            @foreach (var pendiente in pendientesPlataformas)
-            {
-                if (pendiente.Pendientes.Count > 0)
-                {
-                    string fondo = string.Empty;
-
-                    if (string.IsNullOrEmpty(idTiendaPendiente) == true && string.IsNullOrEmpty(idSuscripcionPendiente) == true && string.IsNullOrEmpty(idStreamingPendiente) == true && string.IsNullOrEmpty(idPlataformaPendiente) == true)
-                    {
-                        idPlataformaPendiente = pendiente.Plataforma.Id.ToString();
-                    }
-                    else
-                    {
-                        if (idPlataformaPendiente != pendiente.Plataforma.Id.ToString())
+                        else
                         {
-                            fondo = "background-color: transparent;";
+                            if (idPlataformaPendiente != pendiente.Plataforma.Id.ToString())
+                            {
+                                fondo = "background-color: transparent;";
+                            }
                         }
-                    }
 
-                    <button @onclick="@(e => ClickearPlataformaPendientes(e, pendiente.Plataforma.Id.ToString(), pendiente.Plataforma.Nombre))" class="boton-pequeño" style="display: block; padding: 6px 12px; box-shadow: none; @fondo">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <img src="@pendiente.Plataforma.ImagenIcono" style="height: 16px; width: 16px; display: block;" />
+                        <button @onclick="@(e => ClickearPlataformaPendientes(e, pendiente.Plataforma.Id.ToString(), pendiente.Plataforma.Nombre))" class="boton-pequeño" style="display: block; padding: 6px 12px; box-shadow: none; @fondo">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <img src="@pendiente.Plataforma.ImagenIcono" style="height: 16px; width: 16px; display: block;" />
 
-                            <div>
-                                @pendiente.Plataforma.Nombre (@pendiente.Pendientes.Count)
+                                <div>
+                                    @pendiente.Plataforma.Nombre (@pendiente.Pendientes.Count)
+                                </div>
                             </div>
-                        </div>
-                    </button>
+                        </button>
+                    }
                 }
             }
         </div>
@@ -308,10 +323,10 @@
 
     [Parameter] public EventCallback<int> cantidadPendientesCambiada { get; set; }
 
-    private List<PendientesTienda> pendientesTiendas = new List<PendientesTienda>();
-    private List<PendientesSuscripcion> pendientesSuscripciones = new List<PendientesSuscripcion>();
-    private List<PendientesStreaming> pendientesStreamings = new List<PendientesStreaming>();
-    private List<PendientesPlataforma> pendientesPlataformas = new List<PendientesPlataforma>();
+    [PersistentState] public List<PendientesTienda> pendientesTiendas { get; set; }
+    [PersistentState] public List<PendientesSuscripcion> pendientesSuscripciones { get; set; }
+    [PersistentState] public List<PendientesStreaming> pendientesStreamings { get; set; }
+    [PersistentState] public List<PendientesPlataforma> pendientesPlataformas { get; set; }
 
     private string idTiendaPendiente = null;
     private string idSuscripcionPendiente = null;
@@ -333,19 +348,25 @@
 
         #region Tiendas
 
-        pendientesTiendas.Clear();
-
         foreach (var tienda in Tiendas2.TiendasCargar.GenerarListado())
         {
             if (tienda.Id != APIs.Steam.Tienda.Generar().Id && tienda.Id != APIs.Steam.Tienda.GenerarBundles().Id)
             {
-                PendientesTienda pendienteTienda = new PendientesTienda();
-                pendienteTienda.Tienda = tienda;
-                pendienteTienda.Pendientes = await BaseDatos.Pendientes.Buscar.Tienda(tienda.Id);
-
-                if (pendienteTienda.Pendientes.Count > 0)
+                if (pendientesTiendas == null)
                 {
-                    pendientesTiendas.Add(pendienteTienda);
+                    pendientesTiendas = new List<PendientesTienda>();
+                }
+
+                if (pendientesTiendas.Any(p => p.Tienda == tienda) == false)
+                {
+                    PendientesTienda pendienteTienda = new PendientesTienda();
+                    pendienteTienda.Tienda = tienda;
+                    pendienteTienda.Pendientes = await BaseDatos.Pendientes.Buscar.Tienda(tienda.Id);
+
+                    if (pendienteTienda.Pendientes.Count > 0)
+                    {
+                        pendientesTiendas.Add(pendienteTienda);
+                    }
                 }
             }
         }
@@ -382,19 +403,25 @@
 
         #region Suscripciones
 
-        pendientesSuscripciones.Clear();
-
         foreach (var suscripcion in Suscripciones2.SuscripcionesCargar.GenerarListado())
         {
             if (suscripcion.AdminPendientes == true)
             {
-                PendientesSuscripcion pendienteSuscripcion = new PendientesSuscripcion();
-                pendienteSuscripcion.Suscripcion = suscripcion;
-                pendienteSuscripcion.Pendientes = await BaseDatos.Pendientes.Buscar.Suscripcion(suscripcion.Id);
-
-                if (pendienteSuscripcion.Pendientes.Count > 0)
+                if (pendientesSuscripciones == null)
                 {
-                    pendientesSuscripciones.Add(pendienteSuscripcion);
+                    pendientesSuscripciones = new List<PendientesSuscripcion>();
+                }
+
+                if (pendientesSuscripciones.Any(p => p.Suscripcion == suscripcion) == false)
+                {
+                    PendientesSuscripcion pendienteSuscripcion = new PendientesSuscripcion();
+                    pendienteSuscripcion.Suscripcion = suscripcion;
+                    pendienteSuscripcion.Pendientes = await BaseDatos.Pendientes.Buscar.Suscripcion(suscripcion.Id);
+
+                    if (pendienteSuscripcion.Pendientes.Count > 0)
+                    {
+                        pendientesSuscripciones.Add(pendienteSuscripcion);
+                    }
                 }
             }
         }
@@ -426,17 +453,23 @@
 
         #region Streaming
 
-        pendientesStreamings.Clear();
-
         foreach (var streaming in Streaming2.StreamingCargar.GenerarListado())
         {
-            PendientesStreaming pendienteStreaming = new PendientesStreaming();
-            pendienteStreaming.Streaming = streaming;
-            pendienteStreaming.Pendientes = await BaseDatos.Pendientes.Buscar.Streaming(streaming.Id);
-
-            if (pendienteStreaming.Pendientes.Count > 0)
+            if (pendientesStreamings == null)
             {
-                pendientesStreamings.Add(pendienteStreaming);
+                pendientesStreamings = new List<PendientesStreaming>();
+            }
+
+            if (pendientesStreamings.Any(p => p.Streaming == streaming) == false)
+            {
+                PendientesStreaming pendienteStreaming = new PendientesStreaming();
+                pendienteStreaming.Streaming = streaming;
+                pendienteStreaming.Pendientes = await BaseDatos.Pendientes.Buscar.Streaming(streaming.Id);
+
+                if (pendienteStreaming.Pendientes.Count > 0)
+                {
+                    pendientesStreamings.Add(pendienteStreaming);
+                }
             }
         }
 
@@ -467,17 +500,23 @@
 
         #region Plataformas
 
-        pendientesPlataformas.Clear();
-
         foreach (var plataforma in Plataformas2.PlataformasCargar.GenerarListado())
         {
-            PendientesPlataforma pendientePlataforma = new PendientesPlataforma();
-            pendientePlataforma.Plataforma = plataforma;
-            pendientePlataforma.Pendientes = await BaseDatos.Pendientes.Buscar.Plataforma(plataforma.Id);
-
-            if (pendientePlataforma.Pendientes.Count > 0)
+            if (pendientesPlataformas == null)
             {
-                pendientesPlataformas.Add(pendientePlataforma);
+                pendientesPlataformas = new List<PendientesPlataforma>();
+            }
+
+            if (pendientesPlataformas.Any(p => p.Plataforma == plataforma) == false)
+            {
+                PendientesPlataforma pendientePlataforma = new PendientesPlataforma();
+                pendientePlataforma.Plataforma = plataforma;
+                pendientePlataforma.Pendientes = await BaseDatos.Pendientes.Buscar.Plataforma(plataforma.Id);
+
+                if (pendientePlataforma.Pendientes.Count > 0)
+                {
+                    pendientesPlataformas.Add(pendientePlataforma);
+                }
             }
         }
 

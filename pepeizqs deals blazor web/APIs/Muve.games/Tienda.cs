@@ -60,21 +60,25 @@ namespace APIs.Muvegames
 						foreach (var juego in datos.Juegos)
 						{
 							string nombre = WebUtility.HtmlDecode(juego.Nombre);
-							nombre = nombre.Replace("(PC) Klucz Steam", null);
-							nombre = nombre.Replace("(PC) Klucz Epic", null);
-							nombre = nombre.Replace("(PC) Steam", null);
-							nombre = nombre.Replace("(PC) DIGITAL", null);
-							nombre = nombre.Replace("(PC)", null);
-							nombre = nombre.Replace("(Mac) Klucz Steam", null);
-							nombre = nombre.Replace("(MAC) Steam", null);
-							nombre = nombre.Replace("Klucz Epic Store", null);
-							nombre = nombre.Replace("Klucz Epic", null);
-							nombre = nombre.Replace("Steam key", null);
-							nombre = nombre.Replace(" - Steam", null);
-							nombre = nombre.Replace("(Steam)", null);
-							nombre = nombre.Replace(" - Epic", null);
-							nombre = nombre.Replace("(Epic)", null);
-							nombre = nombre.Trim();
+
+							if (string.IsNullOrEmpty(nombre) == false)
+							{
+								nombre = nombre.Replace("(PC) Klucz Steam", null);
+								nombre = nombre.Replace("(PC) Klucz Epic", null);
+								nombre = nombre.Replace("(PC) Steam", null);
+								nombre = nombre.Replace("(PC) DIGITAL", null);
+								nombre = nombre.Replace("(PC)", null);
+								nombre = nombre.Replace("(Mac) Klucz Steam", null);
+								nombre = nombre.Replace("(MAC) Steam", null);
+								nombre = nombre.Replace("Klucz Epic Store", null);
+								nombre = nombre.Replace("Klucz Epic", null);
+								nombre = nombre.Replace("Steam key", null);
+								nombre = nombre.Replace(" - Steam", null);
+								nombre = nombre.Replace("(Steam)", null);
+								nombre = nombre.Replace(" - Epic", null);
+								nombre = nombre.Replace("(Epic)", null);
+								nombre = nombre.Trim();
+							}
 
 							string enlace = "https://muve.games/p/" + juego.Enlace;
 
