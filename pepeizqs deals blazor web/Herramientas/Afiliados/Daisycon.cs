@@ -73,8 +73,6 @@ namespace Herramientas.Afiliados
 		[JsonPropertyName("product_info")]
 		public DaisyconProductoInfo Info { get; set; }
 
-		// Se rellenan al cargar el feed, para no perder de que programa viene cada producto
-
 		[JsonIgnore]
 		public int ProgramaId { get; set; }
 
@@ -171,16 +169,8 @@ namespace Herramientas.Afiliados
 		[JsonPropertyName("steam_id")]
 		public string SteamId { get; set; }
 
-		[JsonPropertyName("genres")]
-		public string Generos { get; set; }
-
-		[JsonPropertyName("publishers")]
-		public string Editores { get; set; }
-
 		[JsonPropertyName("product_type")]
 		public string TipoProducto { get; set; }
-
-		// Cualquier campo que no este mapeado arriba (otros programas/verticales) cae aqui
 
 		[JsonExtensionData]
 		public Dictionary<string, JsonElement> Extra { get; set; }

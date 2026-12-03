@@ -191,7 +191,7 @@
 		@if (DateTime.Now < bundle.FechaTermina)
 		{
 			<div class="cuerpo-ancho" style="position: sticky; top: var(--alturaCabecera); z-index: 1000;">
-				<a href="@enlaceBundle" target="_blank" class="boton-pequeño" style="text-align: center; padding: 20px; font-size: 20px; border: 2px solid rgba(0,255,255,0.15);">
+				<a href="@enlaceBundle" target="_blank" class="boton-bundle-abrir">
 					@Herramientas.Idiomas.BuscarTexto(idioma, "String26", "Bundle")
 				</a>
 			</div>
@@ -208,7 +208,7 @@
 		}
 
 		<div class="cuerpo-ancho" style="position: sticky; top: var(--alturaCabecera); z-index: 1000; width: 100%;">
-			<a href="@enlaceBundle" target="_blank" class="boton-pequeño" style="text-align: center; padding: 20px; font-size: 20px; border: 2px solid rgba(0,255,255,0.15);">
+			<a href="@enlaceBundle" target="_blank" class="boton-bundle-abrir">
 				<div>
 					@Herramientas.Idiomas.BuscarTexto(idioma, "String26", "Bundle")
 				</div>
@@ -223,7 +223,7 @@
 		<div>
 			<div class="cuerpo-ancho">
 				<div class="caja-bundle-diseños">
-					<button @onclick="@(async e => { await MostrarCuadricula(true); })" class="boton-bundle-diseños" style="@fondoCuadricula border: 0px; padding: 5px 10px; display: flex; align-items: center; color: var(--colorTexto); border-radius: 10px;">
+					<button @onclick="@(async e => { await MostrarCuadricula(true); })" class="boton-bundle-diseños" style="@fondoCuadricula border: 0px; padding: 5px 10px; display: flex; align-items: center; color: var(--colorTexto);">
 						<div style="display: flex; width: 24px; height: 24px;">
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
 								<path fill="var(--colorTexto)" d="M480 160L480 224L416 224L416 160L480 160zM480 288L480 352L416 352L416 288L480 288zM480 416L480 480L416 480L416 416L480 416zM352 352L288 352L288 288L352 288L352 352zM288 416L352 416L352 480L288 480L288 416zM224 352L160 352L160 288L224 288L224 352zM160 416L224 416L224 480L160 480L160 416zM160 224L160 160L224 160L224 224L160 224zM288 224L288 160L352 160L352 224L288 224zM160 96C124.7 96 96 124.7 96 160L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 160C544 124.7 515.3 96 480 96L160 96z" />
@@ -231,7 +231,7 @@
 						</div>
 					</button>
 
-					<button @onclick="@(async e => { await MostrarLista(true); })" class="boton-bundle-diseños" style="@fondoLista border: 0px; padding: 5px 10px; display: flex; align-items: center; color: var(--colorTexto); border-radius: 10px;">
+					<button @onclick="@(async e => { await MostrarLista(true); })" class="boton-bundle-diseños" style="@fondoLista border: 0px; padding: 5px 10px; display: flex; align-items: center; color: var(--colorTexto);">
 						<div style="display: flex; width: 24px; height: 24px;">
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
 								<path fill="var(--colorTexto)" d="M104 112C90.7 112 80 122.7 80 136L80 184C80 197.3 90.7 208 104 208L152 208C165.3 208 176 197.3 176 184L176 136C176 122.7 165.3 112 152 112L104 112zM256 128C238.3 128 224 142.3 224 160C224 177.7 238.3 192 256 192L544 192C561.7 192 576 177.7 576 160C576 142.3 561.7 128 544 128L256 128zM256 288C238.3 288 224 302.3 224 320C224 337.7 238.3 352 256 352L544 352C561.7 352 576 337.7 576 320C576 302.3 561.7 288 544 288L256 288zM256 448C238.3 448 224 462.3 224 480C224 497.7 238.3 512 256 512L544 512C561.7 512 576 497.7 576 480C576 462.3 561.7 448 544 448L256 448zM80 296L80 344C80 357.3 90.7 368 104 368L152 368C165.3 368 176 357.3 176 344L176 296C176 282.7 165.3 272 152 272L104 272C90.7 272 80 282.7 80 296zM104 432C90.7 432 80 442.7 80 456L80 504C80 517.3 90.7 528 104 528L152 528C165.3 528 176 517.3 176 504L176 456C176 442.7 165.3 432 152 432L104 432z" />
@@ -270,19 +270,14 @@
 							<div class="cuerpo-ancho bundle-espacio2" style="display: flex; align-items: center; flex-direction: row; justify-content: space-between; margin-bottom: 20px;">
 								@foreach (var tier2 in tiersMostrar)
 								{
-									<div class="bundle-espacio3" style="background: var(--fondoSubsubcabecera); border: 2px solid rgba(0,0,0,.4); border-radius: 10px; text-align: center; display: flex; align-items: center; gap: 20px; width: 100%; justify-content: center;">
-										@if (tier2.CantidadJuegos == 1)
+									<div class="bundle-espacio3" style="background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); text-align: center; display: flex; align-items: center; gap: 20px; width: 100%; justify-content: center;">
+										<div style="background-color: rgba(0,0,0,0.4); border: 1px solid rgba(0,0,0,0.8); padding: 10px 15px; font-size: 17px;">
+											@tier2.CantidadJuegos.ToString() @Herramientas.Idiomas.BuscarTexto(idioma, "String8", "Bundle") • @Herramientas.Precios.Euro(decimal.Parse(tier2.Precio))
+										</div>
+										
+										@if (tier2.CantidadJuegos > 1)
 										{
-											<div style="background-color: rgba(0,0,0,0.2); border: 1px solid rgba(0,0,0,0.3); padding: 10px 15px; border-radius: 5px;">
-												@tier2.CantidadJuegos.ToString() @Herramientas.Idiomas.BuscarTexto(idioma, "String21", "Bundle") • @Herramientas.Precios.Euro(decimal.Parse(tier2.Precio))
-											</div>
-										}
-										else if (tier2.CantidadJuegos > 1)
-										{
-											<div style="background-color: rgba(0,0,0,0.2); border: 1px solid rgba(0,0,0,0.3); padding: 10px 15px; border-radius: 5px;">
-												@tier2.CantidadJuegos.ToString() @Herramientas.Idiomas.BuscarTexto(idioma, "String8", "Bundle") • @Herramientas.Precios.Euro(decimal.Parse(tier2.Precio))
-											</div>
-											<div style="font-size: 14px;">
+											<div style="font-size: 15px;">
 												@Herramientas.Precios.Euro(decimal.Parse(tier2.Precio) / tier2.CantidadJuegos) (@Herramientas.Idiomas.BuscarTexto(idioma, "String20", "Bundle"))
 											</div>
 										}
@@ -305,53 +300,7 @@
 							}
 						}
 
-						string bordesRedondeado = string.Empty;
-
-						if (bundle.Pick == false)
-						{
-							if (tiersMostrar.Count > 0)
-							{
-								if (i == 0)
-								{
-									if (tiersMostrar.Count == 1 && tipo == Tipo.Noticia)
-									{
-										bordesRedondeado = "border-top-left-radius: 10px; border-top-right-radius: 10px;";
-									}
-									else
-									{
-										bordesRedondeado = "border-radius: 10px;";
-									}
-								}
-								else if (i == tiersMostrar.Count - 1)
-								{
-									if (tipo == Tipo.Noticia)
-									{
-										bordesRedondeado = "border-top-left-radius: 10px; border-top-right-radius: 10px;";
-									}
-									else
-									{
-										bordesRedondeado = "border-radius: 10px;";
-									}
-								}
-								else
-								{
-									bordesRedondeado = "border-radius: 10px;";
-								}
-							}
-						}
-						else
-						{
-							if (tipo == Tipo.Noticia)
-							{
-								bordesRedondeado = "border-top-left-radius: 10px; border-top-right-radius: 10px;";
-							}
-							else
-							{
-								bordesRedondeado = "border-radius: 10px;";
-							}
-						}
-
-						<div class="caja-bundle-contenido cuerpo-ancho" style="@espacioFondo @bordesRedondeado">
+						<div class="caja-bundle-contenido cuerpo-ancho" style="@espacioFondo">
 							@if (bundle.Pick == false)
 							{
 								<div class="caja-bundle-mensaje" style="font-size: 18px; padding: 20px 30px; display: flex; align-items: center; justify-content: space-between;">
@@ -360,7 +309,7 @@
 											Tier @tier.Posicion
 										</div>
 
-										<div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,.2); padding: 5px 10px; border-radius: 5px;">
+										<div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,.2); padding: 5px 10px;">
 											@Herramientas.Precios.Euro(decimal.Parse(tier.Precio))
 										</div>
 									</div>

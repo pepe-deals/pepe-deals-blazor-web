@@ -71,12 +71,12 @@ ORDER BY sub.nombre DESC;
 		public static async Task<JuegoGratis> UnJuego(string juegoId)
 		{
 			string busqueda = @"SELECT TOP 1 sub.*
-FROM (
-    SELECT *, gratis AS Tipo
-    FROM gratis
-    WHERE juegoId = @juegoId
-) AS sub
-ORDER BY sub.ID DESC;";
+				FROM (
+					SELECT *, gratis AS Tipo
+					FROM gratis
+					WHERE juegoId = @juegoId
+				) AS sub
+				ORDER BY sub.ID DESC;";
 
 			try
 			{
@@ -96,11 +96,11 @@ ORDER BY sub.ID DESC;";
 		public static async Task<JuegoGratis> UnGratis(string id)
 		{
 			string busqueda = @"SELECT sub.*
-FROM (
-    SELECT *, gratis AS Tipo
-    FROM gratis
-    WHERE id = @id
-) AS sub;";
+				FROM (
+					SELECT *, gratis AS Tipo
+					FROM gratis
+					WHERE id = @id
+				) AS sub;";
 
 			try
 			{
@@ -112,6 +112,35 @@ FROM (
 			catch (Exception ex)
 			{
 				BaseDatos.Errores.Insertar.Mensaje("Gratis Uno", ex);
+			}
+
+			return null;
+		}
+
+		public static async Task<List<JuegoGratis>> MultiplesGratis(List<int> ids)
+		{
+			if (ids == null || ids.Count == 0)
+			{
+				return null;
+			}
+
+			string busqueda = @"SELECT sub.*
+				FROM (
+					SELECT *, gratis AS Tipo
+					FROM gratis
+					WHERE id IN @ids
+				) AS sub;";
+
+			try
+			{
+				return await Herramientas.Conexiones.Pepedeals.Select(async conexion =>
+				{
+					return (await conexion.QueryAsync<JuegoGratis>(busqueda, new { ids })).ToList();
+				});
+			}
+			catch (Exception ex)
+			{
+				BaseDatos.Errores.Insertar.Mensaje("Gratis Multiples", ex);
 			}
 
 			return null;

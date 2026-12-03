@@ -3078,7 +3078,7 @@
 @if (juego != null && bundleId > 0)
 {
     <div class="opciones-panel">
-        <div class="cuerpo-ancho" style="width: 100%; margin: 20px auto; overflow-y: scroll; padding: 10px; scrollbar-color: var(--fondoCodigo) var(--fondoBotonPequeño);">
+        <div class="cuerpo-ancho" style="width: 100%; margin: 20px auto; overflow-y: scroll; padding: 10px; background-color: var(--fondoCuerpo); border: 1px solid rgba(255,255,255,.1); scrollbar-color: var(--fondoCodigo) var(--fondoBotonPequeño);">
             @{
                 Bundles2.Bundle bundleSeleccionado = bundleSeleccionadoCache;
 
@@ -3086,8 +3086,8 @@
                 {
                     string enlaceBundleSeleccionado = "/bundle/" + bundleSeleccionado.Id + "/" + Herramientas.EnlaceAdaptador.Nombre(bundleSeleccionado.Nombre) + "/";
                 
-                    <div class="cuerpo-ancho" style="background-color: var(--fondoSubcabecera); border: 2px solid rgba(0,0,0,.5); border-radius: 10px; margin-bottom: 20px;">
-		                <div style="display: flex; align-items: center; gap: 20px; flex-wrap: nowrap; border-radius: inherit; margin: 20px 30px;">
+                    <div class="cuerpo-ancho" style="background-color: rgba(0,0,0,.5); border: 1px solid rgba(0,0,0,.6); margin: -10px -10px 20px -10px;">
+		                <div style="display: flex; align-items: center; gap: 20px; flex-wrap: nowrap; margin: 20px 15px 20px 25px;">
 			                <div>
 				                <img src="@Bundles2.BundlesCargar.DevolverBundle(bundleSeleccionado.BundleTipo).ImagenIcono" style="max-width: 24px; max-height: 24px; display: block;" alt="@Bundles2.BundlesCargar.DevolverBundle(bundleSeleccionado.BundleTipo).Tienda" />
 			                </div>
@@ -3109,7 +3109,7 @@
 					                @bundleSeleccionado.FechaEmpieza.Day.ToString()/@bundleSeleccionado.FechaEmpieza.Month.ToString()/@bundleSeleccionado.FechaEmpieza.Year.ToString() • @bundleSeleccionado.FechaTermina.Day.ToString()/@bundleSeleccionado.FechaTermina.Month.ToString()/@bundleSeleccionado.FechaTermina.Year.ToString()
 				                </div>
 				
-				                <button @onclick="BundleCerrar" @onmouseenter="_ => usuarioEncimaCerrarBundle = true" @onmouseleave="_ => usuarioEncimaCerrarBundle = false" style="@(usuarioEncimaCerrarBundle == true ? "background: var(--fondoBotonPequeñoHover);" : "background: var(--fondoBotonPequeño);") padding: 8px 10px; border: 0px; margin-left: 10px;">
+				                <button @onclick="BundleCerrar" @onmouseenter="_ => usuarioEncimaCerrarBundle = true" @onmouseleave="_ => usuarioEncimaCerrarBundle = false" style="@(usuarioEncimaCerrarBundle == true ? "background: var(--fondoBotonPequeñoHover);" : "background: var(--fondoBotonPequeño);") padding: 8px 10px; border: 0px; margin-left: 10px; border: 1px solid rgba(255,255,255,.2);">
 						            <div style="width: 30px; height: 30px;">
 							            <svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="fill: var(--colorTexto); transform: rotate(@(usuarioEncimaCerrarBundle == true ? "180deg" : "0deg")); transition: transform 0.2s;">
 								            <path d="M183.1 137.4C170.6 124.9 150.3 124.9 137.8 137.4C125.3 149.9 125.3 170.2 137.8 182.7L275.2 320L137.9 457.4C125.4 469.9 125.4 490.2 137.9 502.7C150.4 515.2 170.7 515.2 183.2 502.7L320.5 365.3L457.9 502.6C470.4 515.1 490.7 515.1 503.2 502.6C515.7 490.1 515.7 469.8 503.2 457.3L365.8 320L503.1 182.6C515.6 170.1 515.6 149.8 503.1 137.3C490.6 124.8 470.3 124.8 457.8 137.3L320.5 274.7L183.1 137.4z" />
@@ -4132,12 +4132,12 @@
         {
             if (enseñarOpcionesGeforceNow == true)
             {
-                drmsGeforceNOW ??= await global::BaseDatos.Streaming.Buscar.DRMs("geforcenow", juego.Id);
+                drmsGeforceNOW = await global::BaseDatos.Streaming.Buscar.DRMs("geforcenow", juego.Id);
             }
 
             if (enseñarOpcionesBoosteroid == true)
             {
-                drmsBoosteroid ??= await global::BaseDatos.Streaming.Buscar.DRMs("boosteroid", juego.Id);
+                drmsBoosteroid = await global::BaseDatos.Streaming.Buscar.DRMs("boosteroid", juego.Id);
             }           
         }
 

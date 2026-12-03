@@ -464,7 +464,7 @@ else
 		if (DateTime.Now < bundleSeleccionado.FechaTermina)
 		{
 			<div class="cuerpo-ancho" style="position: sticky; top: var(--alturaCabecera); z-index: 1000;">
-				<a href="@enlaceBundle" target="_blank" class="boton-pequeño" style="text-align: center; padding: 20px; font-size: 20px; border: 2px solid rgba(0,255,255,0.15);">
+				<a href="@enlaceBundle" target="_blank" class="boton-bundle-abrir">
 					@Herramientas.Idiomas.BuscarTexto(idioma, "String3", "Bundle")
 				</a>
 			</div>
@@ -893,11 +893,21 @@ else
 	{
 		bundleSeleccionado = nuevoBundle;
 
-		foreach (var juego in bundleSeleccionado.Juegos)
+		List<string> ids = bundleSeleccionado.Juegos
+			.Select(j => j.JuegoId).Where(x => int.Parse(x) > 0)
+			.Distinct().ToList();
+
+		if (ids.Count > 0)
 		{
-			if (string.IsNullOrEmpty(juego.JuegoId) == false)
+			var juegos = await BaseDatos.Juegos.Buscar.MultiplesJuegos(ids);
+			var juegosPorId = juegos.ToDictionary(j => j.Id);
+
+			foreach (var juego in bundleSeleccionado.Juegos)
 			{
-				juego.Juego = await BaseDatos.Juegos.Buscar.UnJuego(juego.JuegoId);
+				if (int.TryParse(juego.JuegoId, out int id) && juegosPorId.TryGetValue(id, out var encontrado))
+				{
+					juego.Juego = encontrado;
+				}
 			}
 		}
 

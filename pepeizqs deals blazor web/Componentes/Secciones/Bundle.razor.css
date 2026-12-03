@@ -48,14 +48,12 @@
 }
 
 .caja-bundle-contenido {
-    background-color: var(--fondoSubsubcabecera);
-    border: 2px solid rgba(0,0,0,.5);
+    background-color: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
 }
 
 .caja-bundle-mensaje {
-    background-color: rgba(0,0,0,.25);
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
+    background-color: rgba(0,0,0,.5);
 }
 
 .juego-fondo {
@@ -89,10 +87,9 @@
 
 .caja-bundle-diseños {
     background-blend-mode: overlay;
-    border-radius: 10px;
-    border: 2px solid rgba(0,0,0,.5);
+    border: 1px solid rgba(255,255,255,.2);
     width: fit-content;
-    background-color: var(--fondoSubsubcabecera);
+    background-color: rgba(255,255,255,.1);
     backdrop-filter: blur(25px);
     display: flex;
     align-items: center;
@@ -123,5 +120,23 @@
 }
 
     .boton-bundle-diseños:hover {
-        backdrop-filter: brightness(50%);
+        backdrop-filter: brightness(70%);
+    }
+
+.boton-bundle-abrir {
+    text-align: center;
+    padding: 20px;
+    font-size: 20px;
+    background-color: rgba(0,0,0,.95);
+    border: 1px solid rgba(255,255,255,0.3);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    width: 100%;
+    display: block;
+    text-decoration: none;
+    color: var(--colorTexto);
+}
+
+    .boton-bundle-abrir:hover {
+        transform: scale(1.01);
+        border-color: rgba(255,255,255,.6);
     }

@@ -80,8 +80,13 @@
 			}
 		</div>
 
+		@if (mostrarArchivo == false)
+		{
+			<a href="https://pepeizqapps.com/last-updates" style="text-decoration: none; color: var(--colorTexto); margin-left: 30px;">@Herramientas.Idiomas.BuscarTexto(idioma, "String25", "Footer")</a>
+		}
+		
 		<div class="tooltip-juego" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String1", "LastNews")">
-			<button @onclick="@(e => CambiarTipo(e, Noticias.NoticiaTipo.Desconocido, true))" style="@CambiarEstilo(Noticias.NoticiaTipo.Desconocido, true) border: 0px; @(mostrarArchivo ? "margin-left: 35px;" : "margin-left: 25px;") padding: 10px 15px; border-radius: 10px; display: flex; align-items: center; gap: 10px;" title="@Herramientas.Idiomas.BuscarTexto(idioma, "String1", "LastNews")">
+			<button @onclick="@(e => CambiarTipo(e, Noticias.NoticiaTipo.Desconocido, true))" style="@CambiarEstilo(Noticias.NoticiaTipo.Desconocido, true) border: 0px; margin-left: 20px; padding: 10px 15px; border-radius: 10px; display: flex; align-items: center; gap: 10px;" title="@Herramientas.Idiomas.BuscarTexto(idioma, "String1", "LastNews")">
 				<div style="width: 24px; height: 24px;">
 					<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
 						<path d="M64 128C64 110.3 78.3 96 96 96L544 96C561.7 96 576 110.3 576 128L576 160C576 177.7 561.7 192 544 192L96 192C78.3 192 64 177.7 64 160L64 128zM96 240L544 240L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 240zM248 304C234.7 304 224 314.7 224 328C224 341.3 234.7 352 248 352L392 352C405.3 352 416 341.3 416 328C416 314.7 405.3 304 392 304L248 304z" />
@@ -109,23 +114,23 @@
 			{
 				string noticiaTitulo = Herramientas.Idiomas.ElegirTexto(idioma, noticiaMostrar.TituloEn, noticiaMostrar.TituloEs);
 
-				<div class="caja-noticia-contenido" style="padding: 30px; display: flex; align-items: center; gap: 30px;">
+				<div class="caja-noticia-contenido" style="display: flex; align-items: center;">
 					<div class="noticias-borrado" style="width: 50%;">
 						<a href="/news/@noticiaMostrar.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(Herramientas.Idiomas.ElegirTexto(idioma, noticiaMostrar.TituloEn, noticiaMostrar.TituloEs))/">
 							<img src="@noticiaMostrar.Imagen" onerror="this.closest('.noticias-borrado').remove();" class="imagen-expandir" style="width: 100%; height: 100%; display: block; border: 1px solid var(--fondoBotonPequeño);" alt="@noticiaTitulo" />
 						</a>
 					</div>
 
-					<div style="width: 100%; display: flex; flex-direction: column; gap: 20px;">
-						<div style="font-size: 20px;">
+					<div style="width: 100%; display: flex; flex-direction: column; gap: 20px; padding: 20px;">
+						<div style="font-size: 20px; padding: 0px 20px;">
 							@noticiaTitulo
 						</div>
 
-						<div style="font-size: 18px;">
+						<div style="font-size: 18px; text-align: right; padding: 0px 20px;">
 							@noticiaMostrar.FechaEmpieza.Day.ToString()/@noticiaMostrar.FechaEmpieza.Month.ToString()/@noticiaMostrar.FechaEmpieza.Year.ToString()
 						</div>
 
-						<div>
+						<div style="padding: 20px 25px; background-color: rgba(0,0,0,.15); border: 1px solid rgba(0,0,0,.3);">
 							@{
 								string texto = Herramientas.Idiomas.ElegirTexto(idioma, noticiaMostrar.ContenidoEn, noticiaMostrar.ContenidoEs);
 

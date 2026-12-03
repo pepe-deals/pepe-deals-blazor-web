@@ -2,7 +2,7 @@
 
 @if (DateTime.Now < bundle.FechaTermina)
 {
-	<div class="cuerpo-ancho" style="background-color: var(--fondoSubcabecera); border: 2px solid rgba(0,0,0,.5); border-radius: 10px; margin-top: 40px; margin-bottom: 20px;">
+	<div class="cuerpo-ancho" style="background-color: rgba(0,0,0,.5); border: 1px solid rgba(0,0,0,.6); margin-top: 40px; margin-bottom: 20px;">
 		<div style="display: flex; align-items: center; flex-wrap: nowrap; border-radius: inherit;">
 			<a href="@enlaceBundle" target="_blank" style="border-radius: inherit;">
 				<div style="border-top-left-radius: inherit; border-bottom-left-radius: inherit; overflow: hidden;">
@@ -16,7 +16,7 @@
 				</h1>
 
 				<div style="display: flex; align-items: center; gap: 30px;">
-					<a href="/bundles/@bundle.BundleTipo.ToString().ToLower()/" @onclick="ClickearTipo" @onclick:preventDefault="@(OnTipoSeleccionado.HasDelegate)" class="boton-pequeño" style="width: fit-content; display: flex; align-items: center; gap: 15px; padding: 10px 15px;">
+					<a href="/bundles/@bundle.BundleTipo.ToString().ToLower()/" @onclick="ClickearTipo" @onclick:preventDefault="@(OnTipoSeleccionado.HasDelegate)" class="boton-pequeño" style="border: 1px solid rgba(255,255,255,0.3); width: fit-content; display: flex; align-items: center; gap: 15px; padding: 10px 15px;">
 						<div>
 							<img src="@Bundles2.BundlesCargar.DevolverBundle(bundle.BundleTipo).ImagenIcono" style="max-width: 18px; max-height: 18px; display: block;" alt="@Bundles2.BundlesCargar.DevolverBundle(bundle.BundleTipo).Tienda" />
 						</div>
@@ -33,7 +33,7 @@
 
 							<span id="contador-bundle-caja" hidden>
 								<span style="display: flex; align-items: center; gap: 15px;">
-									@Herramientas.Idiomas.BuscarTexto(idioma, "String42", "Bundle") <span id="contador-bundle" data-fin="@bundle.FechaTermina.ToUniversalTime().ToString("o")" style="font-variant-numeric: tabular-nums; background: rgba(0,0,0,.3); padding: 10px;"></span>
+									@Herramientas.Idiomas.BuscarTexto(idioma, "String42", "Bundle") <span id="contador-bundle" data-fin="@bundle.FechaTermina.ToUniversalTime().ToString("o")" style="font-variant-numeric: tabular-nums; background: rgba(0,0,0,.8); padding: 10px;"></span>
 								</span>
 							</span>
 						</div>
@@ -43,7 +43,7 @@
 
 			@if (OnCerrar.HasDelegate == true)
 			{
-				<button @onclick="OnCerrar" @onmouseenter="_ => usuarioEncimaCerrar = true" @onmouseleave="_ => usuarioEncimaCerrar = false" style="@(usuarioEncimaCerrar == true ? "background: var(--fondoBotonPequeñoHover);" : "background: var(--fondoBotonPequeño);") padding: 8px 10px; border: 0px; margin: 30px;">
+				<button @onclick="OnCerrar" @onmouseenter="_ => usuarioEncimaCerrar = true" @onmouseleave="_ => usuarioEncimaCerrar = false" style="@(usuarioEncimaCerrar == true ? "background: var(--fondoBotonPequeñoHover);" : "background: var(--fondoBotonPequeño);") padding: 8px 10px; border: 0px; margin: 30px; border: 1px solid rgba(255,255,255,.2);">
 					<div style="width: 30px; height: 30px;">
 						<svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="fill: var(--colorTexto); transform: rotate(@(usuarioEncimaCerrar == true ? "180deg" : "0deg")); transition: transform 0.2s;">
 							<path d="M183.1 137.4C170.6 124.9 150.3 124.9 137.8 137.4C125.3 149.9 125.3 170.2 137.8 182.7L275.2 320L137.9 457.4C125.4 469.9 125.4 490.2 137.9 502.7C150.4 515.2 170.7 515.2 183.2 502.7L320.5 365.3L457.9 502.6C470.4 515.1 490.7 515.1 503.2 502.6C515.7 490.1 515.7 469.8 503.2 457.3L365.8 320L503.1 182.6C515.6 170.1 515.6 149.8 503.1 137.3C490.6 124.8 470.3 124.8 457.8 137.3L320.5 274.7L183.1 137.4z" />

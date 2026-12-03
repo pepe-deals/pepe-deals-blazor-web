@@ -165,6 +165,36 @@ ORDER BY sub.Nombre DESC";
 			return null;
 		}
 
+		public static async Task<List<JuegoSuscripcion>> MultiplesSuscripciones(List<int> ids)
+		{
+			if (ids == null || ids.Count == 0)
+			{
+				return null;
+			}
+
+			string busqueda = @"
+				SELECT sub.*
+				FROM (
+					SELECT *, suscripcion AS Tipo
+					FROM suscripciones
+					WHERE id IN @Ids
+				) AS sub";
+
+			try
+			{
+				return await Herramientas.Conexiones.Pepedeals.Select(async conexion =>
+				{
+					return (await conexion.QueryAsync<JuegoSuscripcion>(busqueda, new { Ids = ids })).ToList();
+				});
+			}
+			catch (Exception ex)
+			{
+				BaseDatos.Errores.Insertar.Mensaje("Suscripciones Multiples", ex);
+			}
+
+			return null;
+		}
+
 		public static async Task<List<JuegoSuscripcion>> JuegoId(int id)
 		{
 			string busqueda = @"

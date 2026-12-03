@@ -1,11 +1,8 @@
 ﻿#nullable disable
 
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 using System.Security.Cryptography;
 using System.Text;
-using Image = SixLabors.ImageSharp.Image;
 
 namespace Herramientas.Ficheros
 {
@@ -54,8 +51,8 @@ namespace Herramientas.Ficheros
 	{
 		public enum LayoutModo
 		{
-			Vertical,  
-			Horizontal 
+			Vertical,
+			Horizontal
 		}
 
 		public enum ImagenModo
@@ -64,6 +61,30 @@ namespace Herramientas.Ficheros
 			Bundle,
 			Web
 		}
+
+		private static readonly SKSamplingOptions muestreo = new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
+
+		// Equivalente a: border: 1px solid rgba(255,255,255,.2)
+		private const float bordeGrosor = 1f;
+		private static readonly SKColor bordeColor = new SKColor(255, 255, 255, 51);
+		private static void DibujarConBorde(SKCanvas canvas, SKBitmap bitmap, SKRect destino)
+		{
+			using SKImage imagenSk = SKImage.FromBitmap(bitmap);
+			canvas.DrawImage(imagenSk, destino, muestreo);
+
+			using SKPaint pincel = new SKPaint
+			{
+				Style = SKPaintStyle.Stroke,
+				StrokeWidth = bordeGrosor,
+				Color = bordeColor,
+				IsAntialias = false
+			};
+
+			// El trazo se centra en la línea, así que se mete medio píxel hacia dentro para que el borde quede dentro de la imagen, como en CSS
+			SKRect interior = SKRect.Inflate(destino, -bordeGrosor / 2f, -bordeGrosor / 2f);
+			canvas.DrawRect(interior, pincel);
+		}
+
 
 		public static async Task<CombinarImagenResultado> Imagen(List<string> imagenesEnlaces, string encabezadoEnlace = null, ImagenModo modoImagen = ImagenModo.Juego)
 		{
@@ -79,9 +100,11 @@ namespace Herramientas.Ficheros
 				modo = LayoutModo.Vertical;
 			}
 
+			SKBitmap encabezadoImagen = null;
+			List<SKBitmap> imagenes = new List<SKBitmap>();
+
 			try
 			{
-				Image encabezadoImagen = null;
 				int encabezadoAncho = 0;
 				int encabezadoAltura = 0;
 				int encabezadoPadding = 40;
@@ -94,7 +117,7 @@ namespace Herramientas.Ficheros
 				{
 					encabezadoAlturaMaxima = 75;
 					encabezadoAnchoMaximo = 150;
-					separadorAltura = 0; 
+					separadorAltura = 0;
 					separadorAncho = 0;
 				}
 				else if (modoImagen == ImagenModo.Web)
@@ -135,9 +158,6 @@ namespace Herramientas.Ficheros
 						};
 					}
 				}
-
-				List<Image> imagenes = new List<Image>();
-				HttpClient httpClient = new HttpClient();
 
 				foreach (string imagenEnlace in imagenesEnlaces)
 				{
@@ -186,58 +206,44 @@ namespace Herramientas.Ficheros
 					columnasPorFila = 1;
 				}
 
+				// Con más de 5 imágenes (modo Juego, vertical) la primera va grande a la izquierda y el resto en un grid a su derecha
+				bool destacada = modo == LayoutModo.Vertical && modoImagen == ImagenModo.Juego && imagenes.Count > 5;
+				int destacadaAncho = 0;
+				int destacadaAltura = 0;
+
 				int actualesColumnas = modo == LayoutModo.Horizontal ? Math.Min(imagenes.Count, columnasPorFila) : columnasPorFila;
-				int filas = (int)Math.Ceiling((double)imagenes.Count / actualesColumnas);
+				int imagenesGrid = destacada ? imagenes.Count - 1 : imagenes.Count;
+				int filas = (int)Math.Ceiling((double)imagenesGrid / actualesColumnas);
 				int gridAncho = (imagenAncho * actualesColumnas) + (padding * (actualesColumnas + 1));
 				int gridAltura = (imagenAltura * filas) + (padding * (filas + 1));
+
+				if (destacada == true)
+				{
+					// La destacada ocupa la misma altura que el grid de la derecha, manteniendo la proporción de las demás
+					destacadaAltura = gridAltura - (padding * 2);
+					destacadaAncho = (int)Math.Round(destacadaAltura * (double)imagenAncho / imagenAltura);
+					gridAncho += destacadaAncho + padding;
+				}
 
 				int totalAncho = modo == LayoutModo.Vertical ? gridAncho : gridAncho + encabezadoAncho;
 				int totalAltura = modo == LayoutModo.Vertical ? gridAltura + encabezadoAltura : gridAltura;
 
-				var imagenCombinada = new Image<Rgba32>(totalAncho, totalAltura);
+				using SKBitmap imagenCombinada = new SKBitmap(totalAncho, totalAltura);
+				using SKCanvas canvas = new SKCanvas(imagenCombinada);
 
-				var empiezaColorRgba = new Rgba32(0, 32, 51, 255); // #002033
-				//var terminarColorRgba = new Rgba32(0, 44, 71, 255);   // #002c47
-				var terminarColorRgba = new Rgba32(0, 32, 51, 255);
-
-				double anguloRadianes = 66 * Math.PI / 180;
-				double cosAngulo = Math.Cos(anguloRadianes);
-				double sinAngulo = Math.Sin(anguloRadianes);
-				double distanciaMaxima = Math.Sqrt(totalAncho * totalAncho + totalAltura * totalAltura);
-
-				imagenCombinada.Mutate(ctx =>
-				{
-					for (int y = 0; y < totalAltura; y++)
-					{
-						for (int x = 0; x < totalAncho; x++)
-						{
-							double distancia = (x * cosAngulo) + (y * sinAngulo);
-							float ratio = (float)Math.Clamp(distancia / distanciaMaxima, 0, 1);
-
-							var colorFondo = new Rgba32(
-								(byte)((1 - ratio) * empiezaColorRgba.R + ratio * terminarColorRgba.R),
-								(byte)((1 - ratio) * empiezaColorRgba.G + ratio * terminarColorRgba.G),
-								(byte)((1 - ratio) * empiezaColorRgba.B + ratio * terminarColorRgba.B),
-								255
-							);
-
-							imagenCombinada[x, y] = colorFondo;
-						}
-					}
-				});
+				// El degradado original usaba el mismo color de inicio y de fin (#002033), así que es un fondo plano
+				canvas.Clear(new SKColor(0, 32, 51, 255));
 
 				if (encabezadoImagen != null)
 				{
 					if (modo == LayoutModo.Vertical)
 					{
-						ProcesarEncabezadoVertical(ref imagenCombinada, encabezadoImagen, totalAncho, encabezadoPadding, encabezadoAlturaMaxima, separadorAltura, modoImagen);
+						ProcesarEncabezadoVertical(canvas, encabezadoImagen, totalAncho, encabezadoPadding, encabezadoAlturaMaxima);
 					}
 					else
 					{
-						ProcesarEncabezadoHorizontal(ref imagenCombinada, encabezadoImagen, gridAltura, encabezadoPadding, encabezadoAnchoMaximo, separadorAncho);
+						ProcesarEncabezadoHorizontal(canvas, encabezadoImagen, gridAltura, encabezadoPadding, encabezadoAnchoMaximo);
 					}
-
-					encabezadoImagen.Dispose();
 				}
 
 				int gridArranqueX = modo == LayoutModo.Horizontal ? encabezadoAncho : 0;
@@ -245,19 +251,27 @@ namespace Herramientas.Ficheros
 
 				int xPosicion = gridArranqueX + padding;
 				int yPosicion = gridArranqueY + padding;
+				int primeraGrid = 0;
 
-				for (int i = 0; i < imagenes.Count; i++)
+				if (destacada == true)
 				{
-					var img = imagenes[i];
-					var imagenRedimensionada = img.Clone(x => x.Resize(imagenAncho, imagenAltura));
-					imagenCombinada.Mutate(ctx => ctx.DrawImage(imagenRedimensionada, new SixLabors.ImageSharp.Point(xPosicion, yPosicion), 1));
+					DibujarConBorde(canvas, imagenes[0], new SKRect(xPosicion, yPosicion, xPosicion + destacadaAncho, yPosicion + destacadaAltura));
+
+					xPosicion += destacadaAncho + padding;
+					primeraGrid = 1;
+				}
+
+				int xInicioGrid = xPosicion;
+
+				for (int i = primeraGrid; i < imagenes.Count; i++)
+				{
+					DibujarConBorde(canvas, imagenes[i], new SKRect(xPosicion, yPosicion, xPosicion + imagenAncho, yPosicion + imagenAltura));
 
 					xPosicion += imagenAncho + padding;
-					imagenRedimensionada.Dispose();
 
-					if ((i + 1) % actualesColumnas == 0)
+					if ((i - primeraGrid + 1) % actualesColumnas == 0)
 					{
-						xPosicion = gridArranqueX + padding;
+						xPosicion = xInicioGrid;
 						yPosicion += imagenAltura + padding;
 					}
 				}
@@ -274,14 +288,12 @@ namespace Herramientas.Ficheros
 
 				try
 				{
-					await imagenCombinada.SaveAsJpegAsync(rutaFichero);
+					canvas.Flush();
 
-					foreach (var img in imagenes)
-					{
-						img.Dispose();
-					}
-						
-					imagenCombinada.Dispose();
+					using SKImage imagenFinal = SKImage.FromBitmap(imagenCombinada);
+					using SKData datos = imagenFinal.Encode(SKEncodedImageFormat.Jpeg, 85);
+
+					await File.WriteAllBytesAsync(rutaFichero, datos.ToArray());
 
 					return new CombinarImagenResultado
 					{
@@ -309,6 +321,15 @@ namespace Herramientas.Ficheros
 					ErrorMensaje = $"Error al combinar imágenes: {ex.Message}",
 					RequestMalo = false
 				};
+			}
+			finally
+			{
+				encabezadoImagen?.Dispose();
+
+				foreach (SKBitmap img in imagenes)
+				{
+					img.Dispose();
+				}
 			}
 		}
 
@@ -342,10 +363,10 @@ namespace Herramientas.Ficheros
 			}
 		}
 
-		public static async Task<Image> CargarImagen(string enlace)
+		public static async Task<SKBitmap> CargarImagen(string enlace)
 		{
 			string relativa = enlace;
-		
+
 			if (relativa.StartsWith("https://pepe.deals") == true)
 			{
 				relativa = relativa.Substring("https://pepe.deals".Length);
@@ -361,7 +382,14 @@ namespace Herramientas.Ficheros
 
 					if (File.Exists(ruta) == true)
 					{
-						return await Image.LoadAsync(ruta);
+						SKBitmap local = SKBitmap.Decode(ruta);
+
+						if (local == null)
+						{
+							throw new InvalidOperationException("No se pudo decodificar la imagen: " + ruta);
+						}
+
+						return local;
 					}
 				}
 			}
@@ -380,11 +408,19 @@ namespace Herramientas.Ficheros
 
 			using var respuesta = await clienteImagenes.SendAsync(peticion);
 			respuesta.EnsureSuccessStatusCode();
-			using var stream = await respuesta.Content.ReadAsStreamAsync();
-			return await Image.LoadAsync(stream);
+
+			byte[] bytes = await respuesta.Content.ReadAsByteArrayAsync();
+			SKBitmap remota = SKBitmap.Decode(bytes);
+
+			if (remota == null)
+			{
+				throw new InvalidOperationException("No se pudo decodificar la imagen: " + enlace);
+			}
+
+			return remota;
 		}
 
-		private static void ProcesarEncabezadoVertical(ref Image<Rgba32> imagenCombinada, Image encabezadoImagen, int totalAncho, int padding, int alturaMaxima, int separadorAltura, ImagenModo modoImagen)
+		private static void ProcesarEncabezadoVertical(SKCanvas canvas, SKBitmap encabezadoImagen, int totalAncho, int padding, int alturaMaxima)
 		{
 			int encabezadoMaximoAncho = totalAncho - (padding * 2);
 			double ratio = (double)encabezadoImagen.Width / encabezadoImagen.Height;
@@ -398,26 +434,14 @@ namespace Herramientas.Ficheros
 				nuevoEncabezadoAncho = (int)(alturaMaxima * ratio);
 			}
 
-			var encabezadoRedimensionado = encabezadoImagen.Clone(x => x.Resize(nuevoEncabezadoAncho, nuevoEncabezadoAltura));
 			int offsetX = (totalAncho - nuevoEncabezadoAncho) / 2;
 			int offsetY = padding;
 
-			imagenCombinada.Mutate(ctx => ctx.DrawImage(encabezadoRedimensionado, new SixLabors.ImageSharp.Point(offsetX, offsetY), 1));
-
-			if (modoImagen == ImagenModo.Juego)
-			{
-				//int separadorY = offsetY + nuevoEncabezadoAltura + padding;
-				//int separadorMargin = 30;
-				//for (int x = separadorMargin; x < totalAncho - separadorMargin; x++)
-				//{
-				//	imagenCombinada[x, separadorY] = new Rgba32(100, 100, 100, 255);
-				//}
-			}
-
-			encabezadoRedimensionado.Dispose();
+			using SKImage imagenSk = SKImage.FromBitmap(encabezadoImagen);
+			canvas.DrawImage(imagenSk, new SKRect(offsetX, offsetY, offsetX + nuevoEncabezadoAncho, offsetY + nuevoEncabezadoAltura), muestreo);
 		}
 
-		private static void ProcesarEncabezadoHorizontal(ref Image<Rgba32> imagenCombinada, Image encabezadoImagen, int gridAltura, int padding, int anchoMaximo, int separadorAncho)
+		private static void ProcesarEncabezadoHorizontal(SKCanvas canvas, SKBitmap encabezadoImagen, int gridAltura, int padding, int anchoMaximo)
 		{
 			int encabezadoMaximaAltura = gridAltura - (padding * 2);
 			double ratio = (double)encabezadoImagen.Width / encabezadoImagen.Height;
@@ -431,13 +455,11 @@ namespace Herramientas.Ficheros
 				nuevoEncabezadoAltura = (int)(anchoMaximo / ratio);
 			}
 
-			var encabezadoRedimensionado = encabezadoImagen.Clone(x => x.Resize(nuevoEncabezadoAncho, nuevoEncabezadoAltura));
 			int offsetX = padding;
 			int offsetY = (gridAltura - nuevoEncabezadoAltura) / 2;
 
-			imagenCombinada.Mutate(ctx => ctx.DrawImage(encabezadoRedimensionado, new SixLabors.ImageSharp.Point(offsetX, offsetY), 1));
-
-			encabezadoRedimensionado.Dispose();
+			using SKImage imagenSk = SKImage.FromBitmap(encabezadoImagen);
+			canvas.DrawImage(imagenSk, new SKRect(offsetX, offsetY, offsetX + nuevoEncabezadoAncho, offsetY + nuevoEncabezadoAltura), muestreo);
 		}
 	}
 

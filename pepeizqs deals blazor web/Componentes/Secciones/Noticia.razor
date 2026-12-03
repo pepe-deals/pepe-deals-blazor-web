@@ -222,7 +222,7 @@
 								{
 									string imagen = gratis.Imagen;
 
-									if (gratis.JuegoId > 0)
+									if (gratis.JuegoId > 0 && juegosCache1?.Count > 0)
 									{
 										var juego = juegosCache1.TryGetValue(gratis.JuegoId, out var j) ? j : null;
 
@@ -308,7 +308,7 @@
 			}
 		</div>
 
-		<div style="background: rgba(0,0,0,.25); border: 1px solid rgba(0,0,0,.5); border-top: 0px; border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; display: flex; align-items: center; gap: 15px; padding: 30px 40px; margin-bottom: 60px;">
+		<div style="background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.2); border-top: 0px; display: flex; align-items: center; gap: 15px; padding: 30px 40px; margin-bottom: 60px;">
 			<div>
 				@Herramientas.Idiomas.BuscarTexto(idioma, "String11", "News"):
 			</div>
@@ -338,6 +338,14 @@
 				<div style="width: 24px; height: 24px;">
 					<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
 						<path d="M320 72C183 72 72 183 72 320C72 457 183 568 320 568C457 568 568 457 568 320C568 183 457 72 320 72zM435 240.7C431.3 279.9 415.1 375.1 406.9 419C403.4 437.6 396.6 443.8 390 444.4C375.6 445.7 364.7 434.9 350.7 425.7C328.9 411.4 316.5 402.5 295.4 388.5C270.9 372.4 286.8 363.5 300.7 349C304.4 345.2 367.8 287.5 369 282.3C369.2 281.6 369.3 279.2 367.8 277.9C366.3 276.6 364.2 277.1 362.7 277.4C360.5 277.9 325.6 300.9 258.1 346.5C248.2 353.3 239.2 356.6 231.2 356.4C222.3 356.2 205.3 351.4 192.6 347.3C177.1 342.3 164.7 339.6 165.8 331C166.4 326.5 172.5 322 184.2 317.3C256.5 285.8 304.7 265 328.8 255C397.7 226.4 412 221.4 421.3 221.2C423.4 221.2 427.9 221.7 430.9 224.1C432.9 225.8 434.1 228.2 434.4 230.8C434.9 234 435 237.3 434.8 240.6z" />
+					</svg>
+				</div>
+			</a>
+
+			<a href="https://bsky.app/intent/compose?text=@tituloAdaptado&url=@enlaceAdaptado">
+				<div style="width: 24px; height: 24px;">
+					<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+						<path d="M439.8 358.7C436.5 358.3 433.1 357.9 429.8 357.4C433.2 357.8 436.5 358.3 439.8 358.7zM320 291.1C293.9 240.4 222.9 145.9 156.9 99.3C93.6 54.6 69.5 62.3 53.6 69.5C35.3 77.8 32 105.9 32 122.4C32 138.9 41.1 258 47 277.9C66.5 343.6 136.1 365.8 200.2 358.6C203.5 358.1 206.8 357.7 210.2 357.2C206.9 357.7 203.6 358.2 200.2 358.6C106.3 372.6 22.9 406.8 132.3 528.5C252.6 653.1 297.1 501.8 320 425.1C342.9 501.8 369.2 647.6 505.6 528.5C608 425.1 533.7 372.5 439.8 358.6C436.5 358.2 433.1 357.8 429.8 357.3C433.2 357.7 436.5 358.2 439.8 358.6C503.9 365.7 573.4 343.5 593 277.9C598.9 258 608 139 608 122.4C608 105.8 604.7 77.7 586.4 69.5C570.6 62.4 546.4 54.6 483.2 99.3C417.1 145.9 346.1 240.4 320 291.1z" />
 					</svg>
 				</div>
 			</a>
@@ -406,7 +414,7 @@
 	@if (noticiaAnterior != null || noticiaSiguiente != null)
 	{
 		<div style="background-color: rgba(255,255,255,0.1); border-top: 1px solid rgba(255,255,255,.2);">
-			<div class="cuerpo-ancho" style="padding: 20px 5px; display: flex; align-items: center; gap: 40px;">
+			<div class="cuerpo-ancho" style="padding: 20px 0px; display: flex; align-items: center; gap: 40px;">
 				@if (noticiaAnterior?.Id > 0)
 				{
 					string enlaceAnterior = "/news/" + noticiaAnterior.Id + "/" + Herramientas.EnlaceAdaptador.Nombre(Herramientas.Idiomas.ElegirTexto(idioma, noticiaAnterior.TituloEn, noticiaAnterior.TituloEs)) + "/";
@@ -662,12 +670,24 @@
 				{
 					cargadoNoticiaAnterior = false;
 					cargadoNoticiaSiguiente = false;
+					cargadoBundle = false;
+					cargadoGratis = false;
+					cargadoSuscripciones = false;
+
+					bundleCache = null;
+					juegosCache1 = null;
+					juegosCache2 = null;
+					juegosGratisCache = null;
+					juegosSuscripcionesCache = null;
 				}
 
 				Task tareaNoticiaAnterior = (cargadoNoticiaAnterior == false) ? CargarNoticiaAnterior() : Task.CompletedTask;
 				Task tareaNoticiaSiguiente = (cargadoNoticiaSiguiente == false) ? CargarNoticiaSiguiente() : Task.CompletedTask;
+				Task tareaBundle = (cargadoBundle == false && noticia.BundleId > 0) ? CargarBundle() : Task.CompletedTask;
+				Task tareaGratis = (cargadoGratis == false && string.IsNullOrEmpty(noticia.GratisIds) == false) ? CargarGratis() : Task.CompletedTask;
+				Task tareaSuscripciones = (cargadoSuscripciones == false && string.IsNullOrEmpty(noticia.SuscripcionesIds) == false) ? CargarSuscripciones() : Task.CompletedTask;
 
-				await Task.WhenAll(tareaNoticiaAnterior, tareaNoticiaSiguiente);				
+				await Task.WhenAll(tareaNoticiaAnterior, tareaNoticiaSiguiente, tareaBundle, tareaGratis, tareaSuscripciones);				
 			}
 			else
 			{
@@ -700,15 +720,104 @@
 		cargadoNoticiaSiguiente = true;
 	}
 
+	[PersistentState] public bool cargadoBundle { get; set; }
+
+	private async Task CargarBundle()
+	{
+		cargadoBundle = false;
+
+		bundleCache = await BaseDatos.Bundles.Buscar.UnBundle(noticia.BundleId);
+
+		cargadoBundle = true;
+	}
+
+	[PersistentState] public bool cargadoGratis { get; set; }
+
+	private async Task CargarGratis()
+	{
+		cargadoGratis = false;
+
+		juegosGratisCache = new List<Juegos.JuegoGratis>();
+		juegosCache1 = new Dictionary<int, Juegos.Juego>();
+
+		if (string.IsNullOrEmpty(noticia.GratisIds) == false)
+		{
+			List<int> idsGratis = Herramientas.Listados.Generar(noticia.GratisIds)
+				.Select(x => int.TryParse(x, out int id) ? id : 0).Where(x => x > 0).ToList();
+
+			List<Juegos.JuegoGratis> listaGratis = await BaseDatos.Gratis.Buscar.MultiplesGratis(idsGratis);
+
+			if (listaGratis?.Count > 0)
+			{
+				juegosGratisCache.AddRange(listaGratis);
+
+				List<string> idsJuegos = listaGratis
+					.Where(g => g.JuegoId > 0)
+					.Select(g => g.JuegoId.ToString()).Distinct().ToList();
+
+				if (idsJuegos.Count > 0)
+				{
+					var juegos = await BaseDatos.Juegos.Buscar.MultiplesJuegos(idsJuegos);
+
+					foreach (var juego in juegos)
+					{
+						juegosCache1[juego.Id] = juego;
+					}
+				}
+			}
+		}
+
+		cargadoGratis = true;
+	}
+
+	[PersistentState] public bool cargadoSuscripciones { get; set; }
+
+	private async Task CargarSuscripciones()
+	{
+		cargadoSuscripciones = false;
+
+		juegosSuscripcionesCache = new List<Juegos.JuegoSuscripcion>();
+		juegosCache2 = new Dictionary<int, Juegos.Juego>();
+
+		if (string.IsNullOrEmpty(noticia.SuscripcionesIds) == false)
+		{
+			List<int> idsSuscripciones = Herramientas.Listados.Generar(noticia.SuscripcionesIds)
+				.Select(x => int.TryParse(x, out int id) ? id : 0).Where(x => x > 0).ToList();
+
+			List<Juegos.JuegoSuscripcion> listaSuscripciones = await BaseDatos.Suscripciones.Buscar.MultiplesSuscripciones(idsSuscripciones);
+
+			if (listaSuscripciones?.Count > 0)
+			{
+				juegosSuscripcionesCache.AddRange(listaSuscripciones);
+
+				List<string> idsJuegos = listaSuscripciones
+					.Where(s => s.JuegoId > 0)
+					.Select(s => s.JuegoId.ToString()).Distinct().ToList();
+
+				if (idsJuegos.Count > 0)
+				{
+					var juegos = await BaseDatos.Juegos.Buscar.MultiplesJuegos(idsJuegos);
+
+					foreach (var juego in juegos)
+					{
+						juegosCache2[juego.Id] = juego;
+					}
+				}
+			}
+		}
+
+		cargadoSuscripciones = true;
+	}
+
 	#endregion
 
 	[PersistentState] public Bundles2.Bundle bundleCache { get; set; }
 
-	private List<Juegos.JuegoGratis> juegosGratisCache = new();
-	private Dictionary<int, Juegos.Juego> juegosCache1 = new();
+	[PersistentState] public List<Juegos.JuegoGratis> juegosGratisCache { get; set; }
+	[PersistentState] public Dictionary<int, Juegos.Juego> juegosCache1 { get; set; }
 
-	private List<Juegos.JuegoSuscripcion> juegosSuscripcionesCache = new();
-	private Dictionary<int, Juegos.Juego> juegosCache2 = new();
+	[PersistentState] public List<Juegos.JuegoSuscripcion> juegosSuscripcionesCache { get; set; }
+	[PersistentState] public Dictionary<int, Juegos.Juego> juegosCache2 { get; set; }
 
 	protected override async Task OnParametersSetAsync()
 	{
@@ -721,65 +830,6 @@
 
 			await CargarNoticia(false);
 		}
-
-		if (noticia != null)
-		{
-			bundleCache = null;
-
-			if (noticia.BundleId > 0)
-			{
-				bundleCache = await BaseDatos.Bundles.Buscar.UnBundle(noticia.BundleId);
-			}
-
-			juegosGratisCache.Clear();
-			juegosCache1.Clear();
-
-			if (string.IsNullOrEmpty(noticia.GratisIds) == false)
-			{
-				var ids = Herramientas.Listados.Generar(noticia.GratisIds);
-
-				foreach (var id in ids)
-				{
-					var gratis = await BaseDatos.Gratis.Buscar.UnGratis(id);
-					if (gratis != null)
-					{
-						juegosGratisCache.Add(gratis);
-
-						if (gratis.JuegoId > 0 && !juegosCache1.ContainsKey(gratis.JuegoId))
-						{
-							var juego = await BaseDatos.Juegos.Buscar.UnJuego(gratis.JuegoId);
-							juegosCache1[gratis.JuegoId] = juego;
-						}
-					}
-				}
-			}
-
-			juegosSuscripcionesCache.Clear();
-			juegosCache2.Clear();
-
-			if (string.IsNullOrEmpty(noticia.SuscripcionesIds) == false)
-			{
-				var ids = Herramientas.Listados.Generar(noticia.SuscripcionesIds);
-
-				foreach (var idStr in ids)
-				{
-					if (int.TryParse(idStr, out var id))
-					{
-						var suscripcion = await BaseDatos.Suscripciones.Buscar.Id(id);
-						if (suscripcion != null)
-						{
-							juegosSuscripcionesCache.Add(suscripcion);
-
-							if (juegosCache2.ContainsKey(suscripcion.JuegoId) == false)
-							{
-								var juego = await BaseDatos.Juegos.Buscar.UnJuego(suscripcion.JuegoId);
-								juegosCache2[suscripcion.JuegoId] = juego;
-							}
-						}
-					}
-				}
-			}
-		}	
 	}
 
 	private IJSObjectReference moduloJs;

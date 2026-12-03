@@ -43,12 +43,10 @@
     }
 
 .caja-noticia-contenido {
-    background-color: var(--fondoSubsubcabecera);
-    border-left: 2px solid rgba(0,0,0,.5);
-    border-right: 2px solid rgba(0,0,0,.5);
-    border-top: 2px solid rgba(0,0,0,.5);
-    border-top-left-radius: 5px;
-    border-top-right-radius: 5px;
+    background-color: rgba(255,255,255,0.1);
+    border-left: 1px solid rgba(255,255,255,0.2);
+    border-right: 1px solid rgba(255,255,255,0.2);
+    border-top: 1px solid rgba(255,255,255,0.2);
     padding: 40px;
 }
 

@@ -135,3 +135,23 @@
 .boton-bundle:focus-visible .contador-bundle {
     border-color: rgba(255,255,255,0.4);
 }
+
+.boton-bundle-abrir {
+    text-align: center;
+    padding: 20px;
+    font-size: 20px;
+    background-color: rgba(0,0,0,.5);
+    border: 1px solid rgba(255,255,255,0.3);
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    width: 100%;
+    display: block;
+    text-decoration: none;
+    color: var(--colorTexto);
+}
+
+    .boton-bundle-abrir:hover {
+        transform: scale(1.01);
+        background-color: rgba(0,0,0,.85);
+        border-color: rgba(255,255,255,.4);
+        color: var(--colorTextoHover);
+    }

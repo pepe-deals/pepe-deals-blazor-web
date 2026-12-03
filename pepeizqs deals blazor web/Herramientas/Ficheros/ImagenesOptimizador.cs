@@ -1,6 +1,4 @@
-﻿using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.Processing;
+﻿using SkiaSharp;
 
 namespace Herramientas
 {
@@ -9,6 +7,8 @@ namespace Herramientas
 		private static readonly int[] Tamaños = { 48, 96, 256 };
 		private static readonly string[] Sufijos = { "-sm", "-md", "-lg" };
 		private static readonly string[] ExtensionesValidas = { ".webp", ".png", ".jpg", ".jpeg" };
+
+		private static readonly SKSamplingOptions muestreo = new SKSamplingOptions(SKCubicResampler.CatmullRom);
 
 		public static void GenerarImagenesResponsive(string rutaBaseDatos)
 		{
@@ -59,13 +59,13 @@ namespace Herramientas
 						}
 						catch
 						{
-							
+
 						}
 					}
 				}
 
 			}
-			catch 
+			catch
 			{
 
 			}
@@ -93,29 +93,48 @@ namespace Herramientas
 
 		private static void GenerarVariantes(string rutaOriginal)
 		{
-			using (var imagen = Image.Load(rutaOriginal))
+			using SKBitmap bitmap = SKBitmap.Decode(rutaOriginal);
+
+			if (bitmap == null)
 			{
-				var directorio = Path.GetDirectoryName(rutaOriginal);
-				var nombre = Path.GetFileNameWithoutExtension(rutaOriginal);
+				throw new InvalidOperationException("No se pudo decodificar la imagen: " + rutaOriginal);
+			}
 
-				for (int i = 0; i < Tamaños.Length; i++)
+			using SKImage imagen = SKImage.FromBitmap(bitmap);
+
+			var directorio = Path.GetDirectoryName(rutaOriginal);
+			var nombre = Path.GetFileNameWithoutExtension(rutaOriginal);
+
+			float lado = Math.Min(bitmap.Width, bitmap.Height);
+			var origen = new SKRect(
+				(bitmap.Width - lado) / 2f,
+				(bitmap.Height - lado) / 2f,
+				(bitmap.Width + lado) / 2f,
+				(bitmap.Height + lado) / 2f);
+
+			for (int i = 0; i < Tamaños.Length; i++)
+			{
+				using SKBitmap redimensionada = new SKBitmap(Tamaños[i], Tamaños[i]);
+				using (SKCanvas canvas = new SKCanvas(redimensionada))
 				{
-					var redimensionada = imagen.Clone(x =>
-						x.Resize(Tamaños[i], Tamaños[i], KnownResamplers.Lanczos3)
-					);
-
-					var rutaNueva = Path.Combine(directorio!, $"{nombre}{Sufijos[i]}.webp");
-
-					int calidad = Tamaños[i] switch
-					{
-						48 => 70,   // -sm: más compresión
-						96 => 75,   // -md: medio
-						256 => 85,  // -lg: mejor calidad
-						_ => 80
-					};
-
-					redimensionada.SaveAsWebp(rutaNueva, new WebpEncoder { Quality = calidad });
+					canvas.Clear(SKColors.Transparent);
+					canvas.DrawImage(imagen, origen, new SKRect(0, 0, Tamaños[i], Tamaños[i]), muestreo);
 				}
+
+				var rutaNueva = Path.Combine(directorio!, $"{nombre}{Sufijos[i]}.webp");
+
+				int calidad = Tamaños[i] switch
+				{
+					48 => 70,   // -sm: más compresión
+					96 => 75,   // -md: medio
+					256 => 85,  // -lg: mejor calidad
+					_ => 80
+				};
+
+				using SKImage final = SKImage.FromBitmap(redimensionada);
+				using SKData datos = final.Encode(SKEncodedImageFormat.Webp, calidad);
+
+				File.WriteAllBytes(rutaNueva, datos.ToArray());
 			}
 		}
 	}

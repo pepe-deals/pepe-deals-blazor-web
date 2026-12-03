@@ -25,66 +25,66 @@ namespace BaseDatos.Juegos
 			}
 
 			string sqlBuscar = @"SELECT *,
-	(
-		SELECT g.gratis AS Tipo, g.enlace AS Enlace, g.drm AS DRM, g.FechaEmpieza AS FechaEmpieza, g.FechaTermina AS FechaTermina, g.id AS id
-		FROM gratis g
-		WHERE g.juegoId = j.id
-		FOR JSON PATH
-	) as gratis, 
-	(
-		SELECT s.*, s.suscripcion AS Tipo
-		FROM suscripciones s
-		WHERE s.juegoId = j.id
-		FOR JSON PATH
-	) as suscripciones,
-    (
-		SELECT b.id, b.bundleTipo
-		FROM bundles b
-		INNER JOIN bundlesJuegos bj ON bj.bundleId = b.id
-		WHERE bj.juegoId = j.id
-			AND b.fechaEmpieza <= GETDATE()
-			AND b.fechaTermina >= GETDATE()
-		FOR JSON PATH
-	) AS BundlesActuales,
-	(
-		SELECT b.id, b.bundleTipo
-		FROM bundles b
-		INNER JOIN bundlesJuegos bj ON bj.bundleId = b.id
-		WHERE bj.juegoId = j.id
-			AND b.fechaTermina < GETDATE()
-		FOR JSON PATH
-	) AS BundlesPasados,
-	(
-        SELECT g.gratis
-        FROM gratis g
-        WHERE g.juegoId = j.id
-          AND g.fechaEmpieza <= GETDATE()
-          AND g.fechaTermina >= GETDATE()
-        FOR JSON PATH
-    ) AS GratisActuales,
-	(
-        SELECT g.gratis
-        FROM gratis g
-        WHERE g.juegoId = j.id
-          AND g.fechaTermina < GETDATE()
-        FOR JSON PATH
-    ) AS GratisPasados,
-    (
-        SELECT s.suscripcion
-        FROM suscripciones s
-        WHERE s.juegoId = j.id
-          AND s.FechaEmpieza <= GETDATE()
-          AND s.FechaTermina >= GETDATE()
-        FOR JSON PATH
-    ) AS SuscripcionesActuales,
-    (
-        SELECT s.suscripcion
-        FROM suscripciones s
-        WHERE s.juegoId = j.id
-          AND s.FechaTermina < GETDATE()
-        FOR JSON PATH
-    ) AS SuscripcionesPasados
-FROM juegos j";
+				(
+					SELECT g.gratis AS Tipo, g.enlace AS Enlace, g.drm AS DRM, g.FechaEmpieza AS FechaEmpieza, g.FechaTermina AS FechaTermina, g.id AS id
+					FROM gratis g
+					WHERE g.juegoId = j.id
+					FOR JSON PATH
+				) as gratis, 
+				(
+					SELECT s.*, s.suscripcion AS Tipo
+					FROM suscripciones s
+					WHERE s.juegoId = j.id
+					FOR JSON PATH
+				) as suscripciones,
+				(
+					SELECT b.id, b.bundleTipo
+					FROM bundles b
+					INNER JOIN bundlesJuegos bj ON bj.bundleId = b.id
+					WHERE bj.juegoId = j.id
+						AND b.fechaEmpieza <= GETDATE()
+						AND b.fechaTermina >= GETDATE()
+					FOR JSON PATH
+				) AS BundlesActuales,
+				(
+					SELECT b.id, b.bundleTipo
+					FROM bundles b
+					INNER JOIN bundlesJuegos bj ON bj.bundleId = b.id
+					WHERE bj.juegoId = j.id
+						AND b.fechaTermina < GETDATE()
+					FOR JSON PATH
+				) AS BundlesPasados,
+				(
+					SELECT g.gratis
+					FROM gratis g
+					WHERE g.juegoId = j.id
+					  AND g.fechaEmpieza <= GETDATE()
+					  AND g.fechaTermina >= GETDATE()
+					FOR JSON PATH
+				) AS GratisActuales,
+				(
+					SELECT g.gratis
+					FROM gratis g
+					WHERE g.juegoId = j.id
+					  AND g.fechaTermina < GETDATE()
+					FOR JSON PATH
+				) AS GratisPasados,
+				(
+					SELECT s.suscripcion
+					FROM suscripciones s
+					WHERE s.juegoId = j.id
+					  AND s.FechaEmpieza <= GETDATE()
+					  AND s.FechaTermina >= GETDATE()
+					FOR JSON PATH
+				) AS SuscripcionesActuales,
+				(
+					SELECT s.suscripcion
+					FROM suscripciones s
+					WHERE s.juegoId = j.id
+					  AND s.FechaTermina < GETDATE()
+					FOR JSON PATH
+				) AS SuscripcionesPasados
+			FROM juegos j";
 
 			if (string.IsNullOrEmpty(id) == false)
 			{
