@@ -3658,7 +3658,7 @@
 
     [CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-    private string idioma = "en";
+    [PersistentState] public string idioma { get; set; } 
     private string usuarioId = null;
     private string userAgent = null;
     private string dominio = null;
@@ -3670,11 +3670,11 @@
     [PersistentState] public Herramientas.UsuarioDeseadosImportadosIndex deseadosImportadosIndex { get; set; }
     [PersistentState] public Herramientas.UsuarioDeseadosWebIndex deseadosWebIndex { get; set; }
 
-    private bool usuarioPatreon = false;
-    private bool usuarioAdmin = false;
-    private TiendaRegion usuarioRegion = TiendaRegion.Europa;
-    private bool usuarioTiendasNoOficial = false;
-    private bool usuarioTiendasMarketplace = false;
+    [PersistentState] public bool usuarioPatreon { get; set; }
+    [PersistentState] public bool usuarioAdmin { get; set; }
+    [PersistentState] public TiendaRegion usuarioRegion { get; set; }  
+    [PersistentState] public bool usuarioTiendasNoOficial { get; set; }
+    [PersistentState] public bool usuarioTiendasMarketplace { get; set; }
 
     [PersistentState] public Usuario opciones { get; set; }
 
@@ -3713,158 +3713,13 @@
 
         if (string.IsNullOrEmpty(usuarioId) == false)
         {
-            Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-            Task<Herramientas.UsuarioListadosJuegos> tareaJuegos = (juegosUsuario != null) ? Task.FromResult(juegosUsuario) : Herramientas.UsuarioJuegos.Cargar(usuarioId);
-            Task<Usuario> tareaDeseados = (deseadosUsuario != null) ? Task.FromResult(deseadosUsuario) : BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
-            Task<DateTime?> tareaPatreon = BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId);
-            Task<bool> tareaAdmin = BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
-            Task<string> tareaIdiomaJuego = BaseDatos.Usuarios.Buscar.IdiomaJuegos(usuarioId);
-            Task<Usuario> tareaOpciones = (opciones != null) ? Task.FromResult(opciones) : BaseDatos.Usuarios.Buscar.OpcionesJuego(usuarioId);
+            Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+            Task tareaJuegos = (cargadoUsuarioJuegos == false) ? CargarUsuarioJuegos(usuarioId) : Task.CompletedTask;
+            Task tareaDeseados = (cargadoUsuarioDeseados == false) ? CargarUsuarioDeseados(usuarioId) : Task.CompletedTask;
+            Task tareaAdmin = (cargadoUsuarioAdmin == false) ? CargarUsuarioAdmin(usuarioId) : Task.CompletedTask;
+            Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-            await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaPatreon, tareaAdmin, tareaIdiomaJuego, tareaOpciones);
-
-            idioma = tareaIdioma.Result;
-            juegosUsuario = tareaJuegos.Result;
-            deseadosUsuario = tareaDeseados.Result;
-            usuarioPatreon = Herramientas.Patreon.VerificarActivo(tareaPatreon.Result);
-            usuarioAdmin = tareaAdmin.Result;
-
-            string idiomaJuegoTemp = tareaIdiomaJuego.Result;
-            if (string.IsNullOrEmpty(idiomaJuegoTemp) == false)
-            {
-                idiomaJuego = idiomaJuegoTemp;
-            }
-
-            if (juegosUsuarioIndex == null)
-            {
-                juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);                
-            }
-
-            if (deseadosImportadosIndex == null)
-            {
-                deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
-            }
-
-            if (deseadosWebIndex == null)
-            {
-                deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
-            }
-
-            opciones = tareaOpciones.Result;
-
-            if (opciones != null)
-            {
-                if (opciones.Currency.HasValue == true)
-                {
-                    usuarioRegion = (TiendaRegion)opciones.Currency.Value;
-                }
-
-                if (opciones.NoOfficial.HasValue == true)
-                {
-                    usuarioTiendasNoOficial = opciones.NoOfficial.Value;
-                }
-
-                if (opciones.Marketplace.HasValue == true)
-                {
-                    usuarioTiendasMarketplace = opciones.Marketplace.Value;
-                }
-
-                if (opciones.GameOption1.HasValue == true)
-                {
-                    enseñarOpcionesSteamDeck = opciones.GameOption1.Value;
-                }
-
-                if (opciones.GameOption2.HasValue == true)
-                {
-                    enseñarOpcionesGeforceNow = opciones.GameOption2.Value;
-                }
-
-                if (opciones.GameOption3.HasValue == true)
-                {
-                    enseñarOpcionesBoosteroid = opciones.GameOption3.Value;
-                }
-
-                if (opciones.GameOption4.HasValue == true)
-                {
-                    enseñarOpcionesSteamLogros = opciones.GameOption4.Value;
-                }
-
-                if (opciones.GameOption5.HasValue == true)
-                {
-                    enseñarOpcionesSteamGuardadoNube = opciones.GameOption5.Value;
-                }
-
-                if (opciones.GameOption6.HasValue == true)
-                {
-                    enseñarOpcionesSteamCromos = opciones.GameOption6.Value;
-                }
-
-                bool enseñarIdiomas = true;
-
-                if (opciones.GameOption7.HasValue == true)
-                {
-                    enseñarIdiomas = opciones.GameOption7.Value;
-                }
-
-                if (enseñarIdiomas == true)
-                {
-                    if (string.IsNullOrEmpty(opciones.LanguageGames) == true)
-                    {
-                        opcionesIdiomaJuegos = Herramientas.Idiomas.BuscarTexto(idioma, "String4", "AccountLanguage");
-                        opcionesBanderaJuegos = null;
-                    }
-                    else
-                    {
-                        opcionesIdiomaJuegos = Herramientas.Idiomas.BuscarTexto(idioma, Herramientas.Idiomas.SacarIdiomaUsuarioWeb(opciones.LanguageGames), "Languages");
-                        opcionesBanderaJuegos = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(opciones.LanguageGames) + ".svg";
-                    }
-                }
-
-                if (opciones.GameOption8.HasValue == true)
-                {
-                    enseñarOpcionesSteamDemo = opciones.GameOption8.Value;
-                }
-
-                if (opciones.GameOption9.HasValue == true)
-                {
-                    enseñarOpcionesGogLogros = opciones.GameOption9.Value;
-                }
-
-                if (opciones.GameOption10.HasValue == true)
-                {
-                    enseñarOpcionesGogGuardadoNube = opciones.GameOption10.Value;
-                }
-
-                if (opciones.GameOption11.HasValue == true)
-                {
-                    enseñarOpcionesGogPreservacion = opciones.GameOption11.Value;
-                }
-
-                if (opciones.GameOption12.HasValue == true)
-                {
-                    enseñarOpcionesSteamRV = opciones.GameOption12.Value;
-                }
-
-                if (opciones.GameOption13.HasValue == true)
-                {
-                    enseñarOpcionesGraficoDuplicados = opciones.GameOption13.Value;
-                }
-
-                if (opciones.GameOption14.HasValue == true)
-                {
-                    enseñarOpcionesSteamMachine = opciones.GameOption14.Value;
-                }
-
-                if (opciones.GameOption15.HasValue == true)
-                {
-                    enseñarOpcionesSteamFrame = opciones.GameOption15.Value;
-                }
-
-                if (opciones.GameOption16.HasValue == true)
-                {
-                    enseñarOpcionesSteamOS = opciones.GameOption16.Value;
-                }
-            }
+            await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaAdmin, tareaOpciones);         
         }
 
         Task<Juegos.Juego> tareaJuego = juego != null ? Task.FromResult(juego) : BaseDatos.Juegos.Buscar.UnJuego(juegoId);
@@ -3895,6 +3750,204 @@
             Navegacion.NavigateTo("/", true);
         }
     }
+
+    #region Inicio Usuario
+
+    [PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+    public async Task CargarUsuarioIdioma(string usuarioId)
+    {
+        cargadoUsuarioIdioma = false;
+
+        idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+        cargadoUsuarioIdioma = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioJuegos { get; set; }
+
+    public async Task CargarUsuarioJuegos(string usuarioId)
+    {
+        cargadoUsuarioJuegos = false;
+
+        juegosUsuario = await Herramientas.UsuarioJuegos.Cargar(usuarioId);
+
+        if (juegosUsuarioIndex == null)
+        {
+            juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
+        }
+
+        cargadoUsuarioJuegos = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioDeseados { get; set; }
+
+    public async Task CargarUsuarioDeseados(string usuarioId)
+    {
+        cargadoUsuarioDeseados = false;
+
+        deseadosUsuario = await BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
+
+        if (deseadosImportadosIndex == null)
+        {
+            deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
+        }
+
+        if (deseadosWebIndex == null)
+        {
+            deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
+        }
+
+        cargadoUsuarioDeseados = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioAdmin { get; set; }
+
+    public async Task CargarUsuarioAdmin(string usuarioId)
+    {
+        cargadoUsuarioAdmin = false;
+
+        usuarioAdmin = await BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
+
+        cargadoUsuarioAdmin = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioOpciones { get; set; }
+
+    public async Task CargarUsuarioOpciones(string usuarioId)
+    {
+        cargadoUsuarioOpciones = false;
+
+        opciones = await BaseDatos.Usuarios.Buscar.OpcionesJuego(usuarioId);
+
+        if (opciones != null)
+        {
+            if (opciones.PatreonLastCheck.HasValue == true)
+            {
+                usuarioPatreon = Herramientas.Patreon.VerificarActivo(opciones.PatreonLastCheck);
+            }
+
+            if (opciones.Currency.HasValue == true)
+            {
+                usuarioRegion = (TiendaRegion)opciones.Currency.Value;
+            }
+
+            if (opciones.NoOfficial.HasValue == true)
+            {
+                usuarioTiendasNoOficial = opciones.NoOfficial.Value;
+            }
+
+            if (opciones.Marketplace.HasValue == true)
+            {
+                usuarioTiendasMarketplace = opciones.Marketplace.Value;
+            }
+
+            if (string.IsNullOrEmpty(opciones.LanguageGames) == false)
+            {
+                idiomaJuego = opciones.LanguageGames;
+            }
+
+            if (opciones.GameOption1.HasValue == true)
+            {
+                enseñarOpcionesSteamDeck = opciones.GameOption1.Value;
+            }
+
+            if (opciones.GameOption2.HasValue == true)
+            {
+                enseñarOpcionesGeforceNow = opciones.GameOption2.Value;
+            }
+
+            if (opciones.GameOption3.HasValue == true)
+            {
+                enseñarOpcionesBoosteroid = opciones.GameOption3.Value;
+            }
+
+            if (opciones.GameOption4.HasValue == true)
+            {
+                enseñarOpcionesSteamLogros = opciones.GameOption4.Value;
+            }
+
+            if (opciones.GameOption5.HasValue == true)
+            {
+                enseñarOpcionesSteamGuardadoNube = opciones.GameOption5.Value;
+            }
+
+            if (opciones.GameOption6.HasValue == true)
+            {
+                enseñarOpcionesSteamCromos = opciones.GameOption6.Value;
+            }
+
+            bool enseñarIdiomas = true;
+
+            if (opciones.GameOption7.HasValue == true)
+            {
+                enseñarIdiomas = opciones.GameOption7.Value;
+            }
+
+            if (enseñarIdiomas == true)
+            {
+                if (string.IsNullOrEmpty(opciones.LanguageGames) == true)
+                {
+                    opcionesIdiomaJuegos = Herramientas.Idiomas.BuscarTexto(idioma, "String4", "AccountLanguage");
+                    opcionesBanderaJuegos = null;
+                }
+                else
+                {
+                    opcionesIdiomaJuegos = Herramientas.Idiomas.BuscarTexto(idioma, Herramientas.Idiomas.SacarIdiomaUsuarioWeb(opciones.LanguageGames), "Languages");
+                    opcionesBanderaJuegos = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(opciones.LanguageGames) + ".svg";
+                }
+            }
+
+            if (opciones.GameOption8.HasValue == true)
+            {
+                enseñarOpcionesSteamDemo = opciones.GameOption8.Value;
+            }
+
+            if (opciones.GameOption9.HasValue == true)
+            {
+                enseñarOpcionesGogLogros = opciones.GameOption9.Value;
+            }
+
+            if (opciones.GameOption10.HasValue == true)
+            {
+                enseñarOpcionesGogGuardadoNube = opciones.GameOption10.Value;
+            }
+
+            if (opciones.GameOption11.HasValue == true)
+            {
+                enseñarOpcionesGogPreservacion = opciones.GameOption11.Value;
+            }
+
+            if (opciones.GameOption12.HasValue == true)
+            {
+                enseñarOpcionesSteamRV = opciones.GameOption12.Value;
+            }
+
+            if (opciones.GameOption13.HasValue == true)
+            {
+                enseñarOpcionesGraficoDuplicados = opciones.GameOption13.Value;
+            }
+
+            if (opciones.GameOption14.HasValue == true)
+            {
+                enseñarOpcionesSteamMachine = opciones.GameOption14.Value;
+            }
+
+            if (opciones.GameOption15.HasValue == true)
+            {
+                enseñarOpcionesSteamFrame = opciones.GameOption15.Value;
+            }
+
+            if (opciones.GameOption16.HasValue == true)
+            {
+                enseñarOpcionesSteamOS = opciones.GameOption16.Value;
+            }
+        }
+
+        cargadoUsuarioOpciones = true;
+    }
+
+    #endregion
 
     #region Inicio Tareas
 

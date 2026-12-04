@@ -71,38 +71,7 @@ namespace BaseDatos.Usuarios
 
 			return idioma;
 		}
-
-		public static async Task<string> IdiomaJuegos(string usuarioId)
-		{
-			string idioma = "en";
-
-			if (string.IsNullOrEmpty(usuarioId) == true)
-			{
-				return idioma;
-			}
-
-			string sql = "SELECT LanguageGames FROM AspNetUsers WHERE Id = @Id";
-
-			try
-			{
-				string idiomaBD = await Herramientas.Conexiones.Pepedeals.Select(async conexion =>
-				{
-					return await conexion.QueryFirstOrDefaultAsync<string>(sql, new { Id = usuarioId });
-				});
-
-				if (string.IsNullOrEmpty(idiomaBD) == false)
-				{
-					idioma = idiomaBD;
-				}
-			}
-			catch (Exception ex)
-			{
-				BaseDatos.Errores.Insertar.Mensaje("Usuario Idioma Juegos", ex);
-			}
-
-			return idioma;
-		}
-
+		
 		public static async Task<Usuario> JuegosTiene(string usuarioId)
 		{
 			if (string.IsNullOrEmpty(usuarioId) == true)
@@ -218,7 +187,7 @@ namespace BaseDatos.Usuarios
 
 			string busqueda = @"SELECT Avatar, Email, Nickname, Currency, NoOfficial, Marketplace, 
 								Language, EmailConfirmed, PatreonLastCheck, SteamId, SteamAccount, SteamAccountLastCheck,
-								GogId, GogAccount, GogAccountLastCheck, PatreonLastLogin, PatreonCoins, PatreonContribution FROM AspNetUsers WHERE Id=@Id";
+								GogId, GogAccount, GogAccountLastCheck, PatreonLastLogin, PatreonCoins, PatreonContribution, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
@@ -266,7 +235,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT IndexOption1, IndexOption2, IndexOption3, IndexOption4, IndexOption5, IndexOption6, IndexOption7, IndexOption8, IndexOption9, IndexOption10, IndexOption11, IndexDRMs, IndexCategories, ForumIndex, Currency, NoOfficial, Marketplace FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT IndexOption1, IndexOption2, IndexOption3, IndexOption4, IndexOption5, IndexOption6, IndexOption7, IndexOption8, IndexOption9, IndexOption10, IndexOption11, IndexDRMs, IndexCategories, ForumIndex, Currency, NoOfficial, Marketplace, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
@@ -290,7 +259,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT Currency, NoOfficial, Marketplace, GameOption1, GameOption2, GameOption3, GameOption4, GameOption5, GameOption6, GameOption7, GameOption8, GameOption9, GameOption10, GameOption11, GameOption12, GameOption13, GameOption14, GameOption15, GameOption16, LanguageGames FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT Currency, NoOfficial, Marketplace, GameOption1, GameOption2, GameOption3, GameOption4, GameOption5, GameOption6, GameOption7, GameOption8, GameOption9, GameOption10, GameOption11, GameOption12, GameOption13, GameOption14, GameOption15, GameOption16, LanguageGames, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{

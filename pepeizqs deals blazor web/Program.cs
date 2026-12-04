@@ -34,6 +34,7 @@ builder.Services.AddResponseCompression(opciones =>
 {
 	opciones.Providers.Add<BrotliCompressionProvider>();
 	opciones.Providers.Add<GzipCompressionProvider>();
+	opciones.Providers.Add<ZstandardCompressionProvider>();
 	opciones.EnableForHttps = true;
 	opciones.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(
 				new[] { "application/octet-stream", "application/rss+xml", "text/html", "text/css", "image/png", "image/x-icon", "text/javascript", "application/javascript" });
@@ -372,7 +373,6 @@ builder.Services.AddRateLimiter(opciones =>
 		string ip = http.Connection.RemoteIpAddress?.ToString() ?? "desconocida";
 		BloqueoTemporalIps.PedirCaptcha(ip);
 
-
 		bool esNavegacion = http.Request.Method == HttpMethods.Get &&
 				http.Request.Headers.Accept.ToString().Contains("text/html");
 
@@ -524,35 +524,26 @@ app.Use(async (contexto, siguiente) =>
 		return;
 	}
 
-	// Redireccionar HTTP a HTTPS
 	#nullable disable
 
 	string piscinaApp = builder.Configuration.GetValue<string>("PoolWeb:Contenido");
 	string piscinaUsada = Environment.GetEnvironmentVariable("APP_POOL_ID", EnvironmentVariableTarget.Process);
 
-	if (piscinaApp == piscinaUsada && contexto.Request.IsHttps == false)
+	// Redireccionar HTTP a HTTPS y www a no-www
+	string host = contexto.Request.Host.Host;
+	bool esHttp = (piscinaApp == piscinaUsada && !contexto.Request.IsHttps);
+	bool tieneWww = host.StartsWith("www.", StringComparison.OrdinalIgnoreCase);
+
+	if (esHttp == true || tieneWww == true)
 	{
-		string rutaFinal = $"https://{contexto.Request.Host}{contexto.Request.Path}{contexto.Request.QueryString}";
+		string nuevoHost = tieneWww ? host.Substring(4) : host;
+		string hostCompleto = contexto.Request.Host.Port.HasValue && contexto.Request.Host.Port != 80 && contexto.Request.Host.Port != 443
+			? $"{nuevoHost}:{contexto.Request.Host.Port}" : nuevoHost;
+
+		string rutaFinal = $"https://{hostCompleto}{contexto.Request.PathBase}{contexto.Request.Path}{contexto.Request.QueryString}";
+
 		contexto.Response.StatusCode = StatusCodes.Status301MovedPermanently;
 		contexto.Response.Headers.Location = rutaFinal;
-		return;
-	}
-
-	// Redireccionar www a no-www
-	string host = contexto.Request.Host.Host;
-
-	if (host.StartsWith("www."))
-	{
-		string nuevoHost = host.Substring(4);
-		string scheme = contexto.Request.Scheme;
-		PathString rutaBase = contexto.Request.PathBase;
-		PathString rutaSlug = contexto.Request.Path;
-		QueryString queryTexto = contexto.Request.QueryString;
-
-		string nuevoEnlace = $"{scheme}://{nuevoHost}{rutaBase}{rutaSlug}{queryTexto}";
-
-		contexto.Response.StatusCode = StatusCodes.Status301MovedPermanently;
-		contexto.Response.Headers.Location = nuevoEnlace;
 		return;
 	}
 

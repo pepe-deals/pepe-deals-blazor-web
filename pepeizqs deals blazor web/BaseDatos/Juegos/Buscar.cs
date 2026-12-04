@@ -2,6 +2,7 @@
 
 using Dapper;
 using Juegos;
+using Servicios;
 using System.Data;
 using System.Text.Json;
 using Tiendas2;
@@ -225,75 +226,96 @@ namespace BaseDatos.Juegos
 			return null;
 		}
 
-		public static async Task<Juego> UnJuegoComparador(TiendaRegion region, int id)
+		public static async Task<Juego> UnJuegoComparador(bool noOficial, bool marketplace, TiendaRegion region, int id)
 		{
-			string precioMinimosHistoricos = region switch
-			{
-				TiendaRegion.Europa => "precioMinimosHistoricos",
-				TiendaRegion.EstadosUnidos => "precioMinimosHistoricosUS",
-				_ => string.Empty
-			};
+			string columnasPrecio;
 
-			string precioActualesTiendas = region switch
+			if (region == TiendaRegion.Europa)
 			{
-				TiendaRegion.Europa => "precioActualesTiendas",
-				TiendaRegion.EstadosUnidos => "precioActualesTiendasUS",
-				_ => string.Empty
-			};
+				columnasPrecio = "j.precioMinimosHistoricos, j.precioActualesTiendas";
+
+				if (noOficial == true)
+				{
+					columnasPrecio += ", j.preciosHistoricosNoOficialesEU, j.preciosActualesNoOficialesEU";
+				}
+
+				if (marketplace == true)
+				{
+					columnasPrecio += ", j.preciosHistoricosMarketplacesEU, j.preciosActualesMarketplacesEU";
+				}
+			}
+			else if (region == TiendaRegion.EstadosUnidos)
+			{
+				columnasPrecio = "j.precioMinimosHistoricosUS, j.precioActualesTiendasUS";
+
+				if (noOficial == true)
+				{
+					columnasPrecio += ", j.preciosHistoricosNoOficialesUS, j.preciosActualesNoOficialesUS";
+				}
+
+				if (marketplace == true)
+				{
+					columnasPrecio += ", j.preciosHistoricosMarketplacesUS, j.preciosActualesMarketplacesUS";
+				}
+			}
+			else
+			{
+				columnasPrecio = string.Empty;
+			}
 
 			string busqueda = $@"SELECT
-    j.id, j.nombre, j.imagenes, j.{precioMinimosHistoricos}, j.{precioActualesTiendas},
-    j.tipo, j.analisis, j.idSteam, j.idGog, j.idAmazon,
-    j.exeEpic, j.exeUbisoft, j.freeToPlay, j.deck,
-	(
-		SELECT b.id, b.bundleTipo
-		FROM bundles b
-		INNER JOIN bundlesJuegos bj ON bj.bundleId = b.id
-		WHERE bj.juegoId = j.id
-			AND b.fechaEmpieza <= GETDATE()
-			AND b.fechaTermina >= GETDATE()
-		FOR JSON PATH
-	) AS BundlesActuales,
-	(
-		SELECT b.id, b.bundleTipo
-		FROM bundles b
-		INNER JOIN bundlesJuegos bj ON bj.bundleId = b.id
-		WHERE bj.juegoId = j.id
-			AND b.fechaTermina < GETDATE()
-		FOR JSON PATH
-	) AS BundlesPasados,
-	(
-        SELECT g.gratis
-        FROM gratis g
-        WHERE g.juegoId = j.id
-          AND g.fechaEmpieza <= GETDATE()
-          AND g.fechaTermina >= GETDATE()
-        FOR JSON PATH
-    ) AS GratisActuales,
-	(
-        SELECT g.gratis
-        FROM gratis g
-        WHERE g.juegoId = j.id
-          AND g.fechaTermina < GETDATE()
-        FOR JSON PATH
-    ) AS GratisPasados,
-    (
-        SELECT s.suscripcion
-        FROM suscripciones s
-        WHERE s.juegoId = j.id
-          AND s.FechaEmpieza <= GETDATE()
-          AND s.FechaTermina >= GETDATE()
-        FOR JSON PATH
-    ) AS SuscripcionesActuales,
-    (
-        SELECT s.suscripcion
-        FROM suscripciones s
-        WHERE s.juegoId = j.id
-          AND s.FechaTermina < GETDATE()
-        FOR JSON PATH
-    ) AS SuscripcionesPasados
-FROM juegos j
-WHERE id=@id AND j.tipo=0";
+				j.id, j.nombre, j.imagenes, {columnasPrecio}, 
+				j.tipo, j.analisis, j.idSteam, j.idGog, j.idAmazon,
+				j.exeEpic, j.exeUbisoft, j.freeToPlay, j.deck, j.steamMachine,
+				(
+					SELECT b.id, b.bundleTipo
+					FROM bundles b
+					INNER JOIN bundlesJuegos bj ON bj.bundleId = b.id
+					WHERE bj.juegoId = j.id
+						AND b.fechaEmpieza <= GETDATE()
+						AND b.fechaTermina >= GETDATE()
+					FOR JSON PATH
+				) AS BundlesActuales,
+				(
+					SELECT b.id, b.bundleTipo
+					FROM bundles b
+					INNER JOIN bundlesJuegos bj ON bj.bundleId = b.id
+					WHERE bj.juegoId = j.id
+						AND b.fechaTermina < GETDATE()
+					FOR JSON PATH
+				) AS BundlesPasados,
+				(
+					SELECT g.gratis
+					FROM gratis g
+					WHERE g.juegoId = j.id
+						AND g.fechaEmpieza <= GETDATE()
+						AND g.fechaTermina >= GETDATE()
+					FOR JSON PATH
+				) AS GratisActuales,
+				(
+					SELECT g.gratis
+					FROM gratis g
+					WHERE g.juegoId = j.id
+						AND g.fechaTermina < GETDATE()
+					FOR JSON PATH
+				) AS GratisPasados,
+				(
+					SELECT s.suscripcion
+					FROM suscripciones s
+					WHERE s.juegoId = j.id
+						AND s.FechaEmpieza <= GETDATE()
+						AND s.FechaTermina >= GETDATE()
+					FOR JSON PATH
+				) AS SuscripcionesActuales,
+				(
+					SELECT s.suscripcion
+					FROM suscripciones s
+					WHERE s.juegoId = j.id
+						AND s.FechaTermina < GETDATE()
+					FOR JSON PATH
+				) AS SuscripcionesPasados
+			FROM juegos j
+			WHERE id=@id AND j.tipo=0";
 
 			try
 			{

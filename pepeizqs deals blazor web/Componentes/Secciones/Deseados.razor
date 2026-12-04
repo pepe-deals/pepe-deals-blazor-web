@@ -95,7 +95,7 @@
 					}
 				</div>
 
-				@if (pestañaMostrar == 0 || pestañaMostrar == 1)
+				@if (pestañaMostrar == 0 || pestañaMostrar == 1 )
 				{
 					<div style="display: flex; align-items: center; gap: 25px; max-width: 500px; height: 35px; margin-left: 40px; @anchoBuscador">
 						<div class="tooltip-juego" style="display: flex;" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String7", "Wishlist")">
@@ -114,7 +114,7 @@
 					</div>
 				}
 
-				<div class="tooltip-juego" style="margin-left: @(mostrarBuscador == true ? "25px" : "15px"); display: flex;" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String2", "Wishlist")">
+				<div class="tooltip-juego" style="margin-left: @((mostrarBuscador == true || pestañaMostrar == 2 || pestañaMostrar == 3) ? "25px" : "15px"); display: flex;" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String2", "Wishlist")">
 					<button @onclick="MostrarOcultarOrdenar" style="background: transparent; border: 0px;">
 						<div style="width: 24px; height: 24px;">
 							<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
@@ -661,16 +661,16 @@
 
 	[CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-	private string idioma = "en";
+	[PersistentState] public string idioma { get; set; }
 	private string usuarioId = null;
 	private string dominio = null;
 
-	private bool usuarioPatreon = false;
-	private TiendaRegion usuarioRegion = TiendaRegion.Europa;
-	private bool usuarioTiendasNoOficial = false;
-	private bool usuarioTiendasMarketplace = false;
+	[PersistentState] public bool usuarioPatreon { get; set; }
+	[PersistentState] public TiendaRegion usuarioRegion { get; set; }
+	[PersistentState] public bool usuarioTiendasNoOficial { get; set; }
+	[PersistentState] public bool usuarioTiendasMarketplace { get; set; }
 
-	public Usuario opciones { get; set; }
+	[PersistentState] public Usuario opciones { get; set; }
 	[PersistentState] public DateTime ultimaVisita { get; set; }
 
 	[Parameter]
@@ -701,41 +701,17 @@
 
 		if (string.IsNullOrEmpty(usuarioId) == false)
 		{
-			Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-			Task<DateTime?> tareaPatreon = BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId);
-			Task<Usuario> tareaUsuario = (opciones != null) ? Task.FromResult(opciones) : BaseDatos.Usuarios.Buscar.OpcionesDeseados(usuarioId);
+			Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+			Task tareaPatreon = (cargadoUsuarioPatreon == false) ? CargarUsuarioPatreon(usuarioId) : Task.CompletedTask;
+			Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-			await Task.WhenAll(tareaIdioma, tareaPatreon, tareaUsuario);
+			await Task.WhenAll(tareaIdioma, tareaPatreon, tareaOpciones);
 
-			idioma = tareaIdioma.Result;
-			usuarioPatreon = Herramientas.Patreon.VerificarActivo(tareaPatreon.Result);
-			opciones = tareaUsuario.Result;
-
-			if (opciones?.Currency.HasValue == true)
-			{
-				usuarioRegion = (TiendaRegion)opciones.Currency.Value;
-			}
-
-			if (opciones?.NoOfficial.HasValue == true)
-			{
-				usuarioTiendasNoOficial = opciones.NoOfficial.Value;
-			}
-
-			if (opciones?.Marketplace.HasValue == true)
-			{
-				usuarioTiendasMarketplace = opciones.Marketplace.Value;
-			}
-
-			Task<List<JuegoDeseadoMostrar>> tareaDeseados = (deseadosGestor != null) ? Task.FromResult(deseadosGestor) : Herramientas.Deseados.LeerJuegos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, opciones);
+			Task<List<JuegoDeseadoMostrar>> tareaDeseados = (deseadosGestor?.Count > 0) ? Task.FromResult(deseadosGestor) : Herramientas.Deseados.LeerJuegos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, opciones);
 
 			await Task.WhenAll(tareaDeseados);
 
 			deseadosGestor = tareaDeseados.Result;
-
-			if (string.IsNullOrEmpty(perfilUsuarioId) == true)
-			{
-				await CargarWishlistData(opciones);
-			}
 
 			if (opciones?.WishlistPosition.HasValue == true)
 			{
@@ -757,8 +733,11 @@
 
 				await ElegirOrdenamiento();
 
-				await CargarBundles(deseadosGestor);
-				await CargarSuscripciones(deseadosGestor);
+				Task tareaDeseadosDatos = (cargadoDeseadosDatos == false && string.IsNullOrEmpty(perfilUsuarioId) == true) ? CargarDeseadosDatos() : Task.CompletedTask;
+				Task tareaDeseadosBundles = (cargadoDeseadosBundles == false) ? CargarDeseadosBundles(deseadosGestor) : Task.CompletedTask;
+				Task tareaDeseadosSuscripciones = (cargadoDeseadosSuscripciones == false) ? CargarDeseadosSuscripciones(deseadosGestor) : Task.CompletedTask;
+
+				await Task.WhenAll(tareaDeseadosDatos, tareaDeseadosBundles, tareaDeseadosSuscripciones);
 			}
 
 			cargado = true;
@@ -770,41 +749,94 @@
 		}
 	}
 
-	private IJSObjectReference moduloJs;
+	#region Inicio Usuario
 
-	protected override async Task OnAfterRenderAsync(bool primerRender)
+	[PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+	public async Task CargarUsuarioIdioma(string usuarioId)
 	{
-		if (primerRender == true)
-		{
-			try
-			{
-				moduloJs = await JavaScript.InvokeAsync<IJSObjectReference>("import", "/componentes/secciones/Deseados.razor.js");
-			}
-			catch { }
-		}
+		cargadoUsuarioIdioma = false;
+
+		idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+		cargadoUsuarioIdioma = true;
 	}
 
-	public async ValueTask DisposeAsync()
-	{
-		if (moduloJs != null)
-		{
-			try
-			{
-				await moduloJs.DisposeAsync();
-			}
-			catch (JSDisconnectedException)
-			{
+	[PersistentState] public bool cargadoUsuarioPatreon { get; set; }
 
-			}
-		}
+	public async Task CargarUsuarioPatreon(string usuarioId)
+	{
+		cargadoUsuarioPatreon = false;
+
+		usuarioPatreon = Herramientas.Patreon.VerificarActivo(await BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId));
+
+		cargadoUsuarioPatreon = true;
 	}
 
-	#region Inicio
+	[PersistentState] public bool cargadoUsuarioOpciones { get; set; }
 
-	private async Task CargarBundles(List<JuegoDeseadoMostrar> deseados)
+	public async Task CargarUsuarioOpciones(string usuarioId)
 	{
-		deseadosBundles ??= new List<JuegoDeseadoMostrar>();
-		bundlesCache ??= new Dictionary<int, Bundles2.Bundle>();
+		cargadoUsuarioOpciones = false;
+
+		opciones = await BaseDatos.Usuarios.Buscar.OpcionesDeseados(usuarioId);
+
+		if (opciones != null)
+		{
+			if (opciones?.Currency.HasValue == true)
+			{
+				usuarioRegion = (TiendaRegion)opciones.Currency.Value;
+			}
+
+			if (opciones?.NoOfficial.HasValue == true)
+			{
+				usuarioTiendasNoOficial = opciones.NoOfficial.Value;
+			}
+
+			if (opciones?.Marketplace.HasValue == true)
+			{
+				usuarioTiendasMarketplace = opciones.Marketplace.Value;
+			}
+		}
+
+		cargadoUsuarioOpciones = true;
+	}
+
+	#endregion
+
+	#region Cargar Deseados
+
+	[PersistentState] public bool cargadoDeseadosDatos { get; set; }
+
+	public async Task CargarDeseadosDatos()
+	{
+		cargadoDeseadosDatos = false;
+
+		if (string.IsNullOrEmpty(opciones?.WishlistData) == false)
+		{
+			DeseadosDatos datos2 = JsonSerializer.Deserialize<DeseadosDatos>(opciones?.WishlistData);
+
+			if (datos2 != null)
+			{
+				ultimaVisita = datos2.UltimaVisita ?? DateTime.Now;
+				datos2.Cantidad = 0;
+				datos2.UltimaVisita = DateTime.Now;
+				datos2.Juegos = null;
+				await BaseDatos.Usuarios.Actualizar.Opcion("WishlistData", JsonSerializer.Serialize(datos2), usuarioId);
+			}
+		}
+
+		cargadoDeseadosDatos = true;
+	}
+
+	[PersistentState] public bool cargadoDeseadosBundles { get; set; }
+
+	public async Task CargarDeseadosBundles(List<JuegoDeseadoMostrar> deseados)
+	{
+		cargadoDeseadosBundles = false;
+
+		deseadosBundles = new List<JuegoDeseadoMostrar>();
+		bundlesCache = new Dictionary<int, Bundles2.Bundle>();
 
 		List<int> listaBundlesConsultar = new List<int>();
 
@@ -834,7 +866,7 @@
 			}
 		}
 
-		if (listaBundlesConsultar.Count > 0)
+		if (listaBundlesConsultar?.Count > 0)
 		{
 			List<Bundles2.Bundle> resultados = await BaseDatos.Bundles.Buscar.VariosBundles(listaBundlesConsultar);
 
@@ -866,11 +898,17 @@
 				}
 			}
 		}
+
+		cargadoDeseadosBundles = true;
 	}
 
-	private async Task CargarSuscripciones(List<JuegoDeseadoMostrar> deseados)
+	[PersistentState] public bool cargadoDeseadosSuscripciones { get; set; }
+
+	public async Task CargarDeseadosSuscripciones(List<JuegoDeseadoMostrar> deseados)
 	{
-		deseadosSuscripciones ??= new List<JuegoDeseadoMostrar>();
+		cargadoDeseadosSuscripciones = false;
+
+		deseadosSuscripciones = new List<JuegoDeseadoMostrar>();
 
 		if (deseados?.Count > 0)
 		{
@@ -904,26 +942,40 @@
 				}
 			}
 		}
-	}
 
-	private async Task CargarWishlistData(Usuario opciones)
-	{
-		if (string.IsNullOrEmpty(opciones?.WishlistData) == false)
-		{
-			DeseadosDatos datos2 = JsonSerializer.Deserialize<DeseadosDatos>(opciones?.WishlistData);
-
-			if (datos2 != null)
-			{
-				ultimaVisita = datos2.UltimaVisita ?? DateTime.Now;
-				datos2.Cantidad = 0;
-				datos2.UltimaVisita = DateTime.Now;
-				datos2.Juegos = null;
-				await BaseDatos.Usuarios.Actualizar.Opcion("WishlistData", JsonSerializer.Serialize(datos2), usuarioId);
-			}
-		}
+		cargadoDeseadosSuscripciones = true;
 	}
 
 	#endregion
+
+	private IJSObjectReference moduloJs;
+
+	protected override async Task OnAfterRenderAsync(bool primerRender)
+	{
+		if (primerRender == true)
+		{
+			try
+			{
+				moduloJs = await JavaScript.InvokeAsync<IJSObjectReference>("import", "/componentes/secciones/Deseados.razor.js");
+			}
+			catch { }
+		}
+	}
+
+	public async ValueTask DisposeAsync()
+	{
+		if (moduloJs != null)
+		{
+			try
+			{
+				await moduloJs.DisposeAsync();
+			}
+			catch (JSDisconnectedException)
+			{
+
+			}
+		}
+	}
 
 	private async Task CambiarPestaña(MouseEventArgs e, int nuevaPestaña)
 	{

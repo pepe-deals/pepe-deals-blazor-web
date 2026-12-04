@@ -1056,11 +1056,11 @@ else
 	private List<int> excluirSteamIds = new List<int>();
 	private List<int> excluirGogIds = new List<int>();
 
-	private bool usuarioPatreon = false;
-	private bool usuarioAdmin = false;
-	private TiendaRegion usuarioRegion = TiendaRegion.Europa;
-	private bool usuarioTiendasNoOficial = false;
-	private bool usuarioMarketplace = false;
+	[PersistentState] public bool usuarioPatreon { get; set; }
+	[PersistentState] public bool usuarioAdmin { get; set; }
+	[PersistentState] public TiendaRegion usuarioRegion { get; set; }  
+	[PersistentState] public bool usuarioTiendasNoOficial { get; set; }
+	[PersistentState] public bool usuarioTiendasMarketplace { get; set; }
 
 	[PersistentState] public Usuario opciones { get; set; }
 
@@ -1068,194 +1068,36 @@ else
 
 	protected override async Task OnInitializedAsync()
 	{
-		idioma ??= datos.Idioma;
+		idioma = datos.Idioma;
 		usuarioId = datos.UsuarioId;
 		userAgent = datos.UserAgent;
 		dominio = datos.Dominio;
 		usuarioRegion = datos.Region;
 		usuarioTiendasNoOficial = datos.NoOficial;
-		usuarioMarketplace = datos.Marketplace;
+		usuarioTiendasMarketplace = datos.Marketplace;
 
 		if (string.IsNullOrEmpty(usuarioId) == false)
 		{
-			Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-			Task<Herramientas.UsuarioListadosJuegos> tareaJuegos = (juegosUsuario != null) ? Task.FromResult(juegosUsuario) : Herramientas.UsuarioJuegos.Cargar(usuarioId);
-			Task<Usuario> tareaDeseados = (deseadosUsuario != null) ? Task.FromResult(deseadosUsuario) : BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
-			Task<DateTime?> tareaPatreon = BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId);
-			Task<bool> tareaAdmin = BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
-			Task<int> tareaRegion = BaseDatos.Usuarios.Buscar.OpcionInt(usuarioId, "Currency");
-			Task<string> tareaIdiomaJuego = BaseDatos.Usuarios.Buscar.IdiomaJuegos(usuarioId);
-			Task<Usuario> tareaOpciones = (opciones != null) ? Task.FromResult(opciones) : BaseDatos.Usuarios.Buscar.OpcionesPortada(usuarioId);
+			Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+			Task tareaJuegos = (cargadoUsuarioJuegos == false) ? CargarUsuarioJuegos(usuarioId) : Task.CompletedTask;
+			Task tareaDeseados = (cargadoUsuarioDeseados == false) ? CargarUsuarioDeseados(usuarioId) : Task.CompletedTask;
+			Task tareaAdmin = (cargadoUsuarioAdmin == false) ? CargarUsuarioAdmin(usuarioId) : Task.CompletedTask;
+			Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-			await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaPatreon, tareaAdmin, tareaRegion, tareaIdiomaJuego, tareaOpciones);
-
-			if (string.IsNullOrEmpty(tareaIdioma.Result) == false)
-			{
-				idioma = tareaIdioma.Result;
-			}
-
-			juegosUsuario =  tareaJuegos.Result;
-			deseadosUsuario = tareaDeseados.Result;
-			usuarioPatreon = Herramientas.Patreon.VerificarActivo(tareaPatreon.Result);
-			usuarioAdmin = tareaAdmin.Result;
-			usuarioRegion = (TiendaRegion)tareaRegion.Result;
-
-			if (juegosUsuarioIndex == null)
-			{
-				juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
-			}
-
-			excluirJuegosIds = juegosUsuarioIndex.Excluidos.ToList();
-
-			if (deseadosImportadosIndex == null)
-			{
-				deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
-			}
-
-			if (deseadosWebIndex == null)
-			{
-				deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
-			}
-
-			opciones = tareaOpciones.Result;
-
-			if (opciones != null)
-			{
-				#region Opciones
-
-				if (opciones.Currency.HasValue == true)
-				{
-					usuarioRegion = (TiendaRegion)opciones.Currency.Value;
-				}
-
-				if (opciones.NoOfficial.HasValue == true)
-				{
-					usuarioTiendasNoOficial = opciones.NoOfficial.Value;
-				}
-
-				if (opciones.Marketplace.HasValue == true)
-				{
-					usuarioMarketplace = opciones.Marketplace.Value;
-				}
-
-				if (opciones.IndexOption1.HasValue == true && opciones.IndexOption1.Value == true)
-				{
-					ocultarJuegosUsuarioSteamMinimos = "checked";
-				}
-				else
-				{
-					ocultarJuegosUsuarioSteamMinimos = null;
-				}
-
-				if (opciones.IndexOption2.HasValue == true && opciones.IndexOption2.Value == true)
-				{
-					ocultarJuegosUsuarioGogMinimos = "checked";
-				}
-				else
-				{
-					ocultarJuegosUsuarioGogMinimos = null;
-				}
-
-				if (opciones.IndexOption3.HasValue == true && opciones.IndexOption3.Value == true)
-				{
-					ocultarJuegosUsuarioSteamDestacados = "checked";
-				}
-				else
-				{
-					ocultarJuegosUsuarioSteamDestacados = null;
-				}
-
-				if (opciones.IndexOption4.HasValue == true && opciones.IndexOption4.Value > 0)
-				{
-					noticiasDias = opciones.IndexOption4.Value;
-				}
-
-				if (opciones.IndexOption5.HasValue == true && opciones.IndexOption5.Value > 0)
-				{
-					minimoReseñasDestacados = opciones.IndexOption5.Value;
-				}
-
-				if (opciones.IndexOption6.HasValue == true && opciones.IndexOption6.Value == true)
-				{
-					ocultarJuegosBundlesDestacados = "checked";
-				}
-				else
-				{
-					ocultarJuegosBundlesDestacados = null;
-				}
-
-				if (opciones.IndexOption7.HasValue == true)
-				{
-					cantidadMesesOcultarBundlesDestacados = opciones.IndexOption7.Value;
-				}
-
-				if (opciones.IndexOption8.HasValue == true && opciones.IndexOption8.Value == true)
-				{
-					ocultarJuegosGratisDestacados = "checked";
-				}
-				else
-				{
-					ocultarJuegosGratisDestacados = null;
-				}
-
-				if (opciones.IndexOption9.HasValue == true && opciones.IndexOption9.Value == true)
-				{
-					ocultarJuegosSuscripcionesDestacados = "checked";
-				}
-				else
-				{
-					ocultarJuegosSuscripcionesDestacados = null;
-				}
-
-				if (opciones.IndexOption10.HasValue == true)
-				{
-					cantidadMesesOcultarSuscripcionesDestacados = opciones.IndexOption10.Value;
-				}
-
-				if (opciones.IndexOption11.HasValue == true)
-				{
-					minimoReseñasMinimos = opciones.IndexOption11.Value;
-				}
-
-				if (string.IsNullOrEmpty(opciones.IndexDRMs) == false)
-				{
-					drms = JsonSerializer.Deserialize<List<MostrarJuegoDRM>>(opciones.IndexDRMs);
-
-					if (drms?.Count > 0)
-					{
-						foreach (var drm2 in JuegoDRM2.GenerarListado())
-						{
-							bool existe = false;
-
-							foreach (var drm in drms)
-							{
-								if (drm.DRMId == drm2.Id)
-								{
-									existe = true;
-									break;
-								}
-							}
-
-							if (existe == false)
-							{
-								drms.Add(new MostrarJuegoDRM
-								{
-									DRMId = drm2.Id,
-									Estado = false,
-									Checkbox = null
-								});
-							}
-						}
-					}
-				}
-
-				if (string.IsNullOrEmpty(opciones.IndexCategories) == false)
-				{
-					categorias = JsonSerializer.Deserialize<List<MostrarJuegoCategoria>>(opciones.IndexCategories);
-				}
-
-				#endregion
-			}
+			await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaAdmin, tareaOpciones);
+		}
+		else
+		{
+			ocultarJuegosBundlesDestacados = "checked";
+			ocultarJuegosGratisDestacados = "checked";
+			ocultarJuegosSuscripcionesDestacados = "checked";
+			minimoReseñasDestacados = 1000;
+			noticiasDias = 3;			
+			ocultarJuegosUsuarioSteamMinimos = "checked";
+			ocultarJuegosUsuarioGogMinimos = "checked";
+			minimoReseñasMinimos = 1000;
+			drms = CrearListaDRMs();
+			categorias = CrearListaCategorias();
 		}
 
 		//------------------------------------------------
@@ -1269,7 +1111,222 @@ else
 		CronometroDestacados();
 	}
 
-	#region Inicio 
+	#region Inicio Usuario
+
+	[PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+	public async Task CargarUsuarioIdioma(string usuarioId)
+	{
+		cargadoUsuarioIdioma = false;
+
+		idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+		cargadoUsuarioIdioma = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioJuegos { get; set; }
+
+	public async Task CargarUsuarioJuegos(string usuarioId)
+	{
+		cargadoUsuarioJuegos = false;
+
+		juegosUsuario = await Herramientas.UsuarioJuegos.Cargar(usuarioId);
+
+		if (juegosUsuarioIndex == null)
+		{
+			juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
+		}
+
+		excluirJuegosIds = juegosUsuarioIndex.Excluidos.ToList();
+
+		cargadoUsuarioJuegos = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioDeseados { get; set; }
+
+	public async Task CargarUsuarioDeseados(string usuarioId)
+	{
+		cargadoUsuarioDeseados = false;
+
+		deseadosUsuario = await BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
+
+		if (deseadosImportadosIndex == null)
+		{
+			deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
+		}
+
+		if (deseadosWebIndex == null)
+		{
+			deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
+		}
+
+		cargadoUsuarioDeseados = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioAdmin { get; set; }
+
+	public async Task CargarUsuarioAdmin(string usuarioId)
+	{
+		cargadoUsuarioAdmin = false;
+
+		usuarioAdmin = await BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
+
+		cargadoUsuarioAdmin = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioOpciones { get; set; }
+
+	public async Task CargarUsuarioOpciones(string usuarioId)
+	{
+		cargadoUsuarioOpciones = false;
+
+		opciones = await BaseDatos.Usuarios.Buscar.OpcionesPortada(usuarioId);
+
+		if (opciones != null)
+		{
+			if (opciones.PatreonLastCheck.HasValue == true)
+			{
+				usuarioPatreon = Herramientas.Patreon.VerificarActivo(opciones.PatreonLastCheck);
+			}
+
+			if (opciones.Currency.HasValue == true)
+			{
+				usuarioRegion = (TiendaRegion)opciones.Currency.Value;
+			}
+
+			if (opciones.NoOfficial.HasValue == true)
+			{
+				usuarioTiendasNoOficial = opciones.NoOfficial.Value;
+			}
+
+			if (opciones.Marketplace.HasValue == true)
+			{
+				usuarioTiendasMarketplace = opciones.Marketplace.Value;
+			}
+
+			if (opciones.IndexOption1.HasValue == true && opciones.IndexOption1.Value == true)
+			{
+				ocultarJuegosUsuarioSteamMinimos = "checked";
+			}
+			else
+			{
+				ocultarJuegosUsuarioSteamMinimos = null;
+			}
+
+			if (opciones.IndexOption2.HasValue == true && opciones.IndexOption2.Value == true)
+			{
+				ocultarJuegosUsuarioGogMinimos = "checked";
+			}
+			else
+			{
+				ocultarJuegosUsuarioGogMinimos = null;
+			}
+
+			if (opciones.IndexOption3.HasValue == true && opciones.IndexOption3.Value == true)
+			{
+				ocultarJuegosUsuarioSteamDestacados = "checked";
+			}
+			else
+			{
+				ocultarJuegosUsuarioSteamDestacados = null;
+			}
+
+			if (opciones.IndexOption4.HasValue == true && opciones.IndexOption4.Value > 0)
+			{
+				noticiasDias = opciones.IndexOption4.Value;
+			}
+
+			if (opciones.IndexOption5.HasValue == true && opciones.IndexOption5.Value > 0)
+			{
+				minimoReseñasDestacados = opciones.IndexOption5.Value;
+			}
+
+			if (opciones.IndexOption6.HasValue == true && opciones.IndexOption6.Value == true)
+			{
+				ocultarJuegosBundlesDestacados = "checked";
+			}
+			else
+			{
+				ocultarJuegosBundlesDestacados = null;
+			}
+
+			if (opciones.IndexOption7.HasValue == true)
+			{
+				cantidadMesesOcultarBundlesDestacados = opciones.IndexOption7.Value;
+			}
+
+			if (opciones.IndexOption8.HasValue == true && opciones.IndexOption8.Value == true)
+			{
+				ocultarJuegosGratisDestacados = "checked";
+			}
+			else
+			{
+				ocultarJuegosGratisDestacados = null;
+			}
+
+			if (opciones.IndexOption9.HasValue == true && opciones.IndexOption9.Value == true)
+			{
+				ocultarJuegosSuscripcionesDestacados = "checked";
+			}
+			else
+			{
+				ocultarJuegosSuscripcionesDestacados = null;
+			}
+
+			if (opciones.IndexOption10.HasValue == true)
+			{
+				cantidadMesesOcultarSuscripcionesDestacados = opciones.IndexOption10.Value;
+			}
+
+			if (opciones.IndexOption11.HasValue == true)
+			{
+				minimoReseñasMinimos = opciones.IndexOption11.Value;
+			}
+
+			if (string.IsNullOrEmpty(opciones.IndexDRMs) == false)
+			{
+				drms = JsonSerializer.Deserialize<List<MostrarJuegoDRM>>(opciones.IndexDRMs);
+
+				if (drms?.Count > 0)
+				{
+					foreach (var drm2 in JuegoDRM2.GenerarListado())
+					{
+						bool existe = false;
+
+						foreach (var drm in drms)
+						{
+							if (drm.DRMId == drm2.Id)
+							{
+								existe = true;
+								break;
+							}
+						}
+
+						if (existe == false)
+						{
+							drms.Add(new MostrarJuegoDRM
+							{
+								DRMId = drm2.Id,
+								Estado = false,
+								Checkbox = null
+							});
+						}
+					}
+				}
+			}
+
+			if (string.IsNullOrEmpty(opciones.IndexCategories) == false)
+			{
+				categorias = JsonSerializer.Deserialize<List<MostrarJuegoCategoria>>(opciones.IndexCategories);
+			}
+		}
+
+		cargadoUsuarioOpciones = true;
+	}
+
+	#endregion
+
+	#region Inicio Tareas
 
 	private async Task<List<Juegos.Juego>> CargarJuegosDestacados(int cantidad = 6)
 	{
@@ -1323,7 +1380,7 @@ else
 			}
 		}
 
-		return await BaseDatos.Portada.Buscar.Destacados(usuarioTiendasNoOficial, usuarioMarketplace, usuarioRegion, cantidad, minimoReseñasDestacados, excluirJuegosIds, excluirSteamIds, ocultarBundles, cantidadMesesOcultarBundlesDestacados, ocultarGratis, ocultarSuscripciones, cantidadMesesOcultarSuscripcionesDestacados);
+		return await BaseDatos.Portada.Buscar.Destacados(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, cantidad, minimoReseñasDestacados, excluirJuegosIds, excluirSteamIds, ocultarBundles, cantidadMesesOcultarBundlesDestacados, ocultarGratis, ocultarSuscripciones, cantidadMesesOcultarSuscripcionesDestacados);
 	}
 
 	private async Task CargarDestacados(bool vaciar)
@@ -1475,7 +1532,7 @@ else
 	private PeriodicTimer cronometro = null;
 	[PersistentState] public int cronometroContador { get; set; }
 	private int cronometroLimite = 30;
-	private int minimoReseñasDestacados = 1000;
+	[PersistentState] public int minimoReseñasDestacados { get; set; }
 
 	public class JuegoMostrar
 	{
@@ -1641,7 +1698,7 @@ else
 
 	private int posicionJuegosMinimos = 0;
 	private bool cargandoMasMinimos = false;
-	private int minimoReseñasMinimos = 1000;
+	[PersistentState] public int minimoReseñasMinimos { get; set; }
 
 	private async Task GenerarListaMinimos(bool fusionar = false)
 	{
@@ -1677,9 +1734,9 @@ else
 
 			if (string.IsNullOrEmpty(ocultarJuegosUsuarioSteamMinimos) == false)
 			{
-				if (ocultarJuegosUsuarioSteamMinimos == "checked" && excluirSteamIds?.Count == 0)
+				if (ocultarJuegosUsuarioSteamMinimos == "checked" && excluirSteamIds?.Count == 0 && juegosUsuario?.Steam?.Count > 0)
 				{
-					excluirSteamIds = juegosUsuario.Steam?.Select(j => j.Id).ToList();
+					excluirSteamIds = juegosUsuario?.Steam?.Select(j => j.Id).ToList();
 				}
 			}
 
@@ -1687,9 +1744,9 @@ else
 
 			if (string.IsNullOrEmpty(ocultarJuegosUsuarioGogMinimos) == false)
 			{
-				if (ocultarJuegosUsuarioGogMinimos == "checked" && excluirGogIds?.Count == 0)
+				if (ocultarJuegosUsuarioGogMinimos == "checked" && excluirGogIds?.Count == 0 && juegosUsuario?.Gog?.Count > 0)
 				{
-					excluirGogIds = juegosUsuario.Gog?.Select(j => j.Id).ToList();	
+					excluirGogIds = juegosUsuario?.Gog?.Select(j => j.Id).ToList();	
 				}
 			}
 
@@ -1697,33 +1754,33 @@ else
 			{
 				if (fusionar == false)
 				{
-					juegosMinimosGestor = await BaseDatos.Portada.Buscar.Minimos(usuarioTiendasNoOficial, usuarioMarketplace, usuarioRegion, 0, posicionJuegosMinimos, categoriasNumeros, drmsNumeros, minimoReseñasMinimos, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+					juegosMinimosGestor = await BaseDatos.Portada.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, 0, posicionJuegosMinimos, categoriasNumeros, drmsNumeros, minimoReseñasMinimos, excluirJuegosIds, excluirSteamIds, excluirGogIds);
 				}
 				else
 				{
-					juegosMinimosGestor.AddRange(await BaseDatos.Portada.Buscar.Minimos(usuarioTiendasNoOficial, usuarioMarketplace, usuarioRegion, 0, posicionJuegosMinimos, categoriasNumeros, drmsNumeros, minimoReseñasMinimos, excluirJuegosIds, excluirSteamIds, excluirGogIds));
+					juegosMinimosGestor.AddRange(await BaseDatos.Portada.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, 0, posicionJuegosMinimos, categoriasNumeros, drmsNumeros, minimoReseñasMinimos, excluirJuegosIds, excluirSteamIds, excluirGogIds));
 				}				
 			}
 			else if (tipoSeleccionadoMinimos == MinimosTipo.Populares)
 			{
 				if (fusionar == false)
 				{
-					juegosMinimosGestor = await BaseDatos.Portada.Buscar.Minimos(usuarioTiendasNoOficial, usuarioMarketplace, usuarioRegion, 1, posicionJuegosMinimos, categoriasNumeros, drmsNumeros, minimoReseñasMinimos, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+					juegosMinimosGestor = await BaseDatos.Portada.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, 1, posicionJuegosMinimos, categoriasNumeros, drmsNumeros, minimoReseñasMinimos, excluirJuegosIds, excluirSteamIds, excluirGogIds);
 				}
 				else
 				{
-					juegosMinimosGestor.AddRange(await BaseDatos.Portada.Buscar.Minimos(usuarioTiendasNoOficial, usuarioMarketplace, usuarioRegion, 1, posicionJuegosMinimos, categoriasNumeros, drmsNumeros, minimoReseñasMinimos, excluirJuegosIds, excluirSteamIds, excluirGogIds));
+					juegosMinimosGestor.AddRange(await BaseDatos.Portada.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, 1, posicionJuegosMinimos, categoriasNumeros, drmsNumeros, minimoReseñasMinimos, excluirJuegosIds, excluirSteamIds, excluirGogIds));
 				}
 			}
 			else if (tipoSeleccionadoMinimos == MinimosTipo.Lanzamientos)
 			{
 				if (fusionar == false)
 				{
-					juegosMinimosGestor = await BaseDatos.Portada.Buscar.Minimos(usuarioTiendasNoOficial, usuarioMarketplace, usuarioRegion, 2, posicionJuegosMinimos, categoriasNumeros, drmsNumeros, minimoReseñasMinimos, excluirJuegosIds, excluirSteamIds, excluirGogIds);
+					juegosMinimosGestor = await BaseDatos.Portada.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, 2, posicionJuegosMinimos, categoriasNumeros, drmsNumeros, minimoReseñasMinimos, excluirJuegosIds, excluirSteamIds, excluirGogIds);
 				}
 				else
 				{
-					juegosMinimosGestor.AddRange(await BaseDatos.Portada.Buscar.Minimos(usuarioTiendasNoOficial, usuarioMarketplace, usuarioRegion, 2, posicionJuegosMinimos, categoriasNumeros, drmsNumeros, minimoReseñasMinimos, excluirJuegosIds, excluirSteamIds, excluirGogIds));
+					juegosMinimosGestor.AddRange(await BaseDatos.Portada.Buscar.Minimos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, 2, posicionJuegosMinimos, categoriasNumeros, drmsNumeros, minimoReseñasMinimos, excluirJuegosIds, excluirSteamIds, excluirGogIds));
 				}
 			}
 			else if (tipoSeleccionadoMinimos == MinimosTipo.Proximamente)
@@ -1941,7 +1998,7 @@ else
 		}
 	}
 
-	private string ocultarJuegosUsuarioSteamDestacados = null;
+	[PersistentState] public string ocultarJuegosUsuarioSteamDestacados { get; set; }
 
 	private async Task OcultarJuegosUsuarioSteamDestacados()
 	{
@@ -1971,7 +2028,7 @@ else
 		}
 	}
 
-	private string ocultarJuegosBundlesDestacados = "checked";
+	[PersistentState] public string ocultarJuegosBundlesDestacados { get; set; }
 
 	private async Task OcultarJuegosBundlesDestacados()
 	{
@@ -2015,7 +2072,7 @@ else
 		await CargarDestacados(true);
 	}
 
-	private string ocultarJuegosGratisDestacados = "checked";
+	[PersistentState] public string ocultarJuegosGratisDestacados { get; set; }
 
 	private async Task OcultarJuegosGratisDestacados()
 	{
@@ -2047,7 +2104,7 @@ else
 		await CargarDestacados(true);
 	}
 
-	private string ocultarJuegosSuscripcionesDestacados = "checked";
+	[PersistentState] public string ocultarJuegosSuscripcionesDestacados { get; set; }
 
 	private async Task OcultarJuegosSuscripcionesDestacados()
 	{
@@ -2109,8 +2166,8 @@ else
 		}
 	}
 
-	private string ocultarJuegosUsuarioSteamMinimos = null;
-	private string ocultarJuegosUsuarioGogMinimos = null;
+	[PersistentState] public string ocultarJuegosUsuarioSteamMinimos { get; set; }
+	[PersistentState] public string ocultarJuegosUsuarioGogMinimos { get; set; }
 
 	private async Task OcultarJuegosUsuarioSteamMinimos()
 	{
@@ -2209,7 +2266,7 @@ else
 		await FiltrarListaMinimos();
 	}
 
-	private List<MostrarJuegoDRM> drms = CrearListaDRMs();
+	[PersistentState] public List<MostrarJuegoDRM> drms { get; set; }
 
 	public class MostrarJuegoDRM
 	{
@@ -2268,7 +2325,7 @@ else
 		await FiltrarListaMinimos();
 	}
 
-	private List<MostrarJuegoCategoria> categorias = CrearListaCategorias();
+	[PersistentState] public List<MostrarJuegoCategoria> categorias { get; set; }
 
 	public class MostrarJuegoCategoria
 	{
@@ -2302,7 +2359,7 @@ else
 	#region Noticias
 
 	[PersistentState] public List<Noticias.Noticia> noticias { get; set; }
-	private int noticiasDias = 3;
+	[PersistentState] public int noticiasDias { get; set; } 
 
 	private PeriodicTimer cronometroNoticias = null;
 	private int cronometroNoticiasContador = 0;

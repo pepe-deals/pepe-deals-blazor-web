@@ -516,14 +516,14 @@ else
 
 	[CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-	private string idioma = "en";
+	[PersistentState] public string idioma { get; set; }
 	private string usuarioId = null;
 	private string userAgent = null;
 	private string dominio = null;
 
-	private bool usuarioPatreon = false;
-	private bool usuarioAdmin = false;
-	private TiendaRegion usuarioRegion = TiendaRegion.Europa;
+	[PersistentState] public bool usuarioPatreon { get; set; }
+	[PersistentState] public bool usuarioAdmin { get; set; }
+	[PersistentState] public TiendaRegion usuarioRegion { get; set; }
 
 	[PersistentState] public List<Bundles2.Bundle> bundlesActuales { get; set; }
 	[PersistentState] public List<Bundles2.Bundle> bundlesPasados { get; set; }
@@ -550,17 +550,12 @@ else
 
 		if (string.IsNullOrEmpty(usuarioId) == false)
 		{
-			Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-			Task<DateTime?> tareaPatreon = BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId);
-			Task<bool> tareaAdmin = BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
-			Task<int> tareaRegion = BaseDatos.Usuarios.Buscar.OpcionInt(usuarioId, "Currency");
+			Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+			Task tareaPatreon = (cargadoUsuarioPatreon == false) ? CargarUsuarioPatreon(usuarioId) : Task.CompletedTask;
+			Task tareaAdmin = (cargadoUsuarioAdmin == false) ? CargarUsuarioAdmin(usuarioId) : Task.CompletedTask;
+			Task tareaRegion = (cargadoUsuarioRegion == false) ? CargarUsuarioRegion(usuarioId) : Task.CompletedTask;
 
 			await Task.WhenAll(tareaIdioma, tareaPatreon, tareaAdmin, tareaRegion);
-
-			idioma = tareaIdioma.Result;
-			usuarioPatreon = Herramientas.Patreon.VerificarActivo(tareaPatreon.Result);
-			usuarioAdmin = tareaAdmin.Result;
-			usuarioRegion = (TiendaRegion)tareaRegion.Result;
 		}
 
 		//--------------------------------------------------------------------
@@ -612,6 +607,54 @@ else
 			await CargarBundles(ordenamientoUsuario, true);
 		}
 	}
+
+	#region Inicio Usuario
+
+	[PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+	public async Task CargarUsuarioIdioma(string usuarioId)
+	{
+		cargadoUsuarioIdioma = false;
+
+		idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+		cargadoUsuarioIdioma = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioPatreon { get; set; }
+
+	public async Task CargarUsuarioPatreon(string usuarioId)
+	{
+		cargadoUsuarioPatreon = false;
+
+		usuarioPatreon = Herramientas.Patreon.VerificarActivo(await BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId));
+
+		cargadoUsuarioPatreon = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioAdmin { get; set; }
+
+	public async Task CargarUsuarioAdmin(string usuarioId)
+	{
+		cargadoUsuarioAdmin = false;
+
+		usuarioAdmin = await BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
+
+		cargadoUsuarioAdmin = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioRegion { get; set; }
+
+	public async Task CargarUsuarioRegion(string usuarioId)
+	{
+		cargadoUsuarioRegion = false;
+
+		usuarioRegion = (TiendaRegion)await BaseDatos.Usuarios.Buscar.OpcionInt(usuarioId, "Currency"); 
+
+		cargadoUsuarioRegion = true;
+	}
+
+	#endregion
 
 	private IJSObjectReference moduloJs;
 

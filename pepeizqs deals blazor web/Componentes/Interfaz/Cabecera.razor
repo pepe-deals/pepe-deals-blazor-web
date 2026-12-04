@@ -78,7 +78,7 @@
                 </button>
 
                 <button @onclick="CambiarTiendasMarketplace" class="boton-cabecera-mini">
-                    @if (usuarioMarketplace == true)
+                    @if (usuarioTiendasMarketplace == true)
                     {
                         <svg style="width: 14px; height: 14px; fill: var(--colorBuscador);" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
                             <path d="M530.8 134.1C545.1 144.5 548.3 164.5 537.9 178.8L281.9 530.8C276.4 538.4 267.9 543.1 258.5 543.9C249.1 544.7 240 541.2 233.4 534.6L105.4 406.6C92.9 394.1 92.9 373.8 105.4 361.3C117.9 348.8 138.2 348.8 150.7 361.3L252.2 462.8L486.2 141.1C496.6 126.8 516.6 123.6 530.9 134z" />
@@ -539,24 +539,24 @@
                                 <div style="display: flex; align-items: center; gap: 10px; margin-left: auto;">
                                     <div class="menu-dropdown2 menu-usuario">
                                         <div @onclick="AbrirCuenta" style="display: flex; align-items: center; font-size: 14px; cursor: pointer; gap: 15px;">
-                                            @if (opcionesCabecera != null)
+                                            @if (opciones != null)
                                             {
-                                                if (string.IsNullOrEmpty(opcionesCabecera.Avatar) == true)
+                                                if (string.IsNullOrEmpty(opciones.Avatar) == true)
                                                 {
-                                                    <div>@opcionesCabecera.Email</div>
+                                                    <div>@opciones.Email</div>
                                                 }
                                                 else
                                                 {
-                                                    @if (opcionesCabecera.Avatar.ToLower().Contains(".jpg") == true ||
-                                                        opcionesCabecera.Avatar.ToLower().Contains(".jpeg") == true ||
-                                                        opcionesCabecera.Avatar.ToLower().Contains(".png") == true ||
-                                                        opcionesCabecera.Avatar.ToLower().Contains(".webp") == true)
+                                                    @if (opciones.Avatar.ToLower().Contains(".jpg") == true ||
+                                                        opciones.Avatar.ToLower().Contains(".jpeg") == true ||
+                                                        opciones.Avatar.ToLower().Contains(".png") == true ||
+                                                        opciones.Avatar.ToLower().Contains(".webp") == true)
                                                     {
-                                                        <img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(opcionesCabecera.Avatar)" style="max-height: 32px; max-width: 32px;" title="@opcionesCabecera.Nickname" />
+                                                        <img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(opciones.Avatar)" style="max-height: 32px; max-width: 32px;" title="@opciones.Nickname" />
                                                     }
                                                     else
                                                     {
-                                                        <div>@opcionesCabecera.Email</div>
+                                                        <div>@opciones.Email</div>
                                                     }
                                                 }
                                             }
@@ -979,7 +979,7 @@
                                                         @if (juego.Juego.Tipo != JuegoTipo.Curator && juego.Juego.Tipo != JuegoTipo.Bundle)
                                                         {
                                                             <div style="font-size: 15px;">
-                                                                @Herramientas.Buscador.GenerarMensaje(usuarioTiendasNoOficial, usuarioMarketplace, usuarioRegion, idioma, juego.Juego, true, true, true)
+                                                                @Herramientas.Buscador.GenerarMensaje(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, idioma, juego.Juego, true, true, true)
                                                             </div>
                                                         }
                                                     </div>
@@ -1078,18 +1078,18 @@
 
     private List<int> excluirJuegosIds = new List<int>();
 
-    private bool usuarioPatreon = false;
-    private bool usuarioAdmin = false;
-    private TiendaRegion usuarioRegion = TiendaRegion.Europa;
-    private bool usuarioTiendasNoOficial = false;
-    private bool usuarioMarketplace = false;
+    [PersistentState] public bool usuarioPatreon { get; set; }
+    [PersistentState] public bool usuarioAdmin { get; set; }
+    [PersistentState] public TiendaRegion usuarioRegion { get; set; }
+    [PersistentState] public bool usuarioTiendasNoOficial { get; set; }
+    [PersistentState] public bool usuarioTiendasMarketplace { get; set; }
+
+    [PersistentState] public Usuario opciones { get; set; }
 
     private string enlace = null;
 
     [SupplyParameterFromQuery]
     private string Search { get; set; }
-
-    [PersistentState] public Usuario opcionesCabecera { get; set; }
 
     private string enlaceChrome = null;
     private string enlaceFirefox = null;
@@ -1104,68 +1104,28 @@
         dominio = datos?.Dominio;
         usuarioRegion = datos?.Region ?? TiendaRegion.Europa;
         usuarioTiendasNoOficial = datos?.NoOficial ?? false;
-        usuarioMarketplace = datos?.Marketplace ?? false;
+        usuarioTiendasMarketplace = datos?.Marketplace ?? false;
 
         if (string.IsNullOrEmpty(usuarioId) == false)
         {
-            Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-            Task<Herramientas.UsuarioListadosJuegos> tareaJuegos = Herramientas.UsuarioJuegos.Cargar(usuarioId);
-            Task<Usuario> tareaDeseados = BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
-            Task<DateTime?> tareaPatreon = BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId);
-            Task<bool> tareaAdmin = BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
-            Task<Usuario> tareaUsuario = BaseDatos.Usuarios.Buscar.OpcionesCabecera(usuarioId);
+            Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+            Task tareaJuegos = (cargadoUsuarioJuegos == false) ? CargarUsuarioJuegos(usuarioId) : Task.CompletedTask;
+            Task tareaDeseados = (cargadoUsuarioDeseados == false) ? CargarUsuarioDeseados(usuarioId) : Task.CompletedTask;
+            Task tareaAdmin = (cargadoUsuarioAdmin == false) ? CargarUsuarioAdmin(usuarioId) : Task.CompletedTask;
+            Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-            await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaPatreon, tareaAdmin, tareaUsuario);
+            await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaAdmin, tareaOpciones);
 
-            idioma = tareaIdioma.Result;
-            juegosUsuario = tareaJuegos.Result;
-            deseadosUsuario = tareaDeseados.Result;
-            usuarioPatreon = Herramientas.Patreon.VerificarActivo(tareaPatreon.Result);
-            usuarioAdmin = tareaAdmin.Result;
-            opcionesCabecera = tareaUsuario.Result;
-
-            if (juegosUsuarioIndex == null)
+            if (opciones != null && opciones.EmailConfirmed == true)
             {
-                juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
-            }
+                bool patreonActivo = Herramientas.Patreon.VerificarActivo(opciones.PatreonLastCheck);
+                TimeSpan tiempoActualizar = patreonActivo ? TimeSpan.FromDays(1) : TimeSpan.FromDays(7);
 
-            excluirJuegosIds = juegosUsuarioIndex.Excluidos.ToList();
-
-            if (deseadosImportadosIndex == null)
-            {
-                deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
-            }
-
-            if (deseadosWebIndex == null)
-            {
-                deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
-            }
-
-            if (opcionesCabecera != null)
-            {
-                usuarioRegion = (TiendaRegion)opcionesCabecera.Currency;
-
-                if (opcionesCabecera.NoOfficial.HasValue == true)
-                {
-                    usuarioTiendasNoOficial = opcionesCabecera.NoOfficial.Value;
-                }
-
-                if (opcionesCabecera.Marketplace.HasValue == true)
-                {
-                    usuarioMarketplace = opcionesCabecera.Marketplace.Value;
-                }
-
-                if (opcionesCabecera != null && opcionesCabecera.EmailConfirmed == true)
-                {
-                    bool patreonActivo = Herramientas.Patreon.VerificarActivo(opcionesCabecera.PatreonLastCheck);
-                    TimeSpan tiempoActualizar = patreonActivo ? TimeSpan.FromDays(1) : TimeSpan.FromDays(7);
-
-                    await Task.WhenAll(
-                        ProcesarSteamCuenta(opcionesCabecera, tiempoActualizar, usuarioId),
-                        ProcesarGogCuenta(opcionesCabecera, tiempoActualizar, usuarioId),
-                        ProcesarPatreon(opcionesCabecera, patreonActivo, usuarioId)
-                    );
-                }
+                await Task.WhenAll(
+                    ProcesarSteamCuenta(opciones, tiempoActualizar, usuarioId),
+                    ProcesarGogCuenta(opciones, tiempoActualizar, usuarioId),
+                    ProcesarPatreon(opciones, patreonActivo, usuarioId)
+                );
             }
         }
 
@@ -1181,6 +1141,105 @@
 
         NavManager.LocationChanged += OnLocationChanged;
     }
+
+    #region Inicio Usuario
+
+    [PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+    public async Task CargarUsuarioIdioma(string usuarioId)
+    {
+        cargadoUsuarioIdioma = false;
+
+        idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+        cargadoUsuarioIdioma = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioJuegos { get; set; }
+
+    public async Task CargarUsuarioJuegos(string usuarioId)
+    {
+        cargadoUsuarioJuegos = false;
+
+        juegosUsuario = await Herramientas.UsuarioJuegos.Cargar(usuarioId);
+
+        if (juegosUsuarioIndex == null)
+        {
+            juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
+        }
+
+        excluirJuegosIds = juegosUsuarioIndex.Excluidos.ToList();
+
+        cargadoUsuarioJuegos = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioDeseados { get; set; }
+
+    public async Task CargarUsuarioDeseados(string usuarioId)
+    {
+        cargadoUsuarioDeseados = false;
+
+        deseadosUsuario = await BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
+
+        if (deseadosImportadosIndex == null)
+        {
+            deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
+        }
+
+        if (deseadosWebIndex == null)
+        {
+            deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
+        }
+
+        cargadoUsuarioDeseados = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioAdmin { get; set; }
+
+    public async Task CargarUsuarioAdmin(string usuarioId)
+    {
+        cargadoUsuarioAdmin = false;
+
+        usuarioAdmin = await BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
+
+        cargadoUsuarioAdmin = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioOpciones { get; set; }
+
+    public async Task CargarUsuarioOpciones(string usuarioId)
+    {
+        cargadoUsuarioOpciones = false;
+
+        opciones = await BaseDatos.Usuarios.Buscar.OpcionesCabecera(usuarioId);
+
+        if (opciones != null)
+        {
+            if (opciones.PatreonLastCheck.HasValue == true)
+            {
+                usuarioPatreon = Herramientas.Patreon.VerificarActivo(opciones.PatreonLastCheck);
+            }
+
+            if (opciones.Currency.HasValue == true)
+            {
+                usuarioRegion = (TiendaRegion)opciones.Currency.Value;
+            }
+
+            if (opciones.NoOfficial.HasValue == true)
+            {
+                usuarioTiendasNoOficial = opciones.NoOfficial.Value;
+            }
+
+            if (opciones.Marketplace.HasValue == true)
+            {
+                usuarioTiendasMarketplace = opciones.Marketplace.Value;
+            }
+        }
+
+        cargadoUsuarioOpciones = true;
+    }
+
+    #endregion
 
     private IJSObjectReference moduloJs;
 
@@ -1223,7 +1282,7 @@
 
                 try
                 {
-                    var resultados = await BaseDatos.Juegos.Buscar.Nombre3(usuarioTiendasNoOficial, usuarioMarketplace, usuarioRegion, textoBuscador, resultadosMaximos, 10, 10, excluirJuegosIds);
+                    var resultados = await BaseDatos.Juegos.Buscar.Nombre3(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, textoBuscador, resultadosMaximos, 10, 10, excluirJuegosIds);
 
                     if (resultados.juegos?.Count > 0)
                     {
@@ -1634,7 +1693,7 @@
 
             // await Task.Delay(retraso, token);
 
-            var resultados = await BaseDatos.Juegos.Buscar.Nombre3(usuarioTiendasNoOficial, usuarioMarketplace, usuarioRegion, texto, resultadosMaximos, 10, 10, excluirJuegosIds);
+            var resultados = await BaseDatos.Juegos.Buscar.Nombre3(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, texto, resultadosMaximos, 10, 10, excluirJuegosIds);
 
             if (busquedaId == busquedaActualId && token.IsCancellationRequested == false)
             {
@@ -2002,9 +2061,9 @@
         {
             await BaseDatos.Usuarios.Actualizar.Opcion("NoOfficial", usuarioTiendasNoOficial, usuarioId);
 
-            if (opcionesCabecera != null)
+            if (opciones != null)
             {
-                opcionesCabecera.NoOfficial = usuarioTiendasNoOficial;
+                opciones.NoOfficial = usuarioTiendasNoOficial;
             }
         }
         else
@@ -2017,20 +2076,20 @@
 
     private async Task CambiarTiendasMarketplace()
     {
-        usuarioMarketplace = !usuarioMarketplace;
+        usuarioTiendasMarketplace = !usuarioTiendasMarketplace;
 
         if (usuarioId != null)
         {
-            await BaseDatos.Usuarios.Actualizar.Opcion("Marketplace", usuarioMarketplace, usuarioId);
+            await BaseDatos.Usuarios.Actualizar.Opcion("Marketplace", usuarioTiendasMarketplace, usuarioId);
 
-            if (opcionesCabecera != null)
+            if (opciones != null)
             {
-                opcionesCabecera.Marketplace = usuarioMarketplace;
+                opciones.Marketplace = usuarioTiendasMarketplace;
             }
         }
         else
         {
-            await ServicioTiendasMarketplace.AsignarValor(usuarioMarketplace);
+            await ServicioTiendasMarketplace.AsignarValor(usuarioTiendasMarketplace);
         }
 
         NavManager.Refresh(true);
@@ -2044,9 +2103,9 @@
         {
             await BaseDatos.Usuarios.Actualizar.Opcion("currency", moneda, usuarioId);
 
-            if (opcionesCabecera != null)
+            if (opciones != null)
             {
-                opcionesCabecera.Currency = moneda;
+                opciones.Currency = moneda;
             }
         }
         else

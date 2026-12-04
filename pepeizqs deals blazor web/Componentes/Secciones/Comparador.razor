@@ -79,26 +79,26 @@
 	<Titulo tipo="@Titulo.Tipo.Comparador" idioma="@idioma" dominio="@dominio" keywords="@keywords"/>
 }
 
-<div class="cuerpo-ancho" style="display: flex; flex-direction: column; gap: 40px; padding: 40px 0px;">
-	<div>
-		<div class="comparador-cabecera">
-			<div class="comparador-cabecera-contenido">
-				<h1 class="comparador-titulo">
-					@Herramientas.Idiomas.BuscarTexto(idioma, "Title", "Compare")
-				</h1>
+<div style="background-color: rgba(0,0,0,.5); border-bottom: 1px rgba(0,0,0,.9);">
+	<div class="cuerpo-ancho comparador-cabecera-contenido">
+		<h1 class="comparador-titulo">
+			@Herramientas.Idiomas.BuscarTexto(idioma, "Title", "Compare")
+		</h1>
 
-				@if (id1 == 0 || id2 == 0 || id3 == 0 || id4 == 0)
-				{
-					<div class="comparador-buscador">
-						<input type="text" @bind-value="textoBuscador" @bind-value:event="oninput" @bind-value:after="TextoCambiaBuscador" placeholder="@Herramientas.Idiomas.BuscarTexto(idioma, "String1", "Compare")" />
-						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-							<path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z" />
-						</svg>
-					</div>
-				}
+		@if (id1 == 0 || id2 == 0 || id3 == 0 || id4 == 0)
+		{
+			<div class="comparador-buscador">
+				<input type="text" @bind-value="textoBuscador" @bind-value:event="oninput" @bind-value:after="TextoCambiaBuscador" placeholder="@Herramientas.Idiomas.BuscarTexto(idioma, "String1", "Compare")" />
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+					<path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z" />
+				</svg>
 			</div>
-		</div>
+		}
+	</div>
+</div>
 
+<div class="cuerpo-ancho" style="display: flex; flex-direction: column; gap: 40px; padding: 10px 0px 40px 0px;">
+	<div>
 		@if (id1 == 0 && id2 == 0 && id3 == 0 && id4 == 0 && string.IsNullOrEmpty(textoBuscador) == true)
 		{
 			<div style="width: 100%; display: flex; justify-content: right; margin-top: 20px;">
@@ -118,10 +118,22 @@
 	{
 		int posicion = 0;
 
-		if (id1 == 0) posicion = 1;
-		else if (id2 == 0) posicion = 2;
-		else if (id3 == 0) posicion = 3;
-		else if (id4 == 0) posicion = 4;
+		if (id1 == 0) 
+		{
+			posicion = 1;
+		}
+		else if (id2 == 0)
+		{
+			posicion = 2;
+		}
+		else if (id3 == 0)
+		{
+			posicion = 3;
+		}
+		else if (id4 == 0)
+		{
+			posicion = 4;
+		}
 
 		<div>
 			@if (resultadosBuscador?.Count > 0)
@@ -129,7 +141,7 @@
 				<div class="comparador-resultados-grid">
 					@foreach (var juego in resultadosBuscador)
 					{
-						<button @onclick="@(e => ClickearIdJuego(e, juego.Id.ToString(), posicion))" class="comparador-resultado-card">
+						<button @onclick="@(e => ClickearIdJuego(e, juego.Id.ToString(), posicion))" class="comparador-resultado-juego">
 							<img src="@juego.Imagenes.Library_600x900" alt="@juego.Nombre" style="display: block;"/>
 						</button>
 					}
@@ -148,9 +160,9 @@
 		@if (id1 > 0 || id2 > 0 || id3 > 0 || id4 > 0)
 		{
 			<div class="comparador-sticky-header">
-				<div class="comparador-sticky-content">
+				<div class="comparador-sticky-contenido">
 					<div style="width: 100%;">
-						<button @onclick="@(e => ClickearLimpieza(e))" class="comparador-btn-limpiar">
+						<button @onclick="@(e => ClickearLimpieza(e))" class="comparador-boton-limpiar">
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
 								<path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z" />
 							</svg>
@@ -453,7 +465,7 @@
 
 					<div class="comparador-fila">
 						<div class="comparador-fila-label">
-							<svg style="display: block; height: 24px;" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path opacity="0.84" fill-rule="evenodd" clip-rule="evenodd" d="M7.77715 4.30197C10.9241 4.30197 13.4752 6.85305 13.4752 9.99997C13.4752 13.1469 10.9241 15.698 7.77715 15.698V18.8889C12.6864 18.8889 16.666 14.9092 16.666 9.99997C16.666 5.09078 12.6864 1.11108 7.77715 1.11108V4.30197ZM7.77756 13.8889C9.92533 13.8889 11.6664 12.1477 11.6664 9.99997C11.6664 7.8522 9.92533 6.11108 7.77756 6.11108C5.62979 6.11108 3.88867 7.8522 3.88867 9.99997C3.88867 12.1477 5.62979 13.8889 7.77756 13.8889Z" fill="var(--colorTexto)"></path></svg>
+							<img src="/imagenes/otros/steamdeck_cabecera.webp" style="max-width: 24px; max-height: 24px; contain: layout; display: block; object-fit: contain;" />
 							<span>@Herramientas.Idiomas.BuscarTexto(idioma, "String10", "Compare")</span>
 						</div>
 
@@ -557,6 +569,113 @@
 							</div>
 						}
 					</div>
+
+					<div class="comparador-fila">
+						<div class="comparador-fila-label">
+							<img src="/imagenes/otros/steammachine_cabecera.webp" style="max-width: 24px; max-height: 24px; contain: layout; display: block; object-fit: contain;" />
+							<span>@Herramientas.Idiomas.BuscarTexto(idioma, "String10", "Compare")</span>
+						</div>
+
+						@if (id1 > 0 && juego1 != null)
+						{
+							<div class="comparador-fila-valor @(juego1.SteamMachine == Juegos.JuegoSteamMachine.Desconocido ? "comparador-fila-valor--vacio" : "")">
+								@if (juego1.SteamMachine != Juegos.JuegoSteamMachine.Desconocido)
+								{
+									@if (juego1.SteamMachine == Juegos.JuegoSteamMachine.Verificado)
+									{
+										<svg class="comparador-deck-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 19C14.9706 19 19 14.9706 19 10C19 5.02944 14.9706 1 10 1C5.02944 1 1 5.02944 1 10C1 14.9706 5.02944 19 10 19ZM8.33342 11.9222L14.4945 5.76667L16.4556 7.72779L8.33342 15.8556L3.26675 10.7833L5.22786 8.82223L8.33342 11.9222Z" fill="var(--deckVerificado)"></path></svg>
+									}
+									else if (juego1.SteamMachine == Juegos.JuegoSteamMachine.Jugable)
+									{
+										<svg class="comparador-deck-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 19C14.9706 19 19 14.9706 19 10C19 5.02944 14.9706 1 10 1C5.02944 1 1 5.02944 1 10C1 14.9706 5.02944 19 10 19ZM8.61079 9.44444V15H11.3886V9.44444H8.61079ZM9.07372 8.05245C9.34781 8.23558 9.67004 8.33333 9.99967 8.33333C10.4417 8.33333 10.8656 8.15774 11.1782 7.84518C11.4907 7.53262 11.6663 7.10869 11.6663 6.66667C11.6663 6.33703 11.5686 6.0148 11.3855 5.74072C11.2023 5.46663 10.942 5.25301 10.6375 5.12687C10.3329 5.00072 9.99783 4.96771 9.67452 5.03202C9.35122 5.09633 9.05425 5.25507 8.82116 5.48815C8.58808 5.72124 8.42934 6.01821 8.36503 6.34152C8.30072 6.66482 8.33373 6.99993 8.45988 7.30447C8.58602 7.60902 8.79964 7.86931 9.07372 8.05245Z" fill="var(--deckJugable)"></path></svg>
+									}
+									else
+									{
+										<svg class="comparador-deck-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M14.193 15.606a7 7 0 0 1-9.799-9.799l9.8 9.8Zm1.414-1.414a7 7 0 0 0-9.799-9.799l9.8 9.8ZM19.001 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" fill="var(--colorTexto)"></path></svg>
+									}
+								}
+								else
+								{
+									<span>--</span>
+								}
+							</div>
+						}
+
+						@if (id2 > 0 && juego2 != null)
+						{
+							<div class="comparador-fila-valor @(juego2.SteamMachine == Juegos.JuegoSteamMachine.Desconocido ? "comparador-fila-valor--vacio" : "")">
+								@if (juego2.SteamMachine != Juegos.JuegoSteamMachine.Desconocido)
+								{
+									@if (juego2.SteamMachine == Juegos.JuegoSteamMachine.Verificado)
+									{
+										<svg class="comparador-deck-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 19C14.9706 19 19 14.9706 19 10C19 5.02944 14.9706 1 10 1C5.02944 1 1 5.02944 1 10C1 14.9706 5.02944 19 10 19ZM8.33342 11.9222L14.4945 5.76667L16.4556 7.72779L8.33342 15.8556L3.26675 10.7833L5.22786 8.82223L8.33342 11.9222Z" fill="var(--deckVerificado)"></path></svg>
+									}
+									else if (juego2.SteamMachine == Juegos.JuegoSteamMachine.Jugable)
+									{
+										<svg class="comparador-deck-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 19C14.9706 19 19 14.9706 19 10C19 5.02944 14.9706 1 10 1C5.02944 1 1 5.02944 1 10C1 14.9706 5.02944 19 10 19ZM8.61079 9.44444V15H11.3886V9.44444H8.61079ZM9.07372 8.05245C9.34781 8.23558 9.67004 8.33333 9.99967 8.33333C10.4417 8.33333 10.8656 8.15774 11.1782 7.84518C11.4907 7.53262 11.6663 7.10869 11.6663 6.66667C11.6663 6.33703 11.5686 6.0148 11.3855 5.74072C11.2023 5.46663 10.942 5.25301 10.6375 5.12687C10.3329 5.00072 9.99783 4.96771 9.67452 5.03202C9.35122 5.09633 9.05425 5.25507 8.82116 5.48815C8.58808 5.72124 8.42934 6.01821 8.36503 6.34152C8.30072 6.66482 8.33373 6.99993 8.45988 7.30447C8.58602 7.60902 8.79964 7.86931 9.07372 8.05245Z" fill="var(--deckJugable)"></path></svg>
+									}
+									else
+									{
+										<svg class="comparador-deck-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M14.193 15.606a7 7 0 0 1-9.799-9.799l9.8 9.8Zm1.414-1.414a7 7 0 0 0-9.799-9.799l9.8 9.8ZM19.001 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" fill="var(--colorTexto)"></path></svg>
+									}
+								}
+								else
+								{
+									<span>--</span>
+								}
+							</div>
+						}
+
+						@if (id3 > 0 && juego3 != null)
+						{
+							<div class="comparador-fila-valor @(juego3.SteamMachine == Juegos.JuegoSteamMachine.Desconocido ? "comparador-fila-valor--vacio" : "")">
+								@if (juego3.SteamMachine != Juegos.JuegoSteamMachine.Desconocido)
+								{
+									@if (juego3.SteamMachine == Juegos.JuegoSteamMachine.Verificado)
+									{
+										<svg class="comparador-deck-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 19C14.9706 19 19 14.9706 19 10C19 5.02944 14.9706 1 10 1C5.02944 1 1 5.02944 1 10C1 14.9706 5.02944 19 10 19ZM8.33342 11.9222L14.4945 5.76667L16.4556 7.72779L8.33342 15.8556L3.26675 10.7833L5.22786 8.82223L8.33342 11.9222Z" fill="var(--deckVerificado)"></path></svg>
+									}
+									else if (juego3.SteamMachine == Juegos.JuegoSteamMachine.Jugable)
+									{
+										<svg class="comparador-deck-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 19C14.9706 19 19 14.9706 19 10C19 5.02944 14.9706 1 10 1C5.02944 1 1 5.02944 1 10C1 14.9706 5.02944 19 10 19ZM8.61079 9.44444V15H11.3886V9.44444H8.61079ZM9.07372 8.05245C9.34781 8.23558 9.67004 8.33333 9.99967 8.33333C10.4417 8.33333 10.8656 8.15774 11.1782 7.84518C11.4907 7.53262 11.6663 7.10869 11.6663 6.66667C11.6663 6.33703 11.5686 6.0148 11.3855 5.74072C11.2023 5.46663 10.942 5.25301 10.6375 5.12687C10.3329 5.00072 9.99783 4.96771 9.67452 5.03202C9.35122 5.09633 9.05425 5.25507 8.82116 5.48815C8.58808 5.72124 8.42934 6.01821 8.36503 6.34152C8.30072 6.66482 8.33373 6.99993 8.45988 7.30447C8.58602 7.60902 8.79964 7.86931 9.07372 8.05245Z" fill="var(--deckJugable)"></path></svg>
+									}
+									else
+									{
+										<svg class="comparador-deck-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M14.193 15.606a7 7 0 0 1-9.799-9.799l9.8 9.8Zm1.414-1.414a7 7 0 0 0-9.799-9.799l9.8 9.8ZM19.001 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" fill="var(--colorTexto)"></path></svg>
+									}
+								}
+								else
+								{
+									<span>--</span>
+								}
+							</div>
+						}
+
+						@if (id4 > 0 && juego4 != null)
+						{
+							<div class="comparador-fila-valor @(juego4.SteamMachine == Juegos.JuegoSteamMachine.Desconocido ? "comparador-fila-valor--vacio" : "")">
+								@if (juego4.SteamMachine != Juegos.JuegoSteamMachine.Desconocido)
+								{
+									@if (juego4.SteamMachine == Juegos.JuegoSteamMachine.Verificado)
+									{
+										<svg class="comparador-deck-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 19C14.9706 19 19 14.9706 19 10C19 5.02944 14.9706 1 10 1C5.02944 1 1 5.02944 1 10C1 14.9706 5.02944 19 10 19ZM8.33342 11.9222L14.4945 5.76667L16.4556 7.72779L8.33342 15.8556L3.26675 10.7833L5.22786 8.82223L8.33342 11.9222Z" fill="var(--deckVerificado)"></path></svg>
+									}
+									else if (juego4.SteamMachine == Juegos.JuegoSteamMachine.Jugable)
+									{
+										<svg class="comparador-deck-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 19C14.9706 19 19 14.9706 19 10C19 5.02944 14.9706 1 10 1C5.02944 1 1 5.02944 1 10C1 14.9706 5.02944 19 10 19ZM8.61079 9.44444V15H11.3886V9.44444H8.61079ZM9.07372 8.05245C9.34781 8.23558 9.67004 8.33333 9.99967 8.33333C10.4417 8.33333 10.8656 8.15774 11.1782 7.84518C11.4907 7.53262 11.6663 7.10869 11.6663 6.66667C11.6663 6.33703 11.5686 6.0148 11.3855 5.74072C11.2023 5.46663 10.942 5.25301 10.6375 5.12687C10.3329 5.00072 9.99783 4.96771 9.67452 5.03202C9.35122 5.09633 9.05425 5.25507 8.82116 5.48815C8.58808 5.72124 8.42934 6.01821 8.36503 6.34152C8.30072 6.66482 8.33373 6.99993 8.45988 7.30447C8.58602 7.60902 8.79964 7.86931 9.07372 8.05245Z" fill="var(--deckJugable)"></path></svg>
+									}
+									else
+									{
+										<svg class="comparador-deck-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M14.193 15.606a7 7 0 0 1-9.799-9.799l9.8 9.8Zm1.414-1.414a7 7 0 0 0-9.799-9.799l9.8 9.8ZM19.001 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" fill="var(--colorTexto)"></path></svg>
+									}
+								}
+								else
+								{
+									<span>--</span>
+								}
+							</div>
+						}
+					</div>
 				</div>
 			</div>
 
@@ -566,118 +685,121 @@
 				</div>
 
 				<div class="comparador-seccion-contenido">
-					@foreach (var drmHistorico in preciosHistoricos)
+					@if (preciosHistoricos?.Count > 0)
 					{
-						<div class="comparador-fila">
-							<div class="comparador-fila-label">
-								<img src="@Juegos.JuegoDRM2.SacarImagen(drmHistorico)" style="display: block;" />
-								<span>@Juegos.JuegoDRM2.DevolverDRM(drmHistorico)</span>
-							</div>
+						foreach (var drmHistorico in preciosHistoricos)
+						{
+							<div class="comparador-fila">
+								<div class="comparador-fila-label">
+									<img src="@Juegos.JuegoDRM2.SacarImagen(drmHistorico)" style="display: block;" />
+									<span>@Juegos.JuegoDRM2.DevolverDRM(drmHistorico)</span>
+								</div>
 
-							@if (id1 > 0 && juego1 != null)
-							{
-								<div class="comparador-fila-valor">
-									@{
-										string mensaje = "--";
-										foreach (var minimo in juego1.PrecioMinimosHistoricos)
-										{
-											if (drmHistorico == minimo.DRM)
+								@if (id1 > 0 && juego1 != null)
+								{
+									<div class="comparador-fila-valor">
+										@{
+											string mensaje = "--";
+											foreach (var minimo in juego1.PrecioMinimosHistoricos)
 											{
-												if (usuarioRegion == TiendaRegion.Europa)
+												if (drmHistorico == minimo.DRM)
 												{
-													mensaje = Herramientas.Precios.Euro(minimo.Precio);
-												}
-												else if (usuarioRegion == TiendaRegion.EstadosUnidos)
-												{
-													mensaje = Herramientas.Precios.Dolar(minimo.Precio);
-												}
+													if (usuarioRegion == TiendaRegion.Europa)
+													{
+														mensaje = Herramientas.Precios.Euro(minimo.Precio);
+													}
+													else if (usuarioRegion == TiendaRegion.EstadosUnidos)
+													{
+														mensaje = Herramientas.Precios.Dolar(minimo.Precio);
+													}
 												
-												break;
+													break;
+												}
 											}
 										}
-									}
-									<span class="@(mensaje == "--" ? "" : "comparador-precio")">@mensaje</span>
-								</div>
-							}
+										<span class="@(mensaje == "--" ? "" : "comparador-precio")">@mensaje</span>
+									</div>
+								}
 
-							@if (id2 > 0 && juego2 != null)
-							{
-								<div class="comparador-fila-valor">
-									@{
-										string mensaje = "--";
-										foreach (var minimo in juego2.PrecioMinimosHistoricos)
-										{
-											if (drmHistorico == minimo.DRM)
+								@if (id2 > 0 && juego2 != null)
+								{
+									<div class="comparador-fila-valor">
+										@{
+											string mensaje = "--";
+											foreach (var minimo in juego2.PrecioMinimosHistoricos)
 											{
-												if (usuarioRegion == TiendaRegion.Europa)
+												if (drmHistorico == minimo.DRM)
 												{
-													mensaje = Herramientas.Precios.Euro(minimo.Precio);
-												}
-												else if (usuarioRegion == TiendaRegion.EstadosUnidos)
-												{
-													mensaje = Herramientas.Precios.Dolar(minimo.Precio);
-												}
+													if (usuarioRegion == TiendaRegion.Europa)
+													{
+														mensaje = Herramientas.Precios.Euro(minimo.Precio);
+													}
+													else if (usuarioRegion == TiendaRegion.EstadosUnidos)
+													{
+														mensaje = Herramientas.Precios.Dolar(minimo.Precio);
+													}
 
-												break;
+													break;
+												}
 											}
 										}
-									}
-									<span class="@(mensaje == "--" ? "" : "comparador-precio")">@mensaje</span>
-								</div>
-							}
+										<span class="@(mensaje == "--" ? "" : "comparador-precio")">@mensaje</span>
+									</div>
+								}
 
-							@if (id3 > 0 && juego3 != null)
-							{
-								<div class="comparador-fila-valor">
-									@{
-										string mensaje = "--";
-										foreach (var minimo in juego3.PrecioMinimosHistoricos)
-										{
-											if (drmHistorico == minimo.DRM)
+								@if (id3 > 0 && juego3 != null)
+								{
+									<div class="comparador-fila-valor">
+										@{
+											string mensaje = "--";
+											foreach (var minimo in juego3.PrecioMinimosHistoricos)
 											{
-												if (usuarioRegion == TiendaRegion.Europa)
+												if (drmHistorico == minimo.DRM)
 												{
-													mensaje = Herramientas.Precios.Euro(minimo.Precio);
-												}
-												else if (usuarioRegion == TiendaRegion.EstadosUnidos)
-												{
-													mensaje = Herramientas.Precios.Dolar(minimo.Precio);
-												}
+													if (usuarioRegion == TiendaRegion.Europa)
+													{
+														mensaje = Herramientas.Precios.Euro(minimo.Precio);
+													}
+													else if (usuarioRegion == TiendaRegion.EstadosUnidos)
+													{
+														mensaje = Herramientas.Precios.Dolar(minimo.Precio);
+													}
 
-												break;
+													break;
+												}
 											}
 										}
-									}
-									<span class="@(mensaje == "--" ? "" : "comparador-precio")">@mensaje</span>
-								</div>
-							}
+										<span class="@(mensaje == "--" ? "" : "comparador-precio")">@mensaje</span>
+									</div>
+								}
 
-							@if (id4 > 0 && juego4 != null)
-							{
-								<div class="comparador-fila-valor">
-									@{
-										string mensaje = "--";
-										foreach (var minimo in juego4.PrecioMinimosHistoricos)
-										{
-											if (drmHistorico == minimo.DRM)
+								@if (id4 > 0 && juego4 != null)
+								{
+									<div class="comparador-fila-valor">
+										@{
+											string mensaje = "--";
+											foreach (var minimo in juego4.PrecioMinimosHistoricos)
 											{
-												if (usuarioRegion == TiendaRegion.Europa)
+												if (drmHistorico == minimo.DRM)
 												{
-													mensaje = Herramientas.Precios.Euro(minimo.Precio);
-												}
-												else if (usuarioRegion == TiendaRegion.EstadosUnidos)
-												{
-													mensaje = Herramientas.Precios.Dolar(minimo.Precio);
-												}
+													if (usuarioRegion == TiendaRegion.Europa)
+													{
+														mensaje = Herramientas.Precios.Euro(minimo.Precio);
+													}
+													else if (usuarioRegion == TiendaRegion.EstadosUnidos)
+													{
+														mensaje = Herramientas.Precios.Dolar(minimo.Precio);
+													}
 
-												break;
+													break;
+												}
 											}
 										}
-									}
-									<span class="@(mensaje == "--" ? "" : "comparador-precio")">@mensaje</span>
-								</div>
-							}
-						</div>
+										<span class="@(mensaje == "--" ? "" : "comparador-precio")">@mensaje</span>
+									</div>
+								}
+							</div>
+						}
 					}
 				</div>
 			</div>
@@ -688,103 +810,115 @@
 				</div>
 
 				<div class="comparador-seccion-contenido">
-					@foreach (var drmActual in preciosActuales)
+					@if (preciosActuales?.Count > 0)
 					{
-						<div class="comparador-fila">
-							<div class="comparador-fila-label">
-								<img src="@Juegos.JuegoDRM2.SacarImagen(drmActual)" style="display: block;" />
-								<span>@Juegos.JuegoDRM2.DevolverDRM(drmActual)</span>
-							</div>
+						foreach (var drmActual in preciosActuales)
+						{
+							<div class="comparador-fila">
+								<div class="comparador-fila-label">
+									<img src="@Juegos.JuegoDRM2.SacarImagen(drmActual)" style="display: block;" />
+									<span>@Juegos.JuegoDRM2.DevolverDRM(drmActual)</span>
+								</div>
 
-							@{ string CalcularPrecioActual(Juegos.Juego juego, Juegos.JuegoDRM drm, TiendaRegion region)
-								{
-									string mensaje = "--";
-									decimal minimoCantidad = 10000000;
-
-									var precios = region == TiendaRegion.Europa ? juego.PrecioActualesTiendas : juego.PrecioActualesTiendasUS;
-
-									if (precios != null)
+								@{
+									string CalcularPrecioActual(Juegos.Juego juego, Juegos.JuegoDRM drm, TiendaRegion region)
 									{
-										foreach (var oferta in precios)
+										string mensaje = "--";
+										decimal minimoCantidad = 10000000;
+
+										var precios = region == TiendaRegion.Europa ? juego.PrecioActualesTiendas : juego.PrecioActualesTiendasUS;
+
+										if (precios != null)
 										{
-											if (oferta.DRM == drm && oferta.DRM != Juegos.JuegoDRM.NoEspecificado && oferta.DRM != Juegos.JuegoDRM.Microsoft)
+											foreach (var oferta in precios)
 											{
-												if (Herramientas.OfertaActiva.Verificar(oferta))
+												if (oferta.DRM == drm && oferta.DRM != Juegos.JuegoDRM.NoEspecificado && oferta.DRM != Juegos.JuegoDRM.Microsoft)
 												{
-													decimal tempPrecio = oferta.Precio;
+													if (Herramientas.OfertaActiva.Verificar(oferta))
+													{
+														decimal tempPrecio = oferta.Precio;
 
-													if (usuarioRegion == TiendaRegion.Europa)
-													{
-														if (oferta.Moneda != Herramientas.JuegoMoneda.Euro)
+														if (usuarioRegion == TiendaRegion.Europa)
 														{
-															tempPrecio = Herramientas.Divisas.CambioEuro(tempPrecio, oferta.Moneda);
+															if (oferta.Moneda != Herramientas.JuegoMoneda.Euro)
+															{
+																tempPrecio = Herramientas.Divisas.CambioEuro(tempPrecio, oferta.Moneda);
+															}
 														}
-													}
-													else if (usuarioRegion == TiendaRegion.EstadosUnidos)
-													{
-														if (oferta.Moneda != Herramientas.JuegoMoneda.Dolar)
+														else if (usuarioRegion == TiendaRegion.EstadosUnidos)
 														{
-															tempPrecio = Herramientas.Divisas.CambioDolar(tempPrecio, oferta.Moneda);
+															if (oferta.Moneda != Herramientas.JuegoMoneda.Dolar)
+															{
+																tempPrecio = Herramientas.Divisas.CambioDolar(tempPrecio, oferta.Moneda);
+															}
 														}
-													}													
 
-													if (tempPrecio < minimoCantidad)
-													{
-														minimoCantidad = tempPrecio;
+														if (tempPrecio < minimoCantidad)
+														{
+															minimoCantidad = tempPrecio;
+														}
 													}
 												}
 											}
 										}
-									}
 
-									if (minimoCantidad > 0 && minimoCantidad < 10000000)
-									{
-										if (usuarioRegion == TiendaRegion.Europa)
+										if (minimoCantidad > 0 && minimoCantidad < 10000000)
 										{
-											mensaje = Herramientas.Precios.Euro(minimoCantidad);
+											if (usuarioRegion == TiendaRegion.Europa)
+											{
+												mensaje = Herramientas.Precios.Euro(minimoCantidad);
+											}
+											else if (usuarioRegion == TiendaRegion.EstadosUnidos)
+											{
+												mensaje = Herramientas.Precios.Dolar(minimoCantidad);
+											}
 										}
-										else if (usuarioRegion == TiendaRegion.EstadosUnidos)
-										{
-											mensaje = Herramientas.Precios.Dolar(minimoCantidad);
-										}
-									}
 
-									return mensaje;
+										return mensaje;
+									}
 								}
-							}
 
-							@if (id1 > 0 && juego1 != null)
-							{
-								<div class="comparador-fila-valor">
-									@{ var precio1 = CalcularPrecioActual(juego1, drmActual, usuarioRegion); }
-									<span class="@(precio1 == "--" ? "" : "comparador-precio")">@precio1</span>
-								</div>
-							}
+								@if (id1 > 0 && juego1 != null)
+								{
+									<div class="comparador-fila-valor">
+										@{
+											var precio1 = CalcularPrecioActual(juego1, drmActual, usuarioRegion);
+										}
+										<span class="@(precio1 == "--" ? "" : "comparador-precio")">@precio1</span>
+									</div>
+								}
 
-							@if (id2 > 0 && juego2 != null)
-							{
-								<div class="comparador-fila-valor">
-									@{ var precio2 = CalcularPrecioActual(juego2, drmActual, usuarioRegion); }
-									<span class="@(precio2 == "--" ? "" : "comparador-precio")">@precio2</span>
-								</div>
-							}
+								@if (id2 > 0 && juego2 != null)
+								{
+									<div class="comparador-fila-valor">
+										@{
+											var precio2 = CalcularPrecioActual(juego2, drmActual, usuarioRegion);
+										}
+										<span class="@(precio2 == "--" ? "" : "comparador-precio")">@precio2</span>
+									</div>
+								}
 
-							@if (id3 > 0 && juego3 != null)
-							{
-								<div class="comparador-fila-valor">
-									@{ var precio3 = CalcularPrecioActual(juego3, drmActual, usuarioRegion); }
-									<span class="@(precio3 == "--" ? "" : "comparador-precio")">@precio3</span>
-								</div>
-							}
+								@if (id3 > 0 && juego3 != null)
+								{
+									<div class="comparador-fila-valor">
+										@{
+											var precio3 = CalcularPrecioActual(juego3, drmActual, usuarioRegion);
+										}
+										<span class="@(precio3 == "--" ? "" : "comparador-precio")">@precio3</span>
+									</div>
+								}
 
-							@if (id4 > 0 && juego4 != null)
-							{
-								<div class="comparador-fila-valor">
-									@{ var precio4 = CalcularPrecioActual(juego4, drmActual, usuarioRegion); }
-									<span class="@(precio4 == "--" ? "" : "comparador-precio")">@precio4</span>
-								</div>
-							}
-						</div>
+								@if (id4 > 0 && juego4 != null)
+								{
+									<div class="comparador-fila-valor">
+										@{
+											var precio4 = CalcularPrecioActual(juego4, drmActual, usuarioRegion);
+										}
+										<span class="@(precio4 == "--" ? "" : "comparador-precio")">@precio4</span>
+									</div>
+								}
+							</div>
+						}
 					}
 				</div>
 			</div>
@@ -1323,7 +1457,10 @@
 	private string idioma = "en";
 	private string usuarioId = null;
 	private string dominio = null;
+
 	private TiendaRegion usuarioRegion = TiendaRegion.Europa;
+	private bool usuarioTiendasNoOficial = false;
+	private bool usuarioTiendasMarketplace = false;
 
 	[Parameter]
 	public string ids { get; set; }
@@ -1338,8 +1475,8 @@
 	[PersistentState] public Juegos.Juego juego3 { get; set; }
 	[PersistentState] public Juegos.Juego juego4 { get; set; }
 
-	public List<JuegoDRM> preciosHistoricos = new List<JuegoDRM>();
-	public List<JuegoDRM> preciosActuales = new List<JuegoDRM>();
+	[PersistentState] public List<JuegoDRM> preciosHistoricos { get; set; }
+	[PersistentState] public List<JuegoDRM> preciosActuales { get; set; }
 
 	public List<BundleTipo> bundlesActuales = new List<BundleTipo>();
 	public List<BundleTipo> bundlesAntiguos = new List<BundleTipo>();
@@ -1430,67 +1567,114 @@
 				}
 			}
 
-			if (id1 > 0)
-			{
-				juego1 ??= await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioRegion, id1);
+			Task tareaJuego1 = (cargadoJuego1 == false) ? CargarJuego1() : Task.CompletedTask;
+			Task tareaJuego2 = (cargadoJuego2 == false) ? CargarJuego2() : Task.CompletedTask;
+			Task tareaJuego3 = (cargadoJuego3 == false) ? CargarJuego3() : Task.CompletedTask;
+			Task tareaJuego4 = (cargadoJuego4 == false) ? CargarJuego4() : Task.CompletedTask;
 
-				ActualizarCantidadJugadores(juego1);
-				ActualizarPreciosHistoricos(juego1, usuarioRegion);
-				ActualizarPreciosActuales(juego1, usuarioRegion);
-				ActualizarBundlesActuales(juego1);
-				ActualizarBundlesAntiguos(juego1);
-				ActualizarGratisActuales(juego1);
-				ActualizarGratisAntiguos(juego1);
-				ActualizarSuscripcionesActuales(juego1);
-				ActualizarSuscripcionesAntiguas(juego1);
-			}
-
-			if (id2 > 0)
-			{
-				juego2 ??= await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioRegion, id2);
-
-				ActualizarCantidadJugadores(juego2);
-				ActualizarPreciosHistoricos(juego2, usuarioRegion);
-				ActualizarPreciosActuales(juego2, usuarioRegion);
-				ActualizarBundlesActuales(juego2);
-				ActualizarBundlesAntiguos(juego2);
-				ActualizarGratisActuales(juego2);
-				ActualizarGratisAntiguos(juego2);
-				ActualizarSuscripcionesActuales(juego2);
-				ActualizarSuscripcionesAntiguas(juego2);
-			}
-
-			if (id3 > 0)
-			{
-				juego3 ??= await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioRegion, id3);
-
-				ActualizarCantidadJugadores(juego3);
-				ActualizarPreciosHistoricos(juego3, usuarioRegion);
-				ActualizarPreciosActuales(juego3, usuarioRegion);
-				ActualizarBundlesActuales(juego3);
-				ActualizarBundlesAntiguos(juego3);
-				ActualizarGratisActuales(juego3);
-				ActualizarGratisAntiguos(juego3);
-				ActualizarSuscripcionesActuales(juego3);
-				ActualizarSuscripcionesAntiguas(juego3);
-			}
-
-			if (id4 > 0)
-			{
-				juego4 ??= await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioRegion, id4);
-
-				ActualizarCantidadJugadores(juego4);
-				ActualizarPreciosHistoricos(juego4, usuarioRegion);
-				ActualizarPreciosActuales(juego4, usuarioRegion);
-				ActualizarBundlesActuales(juego4);
-				ActualizarBundlesAntiguos(juego4);
-				ActualizarGratisActuales(juego4);
-				ActualizarGratisAntiguos(juego4);
-				ActualizarSuscripcionesActuales(juego4);
-				ActualizarSuscripcionesAntiguas(juego4);
-			}
+			await Task.WhenAll(tareaJuego1, tareaJuego2, tareaJuego3, tareaJuego4);
 		}
 	}
+
+	#region Inicio Tareas
+
+	[PersistentState] public bool cargadoJuego1 { get; set; }
+
+	public async Task CargarJuego1()
+	{
+		cargadoJuego1 = false;
+
+		if (id1 > 0)
+		{
+			juego1 = await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, id1);
+
+			ActualizarCantidadJugadores(juego1);
+			ActualizarPreciosHistoricos(juego1, usuarioRegion);
+			ActualizarPreciosActuales(juego1, usuarioRegion);
+			ActualizarBundlesActuales(juego1);
+			ActualizarBundlesAntiguos(juego1);
+			ActualizarGratisActuales(juego1);
+			ActualizarGratisAntiguos(juego1);
+			ActualizarSuscripcionesActuales(juego1);
+			ActualizarSuscripcionesAntiguas(juego1);
+		}
+
+		cargadoJuego1 = true;
+	}
+
+	[PersistentState] public bool cargadoJuego2 { get; set; }
+
+	public async Task CargarJuego2()
+	{
+		cargadoJuego2 = false;
+
+		if (id2 > 0)
+		{
+			juego2 = await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, id2);
+
+			ActualizarCantidadJugadores(juego2);
+			ActualizarPreciosHistoricos(juego2, usuarioRegion);
+			ActualizarPreciosActuales(juego2, usuarioRegion);
+			ActualizarBundlesActuales(juego2);
+			ActualizarBundlesAntiguos(juego2);
+			ActualizarGratisActuales(juego2);
+			ActualizarGratisAntiguos(juego2);
+			ActualizarSuscripcionesActuales(juego2);
+			ActualizarSuscripcionesAntiguas(juego2);
+		}
+
+		cargadoJuego2 = true;
+	}
+
+	[PersistentState] public bool cargadoJuego3 { get; set; }
+
+	public async Task CargarJuego3()
+	{
+		cargadoJuego3 = false;
+
+		if (id3 > 0)
+		{
+			juego3 = await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, id3);
+
+			ActualizarCantidadJugadores(juego3);
+			ActualizarPreciosHistoricos(juego3, usuarioRegion);
+			ActualizarPreciosActuales(juego3, usuarioRegion);
+			ActualizarBundlesActuales(juego3);
+			ActualizarBundlesAntiguos(juego3);
+			ActualizarGratisActuales(juego3);
+			ActualizarGratisAntiguos(juego3);
+			ActualizarSuscripcionesActuales(juego3);
+			ActualizarSuscripcionesAntiguas(juego3);
+		}
+
+		cargadoJuego3 = true;
+	}
+
+	[PersistentState] public bool cargadoJuego4 { get; set; }
+
+	public async Task CargarJuego4()
+	{
+		cargadoJuego4 = false;
+
+		if (id4 > 0)
+		{
+			juego4 = await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, id4);
+
+			ActualizarCantidadJugadores(juego4);
+			ActualizarPreciosHistoricos(juego4, usuarioRegion);
+			ActualizarPreciosActuales(juego4, usuarioRegion);
+			ActualizarBundlesActuales(juego4);
+			ActualizarBundlesAntiguos(juego4);
+			ActualizarGratisActuales(juego4);
+			ActualizarGratisAntiguos(juego4);
+			ActualizarSuscripcionesActuales(juego4);
+			ActualizarSuscripcionesAntiguas(juego4);
+		}
+
+		cargadoJuego4 = true;
+	}
+
+	#endregion
 
 	private IJSObjectReference moduloJs;
 
@@ -1589,6 +1773,11 @@
 	{
 		if (juego != null)
 		{
+			if (preciosHistoricos == null)
+			{
+				preciosHistoricos = new List<JuegoDRM>();
+			}
+
 			var precios = region == TiendaRegion.Europa ? juego.PrecioMinimosHistoricos : juego.PrecioMinimosHistoricosUS;
 
 			if (precios?.Count > 0)
@@ -1611,6 +1800,11 @@
 	{
 		if (juego != null)
 		{
+			if (preciosActuales == null)
+			{
+				preciosActuales = new List<JuegoDRM>();
+			}
+
 			var precios = region == TiendaRegion.Europa ? juego.PrecioActualesTiendas : juego.PrecioActualesTiendasUS;
 
 			if (precios?.Count > 0)
@@ -1749,7 +1943,7 @@
 		if (posicion == 1)
 		{
 			id1 = int.Parse(id);
-			juego1 = await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioRegion, id1);
+			juego1 = await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, id1);
 
 			ActualizarCantidadJugadores(juego1);
 			ActualizarPreciosHistoricos(juego1, usuarioRegion);
@@ -1764,7 +1958,7 @@
 		else if (posicion == 2)
 		{
 			id2 = int.Parse(id);
-			juego2 = await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioRegion, id2);
+			juego2 = await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, id2);
 
 			ActualizarCantidadJugadores(juego2);
 			ActualizarPreciosHistoricos(juego2, usuarioRegion);
@@ -1779,7 +1973,7 @@
 		else if (posicion == 3)
 		{
 			id3 = int.Parse(id);
-			juego3 = await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioRegion, id3);
+			juego3 = await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, id3);
 
 			ActualizarCantidadJugadores(juego3);
 			ActualizarPreciosHistoricos(juego3, usuarioRegion);
@@ -1794,7 +1988,7 @@
 		else if (posicion == 4)
 		{
 			id4 = int.Parse(id);
-			juego4 = await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioRegion, id4);
+			juego4 = await BaseDatos.Juegos.Buscar.UnJuegoComparador(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, id4);
 
 			ActualizarCantidadJugadores(juego4);
 			ActualizarPreciosHistoricos(juego4, usuarioRegion);

@@ -1,12 +1,6 @@
-.comparador-cabecera {
-    background-color: var(--fondoSubcabecera);
-    border: 2px solid var(--fondoSubsubcabecera);
-    border-radius: 15px;
-}
-
 .comparador-cabecera-contenido {
     margin: 0 auto;
-    padding: 20px 30px;
+    padding: 20px 0px;
     display: flex;
     align-items: center;
     gap: 30px;
@@ -20,20 +14,19 @@
 
 .comparador-buscador {
     margin-left: auto;
-    background-color: var(--buscadorSubcabecera);
-    border-radius: 15px;
+    background-color: rgba(255,255,255,.05);
     padding: 0 12px;
     display: flex;
     align-items: center;
     gap: 12px;
     transition: all 0.3s ease;
-    border: 2px solid transparent;
+    border: 1px solid rgba(255,255,255,.2);
     min-width: 300px;
 }
 
     .comparador-buscador:focus-within {
-        border-color: rgba(0,0,0,0.2);
-        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+        background-color: rgba(255,255,255,.1);
+        border: 1px solid rgba(255,255,255,.5);
     }
 
     .comparador-buscador input {
@@ -60,8 +53,7 @@
 
 .comparador-instrucciones {
     background: var(--fondoAlerta);
-    border: 2px solid rgba(255, 255, 255, 0.1);
-    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .comparador-instrucciones-contenido {
@@ -99,10 +91,9 @@
     gap: 20px;
 }
 
-.comparador-resultado-card {
+.comparador-resultado-juego {
     background-color: var(--fondoBotonPequeño);
-    border: 2px solid transparent;
-    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.3);
     overflow: hidden;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -110,7 +101,7 @@
     padding: 0px;
 }
 
-    .comparador-resultado-card::before {
+    .comparador-resultado-juego::before {
         content: '';
         position: absolute;
         top: 0;
@@ -122,17 +113,17 @@
         transition: opacity 0.3s ease;
     }
 
-    .comparador-resultado-card:hover {
+    .comparador-resultado-juego:hover {
         transform: translateY(-4px);
         border-color: var(--colorTexto);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255,255,255,.5);
     }
 
-        .comparador-resultado-card:hover::before {
+        .comparador-resultado-juego:hover::before {
             opacity: 1;
         }
 
-    .comparador-resultado-card img {
+    .comparador-resultado-juego img {
         width: 100%;
         height: auto;
         display: block;
@@ -142,23 +133,21 @@
     position: sticky;
     top: 70px;
     z-index: 100;
-    background-color: var(--fondoSubsubcabecera);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    border-radius: 12px;
+    background-color: rgba(50,61,76,.95);
+    border: 1px solid rgba(255,255,255,.3);
     overflow: hidden;
 }
 
-.comparador-sticky-content {
+.comparador-sticky-contenido {
     display: flex;
     align-items: center;
     gap: 20px;
-    padding: 16px 24px;
+    padding: 15px 25px;
 }
 
-.comparador-btn-limpiar {
-    background: linear-gradient(135deg, var(--fondoOscuro) 0%, var(--fondoBotonPequeño) 100%);
-    border: 2px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
+.comparador-boton-limpiar {
+    background-color: rgba(0,0,0,.6);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     padding: 12px 20px;
     color: var(--colorTexto);
     cursor: pointer;
@@ -170,29 +159,27 @@
     white-space: nowrap;
 }
 
-    .comparador-btn-limpiar:hover {
-        background: linear-gradient(135deg, var(--fondoBotonPequeño) 0%, var(--fondoOscuro) 100%);
-        border-color: var(--colorTexto);
+    .comparador-boton-limpiar:hover {
+        background-color: rgba(0,0,0,.9);
+        border: 1px solid rgba(255, 255, 255, 0.5);
         transform: scale(1.02);
     }
 
-    .comparador-btn-limpiar svg {
+    .comparador-boton-limpiar svg {
         width: 20px;
         height: 20px;
         fill: var(--colorTexto);
     }
 
 .comparador-juego-mini {
-    border: 2px solid var(--fondoBotonPequeño);
-    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
     overflow: hidden;
     transition: all 0.3s ease;
 }
 
     .comparador-juego-mini:hover {
-        border-color: var(--colorTexto);
+        border: 1px solid rgba(255, 255, 255, 0.5);
         transform: scale(1.05);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
 
     .comparador-juego-mini img {
@@ -202,16 +189,15 @@
     }
 
 .comparador-seccion {
-    background-color: var(--fondoSubsubcabecera);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.28), 0 0 2px rgba(0, 0, 0, 0.24);
-    border-radius: 15px;
+    background-color: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
     overflow: hidden;
 }
 
 .comparador-seccion-titulo {
-    background: linear-gradient(135deg, var(--fondoSubcabecera) 45%, var(--fondoBotonPequeño) 100%);
+    background: linear-gradient(135deg, rgba(0,0,0,.1) 45%, rgba(0,0,0,.5) 100%);
     padding: 20px 30px;
-    border-bottom: 1px solid var(--fondoSubsubcabecera);
+    border-bottom: 1px solid rgba(255,255,255,.2);
     font-size: 18px;
     color: var(--colorTexto);
 }
@@ -283,7 +269,6 @@
     display: inline-block;
     padding: 6px 12px;
     background-color: rgba(255, 255, 255, 0.1);
-    border-radius: 6px;
 }
 
 .comparador-deck-icon {
