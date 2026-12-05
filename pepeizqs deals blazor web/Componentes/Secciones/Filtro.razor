@@ -542,7 +542,7 @@ else
 				<div style="margin: -30px 0px; display: flex; flex-direction: column; gap: 30px;">
 					<Virtualize Context="juego" Items="@resultadosGestor">
 						<ItemContent>
-							<CajaJuego noOficial="@usuarioTiendasNoOficial" region="@usuarioRegion" idioma="@idioma" juego="@juego" juegosUsuarioIndex="@juegosUsuarioIndex" usuarioDeseadosImportados="@deseadosImportadosIndex" usuarioDeseadosWeb="@deseadosWebIndex" tipo="CajaJuego.Tipo.Filtro" userAgent="@userAgent" />
+							<CajaJuego noOficial="@usuarioTiendasNoOficial" marketplace="@usuarioTiendasMarketplace" region="@usuarioRegion" idioma="@idioma" juego="@juego" juegosUsuarioIndex="@juegosUsuarioIndex" usuarioDeseadosImportados="@deseadosImportadosIndex" usuarioDeseadosWeb="@deseadosWebIndex" tipo="CajaJuego.Tipo.Filtro" userAgent="@userAgent" />
 						</ItemContent>
 					</Virtualize>
 				</div>
@@ -578,7 +578,7 @@ else
 	[Parameter]
 	public string ids { get; set; }
 
-	private string idioma = "en";
+	[PersistentState] public string idioma { get; set; }
 	private string usuarioId = null;
 	private string userAgent = null;
 	private string dominio = null;
@@ -590,8 +590,10 @@ else
 	[PersistentState] public Herramientas.UsuarioDeseadosImportadosIndex deseadosImportadosIndex { get; set; }
 	[PersistentState] public Herramientas.UsuarioDeseadosWebIndex deseadosWebIndex { get; set; }
 
-	private TiendaRegion usuarioRegion = TiendaRegion.Europa;
-	private bool usuarioTiendasNoOficial = false;
+	[PersistentState] public TiendaRegion usuarioRegion { get; set; }
+	[PersistentState] public bool usuarioTiendasNoOficial { get; set; }
+	[PersistentState] public bool usuarioTiendasMarketplace { get; set; }
+
 	[PersistentState] public Usuario opciones { get; set; }
 
 	private string descripcion = string.Empty;
@@ -612,48 +614,16 @@ else
 		dominio = datos.Dominio;
 		usuarioRegion = datos.Region;
 		usuarioTiendasNoOficial = datos.NoOficial;
+		usuarioTiendasMarketplace = datos.Marketplace;
 
 		if (string.IsNullOrEmpty(usuarioId) == false)
 		{
-			Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-			Task<Herramientas.UsuarioListadosJuegos> tareaJuegos = (juegosUsuario != null) ? Task.FromResult(juegosUsuario) : Herramientas.UsuarioJuegos.Cargar(usuarioId);
-			Task<Usuario> tareaDeseados = (deseadosUsuario != null) ? Task.FromResult(deseadosUsuario) : BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
-			Task<Usuario> tareaUsuario = (opciones != null) ? Task.FromResult(opciones) : BaseDatos.Usuarios.Buscar.OpcionesFiltro(usuarioId);
+			Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+			Task tareaJuegos = (cargadoUsuarioJuegos == false) ? CargarUsuarioJuegos(usuarioId) : Task.CompletedTask;
+			Task tareaDeseados = (cargadoUsuarioDeseados == false) ? CargarUsuarioDeseados(usuarioId) : Task.CompletedTask;
+			Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId): Task.CompletedTask;
 
-			await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaUsuario);
-
-			idioma = tareaIdioma.Result;
-			juegosUsuario = tareaJuegos.Result;
-			deseadosUsuario = tareaDeseados.Result;
-            opciones = tareaUsuario.Result;
-
-			if (juegosUsuarioIndex == null)
-			{
-				juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
-			}
-
-			if (deseadosImportadosIndex == null)
-			{
-				deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
-			}
-
-			if (deseadosWebIndex == null)
-			{
-				deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
-			}		
-			
-			if (opciones != null)
-			{
-				if (opciones.Currency.HasValue == true)
-				{
-					usuarioRegion = (TiendaRegion)opciones.Currency.Value;
-				}
-
-				if (opciones.NoOfficial.HasValue == true)
-				{
-					usuarioTiendasNoOficial = opciones.NoOfficial.Value;
-				}
-			}
+			await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaOpciones);
 		}
 
 		Task tareaDeck = CargarDeck();
@@ -761,6 +731,87 @@ else
 
 		cargado = true;
 	}
+
+	#region Inicio Usuario
+
+	[PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+	public async Task CargarUsuarioIdioma(string usuarioId)
+	{
+		cargadoUsuarioIdioma = false;
+
+		idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+		cargadoUsuarioIdioma = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioJuegos { get; set; }
+
+	public async Task CargarUsuarioJuegos(string usuarioId)
+	{
+		cargadoUsuarioJuegos = false;
+
+		juegosUsuario = await Herramientas.UsuarioJuegos.Cargar(usuarioId);
+
+		if (juegosUsuarioIndex == null)
+		{
+			juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
+		}
+
+		cargadoUsuarioJuegos = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioDeseados { get; set; }
+
+	public async Task CargarUsuarioDeseados(string usuarioId)
+	{
+		cargadoUsuarioDeseados = false;
+
+		deseadosUsuario = await BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
+
+		if (deseadosImportadosIndex == null)
+		{
+			deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
+		}
+
+		if (deseadosWebIndex == null)
+		{
+			deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
+		}
+
+		cargadoUsuarioDeseados = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioOpciones { get; set; }
+
+	public async Task CargarUsuarioOpciones(string usuarioId)
+	{
+		cargadoUsuarioOpciones = false;
+
+		opciones = await BaseDatos.Usuarios.Buscar.OpcionesFiltro(usuarioId);
+
+		if (opciones != null)
+		{
+			if (opciones.Currency.HasValue == true)
+			{
+				usuarioRegion = (TiendaRegion)opciones.Currency.Value;
+			}
+
+			if (opciones.NoOfficial.HasValue == true)
+			{
+				usuarioTiendasNoOficial = opciones.NoOfficial.Value;
+			}
+
+			if (opciones.Marketplace.HasValue == true)
+			{
+				usuarioTiendasMarketplace = opciones.Marketplace.Value;
+			}
+		}
+
+		cargadoUsuarioOpciones = true;
+	}
+
+	#endregion
 
 	private IJSObjectReference moduloJs;
 

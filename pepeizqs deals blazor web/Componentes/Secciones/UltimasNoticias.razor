@@ -264,12 +264,12 @@
 
 	[CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-	private string idioma = "en";
+	[PersistentState] public string idioma { get; set; }
 	private string usuarioId = null;
 	private string userAgent = null;
 	private string dominio = null;
 
-	private TiendaRegion usuarioRegion = TiendaRegion.Europa;
+	[PersistentState] public TiendaRegion usuarioRegion { get; set; }
 
 	private List<string> fechas = new List<string>();
 	[PersistentState] public List<Noticias.Noticia> noticiasMostrar { get; set; }
@@ -283,18 +283,15 @@
 		idioma = datos.Idioma;
 		usuarioId = datos.UsuarioId;
 		userAgent = datos.UserAgent;
-        dominio = datos.Dominio;
+		dominio = datos.Dominio;
 		usuarioRegion = datos.Region;
 
 		if (string.IsNullOrEmpty(usuarioId) == false)
 		{
-			Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-			Task<int> tareaRegion = BaseDatos.Usuarios.Buscar.OpcionInt(usuarioId, "Currency");
+			Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+			Task tareaRegion = (cargadoUsuarioRegion == false) ? CargarUsuarioRegion(usuarioId) : Task.CompletedTask;
 
 			await Task.WhenAll(tareaIdioma, tareaRegion);
-
-			idioma = tareaIdioma.Result;
-			usuarioRegion = (TiendaRegion)tareaRegion.Result;
 		}
 
 		//--------------------------------------------------------------------
@@ -325,6 +322,32 @@
 		años.Add(DateTime.Now.Year.ToString());
 		años.Reverse();
 	}
+
+	#region Inicio Usuario
+
+	[PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+	public async Task CargarUsuarioIdioma(string usuarioId)
+	{
+		cargadoUsuarioIdioma = false;
+
+		idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+		cargadoUsuarioIdioma = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioRegion { get; set; }
+
+	public async Task CargarUsuarioRegion(string usuarioId)
+	{
+		cargadoUsuarioRegion = false;
+
+		usuarioRegion = (TiendaRegion)await BaseDatos.Usuarios.Buscar.OpcionInt(usuarioId, "Currency");
+
+		cargadoUsuarioRegion = true;
+	}
+
+	#endregion
 
 	private Noticias.NoticiaTipo tipoSeleccionado = Noticias.NoticiaTipo.Desconocido;
 	private List<Noticias.NoticiaTipo> tiposActuales = new List<Noticias.NoticiaTipo>();

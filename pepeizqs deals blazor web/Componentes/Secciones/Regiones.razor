@@ -117,11 +117,11 @@
 
 	[CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-	private string idioma = "en";
+	[PersistentState] public string idioma { get; set; }
 	private string usuarioId = null;
 	private string dominio = null;
 
-	private TiendaRegion usuarioRegion = TiendaRegion.Europa;
+	[PersistentState] public TiendaRegion usuarioRegion { get; set; }
 
 	protected override async Task OnInitializedAsync()
 	{
@@ -132,8 +132,36 @@
 
 		if (string.IsNullOrEmpty(usuarioId) == false)
 		{
-			idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-			usuarioRegion = (TiendaRegion)await BaseDatos.Usuarios.Buscar.OpcionInt(usuarioId, "Currency");
+			Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+			Task tareaRegion = (cargadoUsuarioRegion == false) ? CargarUsuarioRegion(usuarioId) : Task.CompletedTask;
+
+			await Task.WhenAll(tareaIdioma, tareaRegion);
 		}
 	}
+
+	#region Inicio Usuario
+
+	[PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+	public async Task CargarUsuarioIdioma(string usuarioId)
+	{
+		cargadoUsuarioIdioma = false;
+
+		idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+		cargadoUsuarioIdioma = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioRegion { get; set; }
+
+	public async Task CargarUsuarioRegion(string usuarioId)
+	{
+		cargadoUsuarioRegion = false;
+
+		usuarioRegion = (TiendaRegion)await BaseDatos.Usuarios.Buscar.OpcionInt(usuarioId, "Currency");
+
+		cargadoUsuarioRegion = true;
+	}
+
+	#endregion
 }

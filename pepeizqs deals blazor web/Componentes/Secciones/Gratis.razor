@@ -370,7 +370,7 @@ else
 
     [CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-    private string idioma = "en";
+    [PersistentState] public string idioma { get; set; }
     private string usuarioId = null;
     private string userAgent = null;
     private string dominio = null;
@@ -382,7 +382,7 @@ else
     [PersistentState] public Herramientas.UsuarioDeseadosImportadosIndex deseadosImportadosIndex { get; set; }
     [PersistentState] public Herramientas.UsuarioDeseadosWebIndex deseadosWebIndex { get; set; }
 
-    private bool usuarioPatreon = false;
+    [PersistentState] public bool usuarioPatreon { get; set; }
 
     [PersistentState] public List<Juegos.JuegoGratis> juegosActuales { get; set; }
     private List<Gratis2.GratisComponente> gratisPasados = new List<Gratis2.GratisComponente>();
@@ -404,33 +404,12 @@ else
 
         if (string.IsNullOrEmpty(usuarioId) == false)
         {
-            Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-            Task<Herramientas.UsuarioListadosJuegos> tareaJuegos = (juegosUsuario != null) ? Task.FromResult(juegosUsuario) : Herramientas.UsuarioJuegos.Cargar(usuarioId);
-            Task<Usuario> tareaDeseados = (deseadosUsuario != null) ? Task.FromResult(deseadosUsuario) : BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
-            Task<DateTime?> tareaPatreon = BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId);
-            Task<bool> tareaAdmin = BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
+            Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+            Task tareaJuegos = (cargadoUsuarioJuegos == false) ? CargarUsuarioJuegos(usuarioId) : Task.CompletedTask;
+            Task tareaDeseados = (cargadoUsuarioDeseados == false) ? CargarUsuarioDeseados(usuarioId) : Task.CompletedTask;
+            Task tareaPatreon = (cargadoUsuarioPatreon == false) ? CargarUsuarioPatreon(usuarioId) : Task.CompletedTask;
 
             await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaPatreon);
-
-            idioma = tareaIdioma.Result;
-            juegosUsuario = tareaJuegos.Result;
-            deseadosUsuario = tareaDeseados.Result;
-            usuarioPatreon = Herramientas.Patreon.VerificarActivo(tareaPatreon.Result);
-
-            if (juegosUsuarioIndex == null)
-            {
-                juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
-            }
-
-            if (deseadosImportadosIndex == null)
-            {
-                deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
-            }
-
-            if (deseadosWebIndex == null)
-            {
-                deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
-            }
         }
 
         //--------------------------------------------------------------------
@@ -474,6 +453,69 @@ else
         cargado = true;
         cargando = false;
     }
+
+    #region Inicio Usuario
+
+    [PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+    public async Task CargarUsuarioIdioma(string usuarioId)
+    {
+        cargadoUsuarioIdioma = false;
+
+        idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+        cargadoUsuarioIdioma = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioJuegos { get; set; }
+
+    public async Task CargarUsuarioJuegos(string usuarioId)
+    {
+        cargadoUsuarioJuegos = false;
+
+        juegosUsuario = await Herramientas.UsuarioJuegos.Cargar(usuarioId);
+
+        if (juegosUsuarioIndex == null)
+        {
+            juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
+        }
+
+        cargadoUsuarioJuegos = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioDeseados { get; set; }
+
+    public async Task CargarUsuarioDeseados(string usuarioId)
+    {
+        cargadoUsuarioDeseados = false;
+
+        deseadosUsuario = await BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
+
+        if (deseadosImportadosIndex == null)
+        {
+            deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
+        }
+
+        if (deseadosWebIndex == null)
+        {
+            deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
+        }
+
+        cargadoUsuarioDeseados = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioPatreon { get; set; }
+
+    public async Task CargarUsuarioPatreon(string usuarioId)
+    {
+        cargadoUsuarioPatreon = false;
+
+        usuarioPatreon = Herramientas.Patreon.VerificarActivo(await BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId));
+
+        cargadoUsuarioPatreon = true;
+    }
+
+    #endregion
 
     private IJSObjectReference moduloJs;
 

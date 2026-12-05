@@ -111,15 +111,24 @@ namespace APIs.Humble
 				{
 					if (fila.contenido != null && string.IsNullOrEmpty((string)fila.contenido) == false)
 					{
-						string jsonReal = Regex.Unescape((string)fila.contenido);
-						jsonReal = Regex.Replace(jsonReal, @"[\x00-\x1F]", " ");
+						string contenido = (string)fila.contenido;
 
 						var opciones = new JsonSerializerOptions
 						{
 							PropertyNameCaseInsensitive = true
 						};
 
-						List<HumbleProducto> nuevosJuegos = JsonSerializer.Deserialize<List<HumbleProducto>>(jsonReal, opciones);
+						List<HumbleProducto> nuevosJuegos;
+
+						try
+						{
+							nuevosJuegos = JsonSerializer.Deserialize<List<HumbleProducto>>(Regex.Replace(contenido, @"[\x00-\x1F]", " "), opciones);
+						}
+						catch (JsonException)
+						{
+							string jsonReal = Regex.Replace(Regex.Unescape(contenido), @"[\x00-\x1F]", " ");
+							nuevosJuegos = JsonSerializer.Deserialize<List<HumbleProducto>>(jsonReal, opciones);
+						}
 
 						if (nuevosJuegos?.Count > 0)
 						{

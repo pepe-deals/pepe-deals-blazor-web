@@ -294,7 +294,7 @@ else
 
     [CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-    private string idioma = "en";
+    [PersistentState] public string idioma { get; set; }
     private string usuarioId = null;
     private string userAgent = null;
     private string dominio = null;
@@ -324,30 +324,11 @@ else
 
         if (string.IsNullOrEmpty(usuarioId) == false)
         {
-            Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-            Task<Herramientas.UsuarioListadosJuegos> tareaJuegos = (juegosUsuario != null) ? Task.FromResult(juegosUsuario) : Herramientas.UsuarioJuegos.Cargar(usuarioId);
-            Task<Usuario> tareaDeseados = (deseadosUsuario != null) ? Task.FromResult(deseadosUsuario) : BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
+            Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+            Task tareaJuegos = (cargadoUsuarioJuegos == false) ? CargarUsuarioJuegos(usuarioId) : Task.CompletedTask;
+            Task tareaDeseados = (cargadoUsuarioDeseados == false) ? CargarUsuarioDeseados(usuarioId) : Task.CompletedTask;
 
             await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados);
-
-            idioma = tareaIdioma.Result;
-            juegosUsuario = tareaJuegos.Result;
-            deseadosUsuario = tareaDeseados.Result;
-
-            if (juegosUsuarioIndex == null)
-            {
-                juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
-            }
-
-            if (deseadosImportadosIndex == null)
-            {
-                deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
-            }
-
-            if (deseadosWebIndex == null)
-            {
-                deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
-            }
         }
 
         if (string.IsNullOrEmpty(streamingSeleccionadoTexto) == false)
@@ -370,6 +351,58 @@ else
             }
         }
     }
+
+    #region Inicio Usuario
+
+    [PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+    public async Task CargarUsuarioIdioma(string usuarioId)
+    {
+        cargadoUsuarioIdioma = false;
+
+        idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+        cargadoUsuarioIdioma = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioJuegos { get; set; }
+
+    public async Task CargarUsuarioJuegos(string usuarioId)
+    {
+        cargadoUsuarioJuegos = false;
+
+        juegosUsuario = await Herramientas.UsuarioJuegos.Cargar(usuarioId);
+
+        if (juegosUsuarioIndex == null)
+        {
+            juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
+        }
+
+        cargadoUsuarioJuegos = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioDeseados { get; set; }
+
+    public async Task CargarUsuarioDeseados(string usuarioId)
+    {
+        cargadoUsuarioDeseados = false;
+
+        deseadosUsuario = await BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
+
+        if (deseadosImportadosIndex == null)
+        {
+            deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
+        }
+
+        if (deseadosWebIndex == null)
+        {
+            deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
+        }
+
+        cargadoUsuarioDeseados = true;
+    }
+
+    #endregion
 
     private IJSObjectReference moduloJs;
 

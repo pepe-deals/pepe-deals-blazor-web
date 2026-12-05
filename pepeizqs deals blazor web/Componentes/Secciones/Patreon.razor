@@ -167,11 +167,11 @@
 
 	[CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-	private string idioma = "en";
+	[PersistentState] public string idioma { get; set; }
 	private string usuarioId = null;
 	private string dominio = null;
 
-	private bool usuarioPatreon = false;
+	[PersistentState] public bool usuarioPatreon { get; set; }
 
 	private string enlacePatreon = null;
 
@@ -186,11 +186,52 @@
 
 		if (string.IsNullOrEmpty(usuarioId) == false)
 		{
-			idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-			usuarioPatreon = Herramientas.Patreon.VerificarActivo(await BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId));
+			Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+			Task tareaPatreon = (cargadoUsuarioPatreon == false) ? CargarUsuarioPatreon(usuarioId) : Task.CompletedTask;
+
+			await Task.WhenAll(tareaIdioma, tareaPatreon);
 		}
 
 		enlacePatreon = Configuracion.GetValue<string>("RedesSociales:Patreon");
+
+		Task tareaJuegos = (cargadoJuegos == false) ? CargarJuegos() : Task.CompletedTask;
+
+		await Task.WhenAll(tareaJuegos);
+	}
+
+	#region Inicio Usuario
+
+	[PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+	public async Task CargarUsuarioIdioma(string usuarioId)
+	{
+		cargadoUsuarioIdioma = false;
+
+		idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+		cargadoUsuarioIdioma = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioPatreon { get; set; }
+
+	public async Task CargarUsuarioPatreon(string usuarioId)
+	{
+		cargadoUsuarioPatreon = false;
+
+		usuarioPatreon = Herramientas.Patreon.VerificarActivo(await BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId));
+
+		cargadoUsuarioPatreon = true;
+	}
+
+	#endregion
+
+	#region Inicio Juegos
+
+	[PersistentState] public bool cargadoJuegos { get; set; }
+
+	public async Task CargarJuegos()
+	{
+		cargadoJuegos = false;
 
 		juegosTienda = await BaseDatos.Recompensas.Juegos.Aleatorios();
 		juegosConDatos = new List<(RecompensaJuego recompensa, global::Juegos.Juego juego)>();
@@ -207,7 +248,11 @@
 				}
 			}
 		}
+
+		cargadoJuegos = true;
 	}
+
+	#endregion
 
 	private bool enseñarVentajas = true;
 	private string bordeRadioVentajas => enseñarVentajas ? "border-top-left-radius: 20px; border-top-right-radius: 20px;" : "border-radius: 20px;";

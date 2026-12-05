@@ -702,10 +702,9 @@
 		if (string.IsNullOrEmpty(usuarioId) == false)
 		{
 			Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
-			Task tareaPatreon = (cargadoUsuarioPatreon == false) ? CargarUsuarioPatreon(usuarioId) : Task.CompletedTask;
 			Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-			await Task.WhenAll(tareaIdioma, tareaPatreon, tareaOpciones);
+			await Task.WhenAll(tareaIdioma, tareaOpciones);
 
 			Task<List<JuegoDeseadoMostrar>> tareaDeseados = (deseadosGestor?.Count > 0) ? Task.FromResult(deseadosGestor) : Herramientas.Deseados.LeerJuegos(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, opciones);
 
@@ -762,17 +761,6 @@
 		cargadoUsuarioIdioma = true;
 	}
 
-	[PersistentState] public bool cargadoUsuarioPatreon { get; set; }
-
-	public async Task CargarUsuarioPatreon(string usuarioId)
-	{
-		cargadoUsuarioPatreon = false;
-
-		usuarioPatreon = Herramientas.Patreon.VerificarActivo(await BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId));
-
-		cargadoUsuarioPatreon = true;
-	}
-
 	[PersistentState] public bool cargadoUsuarioOpciones { get; set; }
 
 	public async Task CargarUsuarioOpciones(string usuarioId)
@@ -783,6 +771,11 @@
 
 		if (opciones != null)
 		{
+			if (opciones?.PatreonLastCheck.HasValue == true)
+			{
+				usuarioPatreon = Herramientas.Patreon.VerificarActivo(opciones.PatreonLastCheck);
+			}
+
 			if (opciones?.Currency.HasValue == true)
 			{
 				usuarioRegion = (TiendaRegion)opciones.Currency.Value;

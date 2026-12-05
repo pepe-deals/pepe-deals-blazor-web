@@ -39,7 +39,7 @@
 	<Titulo tipo="@Titulo.Tipo.UltimosAñadidos" idioma="@idioma" dominio="@dominio" keywords="@keywords"/>
 }
 
-<div class="subcabecera">
+<div style="background-color: rgba(0,0,0,.5); border-bottom: 1px rgba(0,0,0,.9);">
 	<div class="cuerpo-ancho sub-subcabecera">
 		<h1 style="font-size: 18px; width: fit-content; margin: 0px; padding: 10px 0px;">
 			@Herramientas.Idiomas.BuscarTexto(idioma, "String1", "LastAdded")
@@ -64,7 +64,7 @@
 
 	[CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-	private string idioma = "en";
+	[PersistentState] public string idioma { get; set; }
 	private string usuarioId = null;
 	private string userAgent = null;
 	private string dominio = null;
@@ -87,33 +87,66 @@
 
 		if (string.IsNullOrEmpty(usuarioId) == false)
 		{
-			Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-			Task<Herramientas.UsuarioListadosJuegos> tareaJuegos = (juegosUsuario != null) ? Task.FromResult(juegosUsuario) : Herramientas.UsuarioJuegos.Cargar(usuarioId);
-			Task<Usuario> tareaDeseados = (deseadosUsuario != null) ? Task.FromResult(deseadosUsuario) : BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
+			Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+			Task tareaJuegos = (cargadoUsuarioJuegos == false) ? CargarUsuarioJuegos(usuarioId) : Task.CompletedTask;
+			Task tareaDeseados = (cargadoUsuarioDeseados == false) ? CargarUsuarioDeseados(usuarioId) : Task.CompletedTask;
 
 			await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados);
-
-			idioma = tareaIdioma.Result;
-			juegosUsuario = tareaJuegos.Result;
-			deseadosUsuario = tareaDeseados.Result;
-
-			if (juegosUsuarioIndex == null)
-			{
-				juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
-			}
-
-			if (deseadosImportadosIndex == null)
-			{
-				deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
-			}
-
-			if (deseadosWebIndex == null)
-			{
-				deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
-			}
 		}
 
 		Task<List<Juegos.Juego>> tareaJuegosMostrar = juegosMostrar != null ? Task.FromResult(juegosMostrar) : Buscar.Ultimos("juegos", 500);
 		juegosMostrar = await tareaJuegosMostrar;
 	}
+
+	#region Inicio Usuario
+
+	[PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+	public async Task CargarUsuarioIdioma(string usuarioId)
+	{
+		cargadoUsuarioIdioma = false;
+
+		idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+		cargadoUsuarioIdioma = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioJuegos { get; set; }
+
+	public async Task CargarUsuarioJuegos(string usuarioId)
+	{
+		cargadoUsuarioJuegos = false;
+
+		juegosUsuario = await Herramientas.UsuarioJuegos.Cargar(usuarioId);
+
+		if (juegosUsuarioIndex == null)
+		{
+			juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
+		}
+
+		cargadoUsuarioJuegos = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioDeseados { get; set; }
+
+	public async Task CargarUsuarioDeseados(string usuarioId)
+	{
+		cargadoUsuarioDeseados = false;
+
+		deseadosUsuario = await BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
+
+		if (deseadosImportadosIndex == null)
+		{
+			deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
+		}
+
+		if (deseadosWebIndex == null)
+		{
+			deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
+		}
+
+		cargadoUsuarioDeseados = true;
+	}
+
+	#endregion
 }

@@ -283,7 +283,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT Currency, NoOfficial, Marketplace, WishlistSort, WishlistOption3, WishlistOption4, WishlistPosition, WishlistData, SteamWishlist, Wishlist, GogWishlist FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT Currency, NoOfficial, Marketplace, WishlistSort, WishlistOption3, WishlistOption4, WishlistPosition, WishlistData, SteamWishlist, Wishlist, GogWishlist, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
@@ -307,7 +307,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT Currency, NoOfficial, Marketplace FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT Currency, NoOfficial, Marketplace, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
@@ -874,7 +874,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT Currency, NoOfficial, Marketplace FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT Currency, NoOfficial, Marketplace, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
@@ -898,7 +898,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT Currency, NoOfficial FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT Currency, NoOfficial, Marketplace FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{

@@ -419,12 +419,14 @@
 
 	[CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-	private string idioma = "en";
+	[PersistentState] public string idioma { get; set; }
 	private string usuarioId = null;
 	private string dominio = null;
 
-	private TiendaRegion usuarioRegion = TiendaRegion.Europa;
-	private bool usuarioTiendasNoOficial = false;
+	[PersistentState] public TiendaRegion usuarioRegion { get; set; }
+	[PersistentState] public bool usuarioTiendasNoOficial { get; set; }
+	[PersistentState] public bool usuarioTiendasMarketplace { get; set; }
+
 	[PersistentState] public Usuario opciones { get; set; }
 
 	private string idiomaNoticias = "en";
@@ -447,29 +449,14 @@
 		dominio = datos.Dominio;
 		usuarioRegion = datos.Region;
 		usuarioTiendasNoOficial = datos.NoOficial;
+		usuarioTiendasMarketplace = datos.Marketplace;
 
 		if (string.IsNullOrEmpty(usuarioId) == false)
 		{
-			Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-			Task<Usuario> tareaUsuario = (opciones != null) ? Task.FromResult(opciones) : BaseDatos.Usuarios.Buscar.OpcionesRSS(usuarioId);
+			Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+			Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-			await Task.WhenAll(tareaIdioma, tareaUsuario);
-
-			idioma = tareaIdioma.Result;
-			opciones = tareaUsuario.Result;
-
-			if (opciones != null)
-			{
-				if (opciones.Currency.HasValue == true)
-				{
-					usuarioRegion = (TiendaRegion)opciones.Currency.Value;
-				}
-
-				if (opciones.NoOfficial.HasValue == true)
-				{
-					usuarioTiendasNoOficial = opciones.NoOfficial.Value;
-				}
-			}
+			await Task.WhenAll(tareaIdioma, tareaOpciones);
 		}
 
 		if (idioma.ToLower() == "es" || idioma.ToLower() == "es-es")
@@ -487,6 +474,50 @@
 		enlaceOfertasFinal = GenerarEnlaceOfertas("steam");
 		enlaceDeseadosFinal = GenerarEnlaceDeseados(1);
 	}
+
+	#region Inicio Usuario
+
+	[PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+	public async Task CargarUsuarioIdioma(string usuarioId)
+	{
+		cargadoUsuarioIdioma = false;
+
+		idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+		cargadoUsuarioIdioma = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioOpciones { get; set; }
+
+	public async Task CargarUsuarioOpciones(string usuarioId)
+	{
+		cargadoUsuarioOpciones = false;
+
+		opciones = await BaseDatos.Usuarios.Buscar.OpcionesRSS(usuarioId);
+
+		if (opciones != null)
+		{
+			if (opciones.Currency.HasValue == true)
+			{
+				usuarioRegion = (TiendaRegion)opciones.Currency.Value;
+			}
+
+			if (opciones.NoOfficial.HasValue == true)
+			{
+				usuarioTiendasNoOficial = opciones.NoOfficial.Value;
+			}
+
+			if (opciones.Marketplace.HasValue == true)
+			{
+				usuarioTiendasMarketplace = opciones.Marketplace.Value;
+			}
+		}
+
+		cargadoUsuarioOpciones = true;
+	}
+
+	#endregion
 
 	private IJSObjectReference moduloJs;
 
@@ -653,7 +684,7 @@
 
 	private string GenerarEnlaceOfertas(string categorias)
 	{
-		string enlace = "https://" + dominio + "/rss2/deals/" + regionOfertas + "/" + usuarioTiendasNoOficial.ToString().ToLower() + "/false/" + categorias + "/" + reseñasOfertas + ".xml";
+		string enlace = "https://" + dominio + "/rss2/deals/" + regionOfertas + "/" + usuarioTiendasNoOficial.ToString().ToLower() + "/" + usuarioTiendasMarketplace.ToString().ToLower() + "/" + categorias + "/" + reseñasOfertas + ".xml";
 
 		return enlace;
 	}
@@ -680,7 +711,7 @@
 
     private string GenerarEnlaceDeseados(int categoria)
     {
-        string enlace = "https://" + dominio + "/rss2/wishlist/" + regionDeseados + "/" + usuarioTiendasNoOficial.ToString().ToLower() + "/false/" + categoria.ToString() + "/" + usuarioId + ".xml";
+		string enlace = "https://" + dominio + "/rss2/wishlist/" + regionDeseados + "/" + usuarioTiendasNoOficial.ToString().ToLower() + "/" + usuarioTiendasMarketplace.ToString().ToLower() + "/" + categoria.ToString() + "/" + usuarioId + ".xml";
         
 		return enlace;
     }
