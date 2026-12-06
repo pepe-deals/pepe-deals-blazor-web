@@ -138,7 +138,7 @@
 
 	private async Task EnviarmeCorreo()
 	{
-		formularioEnviado = await Herramientas.Correos.Enviar.Ejecutar(Configuracion, formularioContenido, formularioTitulo, formularioCorreo, "admin@pepe.deals");
+		formularioEnviado = await Herramientas.Correos.Enviar.Ejecutar(Configuracion, formularioContenido, formularioTitulo, formularioCorreo);
 
 		if (formularioEnviado == true)
 		{

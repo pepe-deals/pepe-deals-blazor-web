@@ -383,7 +383,7 @@
 
 	[CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-	private string idioma = "en";
+	[PersistentState] public string idioma { get; set; }
 	private string usuarioId = null;
 	private string userAgent = null;
 	private string dominio = null;
@@ -395,14 +395,15 @@
 	[PersistentState] public Herramientas.UsuarioDeseadosImportadosIndex deseadosImportadosIndex { get; set; }
 	[PersistentState] public Herramientas.UsuarioDeseadosWebIndex deseadosWebIndex { get; set; }
 
-	private List<int> excluirJuegosIds = new List<int>();
+	[PersistentState] public List<int> excluirJuegosIds { get; set; }
 	private List<int> excluirSteamIds = new List<int>();
 
-	private bool usuarioPatreon = false;
-	private bool usuarioAdmin = false;
-	private TiendaRegion usuarioRegion = TiendaRegion.Europa;
-	private bool usuarioTiendasNoOficial = false;
-	private bool usuarioTiendasMarketplace = false;
+	[PersistentState] public bool usuarioPatreon { get; set; }
+	[PersistentState] public bool usuarioAdmin { get; set; }
+	[PersistentState] public TiendaRegion usuarioRegion { get; set; }
+	[PersistentState] public bool usuarioTiendasNoOficial { get; set; }
+	[PersistentState] public bool usuarioTiendasMarketplace { get; set; }
+
 	[PersistentState] public Usuario opciones { get; set; }
 
 	[PersistentState] public List<JuegoMostrar> juegosMostrar { get; set; }
@@ -424,86 +425,147 @@
 
 		if (string.IsNullOrEmpty(usuarioId) == false)
 		{
-			Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-			Task<Herramientas.UsuarioListadosJuegos> tareaJuegos = (juegosUsuario != null) ? Task.FromResult(juegosUsuario) : Herramientas.UsuarioJuegos.Cargar(usuarioId);
-			Task<Usuario> tareaDeseados = (deseadosUsuario != null) ? Task.FromResult(deseadosUsuario) : BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
-			Task<DateTime?> tareaPatreon = BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId);
-			Task<bool> tareaAdmin = BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
-			Task<int> tareaRegion = BaseDatos.Usuarios.Buscar.OpcionInt(usuarioId, "Currency");
-			Task<Usuario> tareaUsuario = (opciones != null) ? Task.FromResult(opciones) : BaseDatos.Usuarios.Buscar.OpcionesBoosteroid(usuarioId);
+			Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+			Task tareaJuegos = (cargadoUsuarioJuegos == false) ? CargarUsuarioJuegos(usuarioId) : Task.CompletedTask;
+			Task tareaDeseados = (cargadoUsuarioDeseados == false) ? CargarUsuarioDeseados(usuarioId) : Task.CompletedTask;
+			Task tareaAdmin = (cargadoUsuarioAdmin == false) ? CargarUsuarioAdmin(usuarioId) : Task.CompletedTask;
+			Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-			await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaPatreon, tareaAdmin, tareaRegion, tareaUsuario);
-
-			idioma = tareaIdioma.Result;
-			juegosUsuario = tareaJuegos.Result;
-			deseadosUsuario = tareaDeseados.Result;
-			usuarioPatreon = Herramientas.Patreon.VerificarActivo(tareaPatreon.Result);
-			usuarioAdmin = tareaAdmin.Result;
-			usuarioRegion = (TiendaRegion)tareaRegion.Result;
-			opciones = tareaUsuario.Result;
-
-			if (juegosUsuarioIndex == null)
-			{
-				juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);	
-			}
-
-			excluirJuegosIds = juegosUsuarioIndex.Excluidos.ToList();
-
-			if (deseadosImportadosIndex == null)
-			{
-				deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
-			}
-
-			if (deseadosWebIndex == null)
-			{
-				deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
-			}
-
-			if (opciones != null)
-			{
-				if (opciones.Currency.HasValue == true)
-				{
-					usuarioRegion = (TiendaRegion)opciones.Currency.Value;
-				}
-
-				if (opciones.NoOfficial.HasValue == true)
-				{
-					usuarioTiendasNoOficial = opciones.NoOfficial.Value;
-				}
-
-				if (opciones.Marketplace.HasValue == true)
-				{
-					usuarioTiendasMarketplace = opciones.Marketplace.Value;
-				}
-
-				if (opciones.BoosteroidOption1 == true)
-				{
-					ocultarJuegosUsuario = "checked";
-				}
-				else
-				{
-					ocultarJuegosUsuario = null;
-				}
-
-				if (opciones.BoosteroidOption2.HasValue == true)
-				{
-					precioMaximo = opciones.BoosteroidOption2.Value;
-				}
-
-				if (opciones.BoosteroidOption3.HasValue == true)
-				{
-					descuentoMinimo = opciones.BoosteroidOption3.Value;
-				}
-
-				if (opciones.BoosteroidOption4.HasValue == true)
-				{
-					minimoReseñas = opciones.BoosteroidOption4.Value;
-				}
-			}
+			await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaAdmin, tareaOpciones);
+		}
+		else
+		{
+			ocultarJuegosUsuario = null;
+			precioMaximo = 100;
+			descuentoMinimo = 0;
+			minimoReseñas = 500;
 		}
 
 		await MostrarSteam(true);
 	}
+
+	#region Inicio Usuario
+
+	[PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+	public async Task CargarUsuarioIdioma(string usuarioId)
+	{
+		cargadoUsuarioIdioma = false;
+
+		idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+		cargadoUsuarioIdioma = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioJuegos { get; set; }
+
+	public async Task CargarUsuarioJuegos(string usuarioId)
+	{
+		cargadoUsuarioJuegos = false;
+
+		juegosUsuario = await Herramientas.UsuarioJuegos.Cargar(usuarioId);
+
+		if (juegosUsuarioIndex == null)
+		{
+			juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
+		}
+
+		excluirJuegosIds = juegosUsuarioIndex.Excluidos.ToList();
+
+		cargadoUsuarioJuegos = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioDeseados { get; set; }
+
+	public async Task CargarUsuarioDeseados(string usuarioId)
+	{
+		cargadoUsuarioDeseados = false;
+
+		deseadosUsuario = await BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
+
+		if (deseadosImportadosIndex == null)
+		{
+			deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
+		}
+
+		if (deseadosWebIndex == null)
+		{
+			deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
+		}
+
+		cargadoUsuarioDeseados = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioAdmin { get; set; }
+
+	public async Task CargarUsuarioAdmin(string usuarioId)
+	{
+		cargadoUsuarioAdmin = false;
+
+		usuarioAdmin = await BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
+
+		cargadoUsuarioAdmin = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioOpciones { get; set; }
+
+	public async Task CargarUsuarioOpciones(string usuarioId)
+	{
+		cargadoUsuarioOpciones = false;
+
+		opciones = await BaseDatos.Usuarios.Buscar.OpcionesBoosteroid(usuarioId);
+
+		if (opciones != null)
+		{
+			if (opciones.PatreonLastCheck.HasValue == true)
+			{
+				usuarioPatreon = Herramientas.Patreon.VerificarActivo(opciones.PatreonLastCheck);
+			}
+
+			if (opciones.Currency.HasValue == true)
+			{
+				usuarioRegion = (TiendaRegion)opciones.Currency.Value;
+			}
+
+			if (opciones.NoOfficial.HasValue == true)
+			{
+				usuarioTiendasNoOficial = opciones.NoOfficial.Value;
+			}
+
+			if (opciones.Marketplace.HasValue == true)
+			{
+				usuarioTiendasMarketplace = opciones.Marketplace.Value;
+			}
+
+			if (opciones.BoosteroidOption1 == true)
+			{
+				ocultarJuegosUsuario = "checked";
+			}
+			else
+			{
+				ocultarJuegosUsuario = null;
+			}
+
+			if (opciones.BoosteroidOption2.HasValue == true)
+			{
+				precioMaximo = opciones.BoosteroidOption2.Value;
+			}
+
+			if (opciones.BoosteroidOption3.HasValue == true)
+			{
+				descuentoMinimo = opciones.BoosteroidOption3.Value;
+			}
+
+			if (opciones.BoosteroidOption4.HasValue == true)
+			{
+				minimoReseñas = opciones.BoosteroidOption4.Value;
+			}
+		}
+
+		cargadoUsuarioOpciones = true;
+	}
+
+	#endregion
 
 	private async Task ExcluirDRMs()
 	{
@@ -819,7 +881,7 @@
 
 	private bool usuarioEncimaOpciones = false;
 
-	private string ocultarJuegosUsuario = null;
+	[PersistentState] public string ocultarJuegosUsuario { get; set; }
 
 	private async Task OcultarJuegosUsuario()
 	{
@@ -851,7 +913,7 @@
 		await MostrarCompatibles(true);
 	}
 
-	private int precioMaximo = 100;
+	[PersistentState] public int precioMaximo { get; set; }
 
 	private async Task CambiarPrecioMaximo()
 	{
@@ -863,7 +925,7 @@
 		}
 	}
 
-	private int descuentoMinimo = 0;
+	[PersistentState] public int descuentoMinimo { get; set; }
 
 	private async Task CambiarDescuentoMinimo()
 	{
@@ -875,7 +937,7 @@
 		}
 	}
 
-	private int minimoReseñas = 500;
+	[PersistentState] public int minimoReseñas { get; set; }
 
 	private async Task CambiarReseñasMinimo()
 	{

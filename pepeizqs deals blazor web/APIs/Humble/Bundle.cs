@@ -64,36 +64,14 @@ namespace APIs.Humble
 
 					MatchCollection tiers = Regex.Matches(json, @"""price"":\{""amount"":([\d.]+),""currencyCode"":""([A-Z]{3})""\},""totalMsrpValue""");
 
-					List<Bundles2.BundleTier> tiers2 = new List<Bundles2.BundleTier>();
-
-					foreach (Match tier in tiers)
-					{
-						decimal precio = decimal.Parse(tier.Groups[1].Value, CultureInfo.InvariantCulture);					
-
-						Bundles2.BundleTier tierNuevo = new Bundles2.BundleTier
+					List<Bundles2.BundleTier> tiers2 = tiers
+						.Select(tier => decimal.Parse(tier.Groups[1].Value, CultureInfo.InvariantCulture))
+						.Distinct().OrderBy(precio => precio)
+						.Select((precio, indice) => new Bundles2.BundleTier
 						{
-							Posicion = (tiers2.Count + 1),
+							Posicion = indice + 1,
 							Precio = precio.ToString()
-						};
-
-						bool añadir = true;
-
-						if (tiers.Count > 0)
-						{
-							foreach (var tier2 in tiers2)
-							{
-								if (tierNuevo.Precio == tier2.Precio)
-								{
-									añadir = false;
-								}
-							}
-						}
-
-						if (añadir == true)
-						{
-							tiers2.Add(tierNuevo);
-						}
-					}
+						}).ToList();
 
 					bundle.Tiers = tiers2;
 

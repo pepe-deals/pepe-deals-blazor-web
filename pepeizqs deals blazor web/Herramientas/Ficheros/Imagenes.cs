@@ -295,6 +295,11 @@ namespace Herramientas.Ficheros
 
 					await File.WriteAllBytesAsync(rutaFichero, datos.ToArray());
 
+					string nombreFicheroWebp = Path.ChangeExtension(nombreFichero, ".webp");
+					using SKData datosWebp = imagenFinal.Encode(SKEncodedImageFormat.Webp, 80);
+
+					await File.WriteAllBytesAsync(Path.Combine(rutaDirectorio, nombreFicheroWebp), datosWebp.ToArray());
+
 					return new CombinarImagenResultado
 					{
 						Exito = true,
@@ -303,6 +308,8 @@ namespace Herramientas.Ficheros
 				}
 				catch (Exception ex)
 				{
+					BaseDatos.Errores.Insertar.Mensaje("Error guardar imagen", ex.Message);
+
 					return new CombinarImagenResultado
 					{
 						Exito = false,

@@ -131,7 +131,7 @@ namespace Tareas
 									}
 									else
 									{
-										bool enviado = await Herramientas.Correos.Enviar.Ejecutar(_configuracion, pendiente.Html, pendiente.Titulo, pendiente.CorreoDesde, pendiente.CorreoHacia);
+										bool enviado = await Herramientas.Correos.Enviar.Ejecutar(_configuracion, pendiente.Html, pendiente.Titulo, pendiente.CorreoHacia);
 
 										if (enviado == true)
 										{
@@ -168,7 +168,7 @@ namespace Tareas
 								{
 									if (pendiente.Fecha.AddMinutes(15) < DateTime.Now && (pendiente.Tipo == BaseDatos.CorreosEnviar.CorreoPendienteTipo.Minimo || pendiente.Tipo == BaseDatos.CorreosEnviar.CorreoPendienteTipo.Minimos))
 									{
-										bool enviado = await Herramientas.Correos.Enviar.Ejecutar(_configuracion, pendiente.Html, pendiente.Titulo, pendiente.CorreoDesde, pendiente.CorreoHacia);
+										bool enviado = await Herramientas.Correos.Enviar.Ejecutar(_configuracion, pendiente.Html, pendiente.Titulo, pendiente.CorreoHacia);
 
 										if (enviado == true)
 										{
@@ -207,7 +207,7 @@ namespace Tareas
 								{
 									if (pendiente.Fecha.AddMinutes(5) < DateTime.Now && (pendiente.Tipo == BaseDatos.CorreosEnviar.CorreoPendienteTipo.DeseadoBundle || pendiente.Tipo == BaseDatos.CorreosEnviar.CorreoPendienteTipo.DeseadosBundle))
 									{
-										bool enviado = await Herramientas.Correos.Enviar.Ejecutar(_configuracion, pendiente.Html, pendiente.Titulo, pendiente.CorreoDesde, pendiente.CorreoHacia);
+										bool enviado = await Herramientas.Correos.Enviar.Ejecutar(_configuracion, pendiente.Html, pendiente.Titulo, pendiente.CorreoHacia);
 
 										if (enviado == true)
 										{

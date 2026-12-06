@@ -234,17 +234,18 @@
     [PersistentState]
     public string tituloNavegador { get; set; }
 
-    private string idioma = "en";
+    [PersistentState] public string idioma { get; set; }
     private string usuarioId = null;
     private string userAgent = null;
     private string dominio = null;
-    private bool usuarioPatreon = false;
-    private bool usuarioAdmin = false;
+
+    [PersistentState] public bool usuarioPatreon { get; set; }
+    [PersistentState] public bool usuarioAdmin { get; set; }
+
+    [PersistentState] public Usuario opciones { get; set; }
 
     [Parameter]
     public string seccion { get; set; }
-
-    private Usuario opcionesCuenta = null;
 
     private string tituloOpcion = string.Empty;
 
@@ -257,17 +258,11 @@
 
         if (string.IsNullOrEmpty(usuarioId) == false)
         {
-            Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-            Task<Usuario> tareaUsuario = BaseDatos.Usuarios.Buscar.OpcionesCuenta(usuarioId);
-            Task<DateTime?> tareaPatreon = BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId);
-            Task<bool> tareaAdmin = BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
+            Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+            Task tareaAdmin = (cargadoUsuarioAdmin == false) ? CargarUsuarioAdmin(usuarioId) : Task.CompletedTask;
+            Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-            await Task.WhenAll(tareaIdioma, tareaUsuario, tareaPatreon, tareaAdmin);
-
-            idioma = tareaIdioma.Result;
-            opcionesCuenta = tareaUsuario.Result;
-            usuarioPatreon = Herramientas.Patreon.VerificarActivo(tareaPatreon.Result);
-            usuarioAdmin = tareaAdmin.Result;
+            await Task.WhenAll(tareaIdioma, tareaAdmin, tareaOpciones);
 
             if (string.IsNullOrEmpty(seccion) == false)
             {
@@ -293,6 +288,51 @@
 
         tituloNavegador ??= Herramientas.Idiomas.BuscarTexto(idioma, "Title", "Account") + " • pepe's deals";
     }
+
+    #region Inicio Usuario
+
+    [PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+    public async Task CargarUsuarioIdioma(string usuarioId)
+    {
+        cargadoUsuarioIdioma = false;
+
+        idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+        cargadoUsuarioIdioma = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioAdmin { get; set; }
+
+    public async Task CargarUsuarioAdmin(string usuarioId)
+    {
+        cargadoUsuarioAdmin = false;
+
+        usuarioAdmin = await BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
+
+        cargadoUsuarioAdmin = true;
+    }
+
+    [PersistentState] public bool cargadoUsuarioOpciones { get; set; }
+
+    public async Task CargarUsuarioOpciones(string usuarioId)
+    {
+        cargadoUsuarioOpciones = false;
+
+        opciones = await BaseDatos.Usuarios.Buscar.OpcionesCuenta(usuarioId);
+
+        if (opciones != null)
+        {
+            if (opciones.PatreonLastCheck.HasValue == true)
+            {
+                usuarioPatreon = Herramientas.Patreon.VerificarActivo(opciones.PatreonLastCheck);
+            }
+        }
+
+        cargadoUsuarioOpciones = true;
+    }
+
+    #endregion
 
     private IJSObjectReference moduloJs;
 

@@ -1053,7 +1053,7 @@ else
 
 	[CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-	private string idioma = "en";
+	[PersistentState] public string idioma { get; set; }
 	private string usuarioId = null;
 	private string userAgent = null;
 	private string dominio = null;
@@ -1065,14 +1065,15 @@ else
 	[PersistentState] public Herramientas.UsuarioDeseadosImportadosIndex deseadosImportadosIndex { get; set; }
 	[PersistentState] public Herramientas.UsuarioDeseadosWebIndex deseadosWebIndex { get; set; }
 
-	private List<int> excluirJuegosIds = new List<int>();
+	[PersistentState] public List<int> excluirJuegosIds { get; set; }
 	private List<int> excluirSteamIds = new List<int>();
 	private List<int> excluirGogIds = new List<int>();
 
-	private bool usuarioPatreon = false;
-	private TiendaRegion usuarioRegion = TiendaRegion.Europa;
-	private bool usuarioTiendasNoOficial = false;
-	private bool usuarioTiendasMarketplace = false;
+	[PersistentState] public bool usuarioPatreon { get; set; }
+	[PersistentState] public TiendaRegion usuarioRegion { get; set; }
+	[PersistentState] public bool usuarioTiendasNoOficial { get; set; }
+	[PersistentState] public bool usuarioTiendasMarketplace { get; set; }
+
 	[PersistentState] public Usuario opciones { get; set; }
 
 	[SupplyParameterFromQuery] private string DRMs { get; set; }
@@ -1110,188 +1111,33 @@ else
 
 		if (string.IsNullOrEmpty(usuarioId) == false)
 		{
-			Task<string> tareaIdioma = BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-			Task<Herramientas.UsuarioListadosJuegos> tareaJuegos = (juegosUsuario != null) ? Task.FromResult(juegosUsuario) : Herramientas.UsuarioJuegos.Cargar(usuarioId);
-			Task<Usuario> tareaDeseados = (deseadosUsuario != null) ? Task.FromResult(deseadosUsuario) : BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
-			Task<DateTime?> tareaPatreon = BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId);
-			Task<Usuario> tareaUsuario = (opciones != null) ? Task.FromResult(opciones) : BaseDatos.Usuarios.Buscar.OpcionesMinimos(usuarioId);
+			Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+			Task tareaJuegos = (cargadoUsuarioJuegos == false) ? CargarUsuarioJuegos(usuarioId) : Task.CompletedTask;
+			Task tareaDeseados = (cargadoUsuarioDeseados == false) ? CargarUsuarioDeseados(usuarioId) : Task.CompletedTask; 
+			Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-			await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaPatreon, tareaUsuario);
-
-			idioma = tareaIdioma.Result;
-			juegosUsuario = tareaJuegos.Result;
-			deseadosUsuario = tareaDeseados.Result;
-			usuarioPatreon = Herramientas.Patreon.VerificarActivo(tareaPatreon.Result);
-			opciones = tareaUsuario.Result;
-
-			if (juegosUsuarioIndex == null)
-			{
-				juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);		
-			}
-
-			excluirJuegosIds = juegosUsuarioIndex.Excluidos.ToList();
-
-			if (deseadosImportadosIndex == null)
-			{
-				deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
-			}
-
-			if (deseadosWebIndex == null)
-			{
-				deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
-			}
+			await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaOpciones);
 
 			if (opciones != null)
 			{
-				if (opciones.Currency.HasValue == true)
-				{
-					usuarioRegion = (TiendaRegion)opciones.Currency.Value;
-				}
-
-				if (opciones.NoOfficial.HasValue == true)
-				{
-					usuarioTiendasNoOficial = opciones.NoOfficial.Value;
-				}
-
-				if (opciones.Marketplace.HasValue == true)
-				{
-					usuarioTiendasMarketplace = opciones.Marketplace.Value;
-				}
-
-				#region Filtrado
-
-				if (opciones.HistoricalLowsSort != null)
-				{
-					opciones.HistoricalLowsSort = 1;
-				}
-
-				if (opciones.HistoricalLowsOption1 == true)
-				{
-					ocultarJuegosUsuarioSteam = "checked";
-				}
-				else
-				{
-					ocultarJuegosUsuarioSteam = null;
-				}
-
-				if (opciones.HistoricalLowsOption4 == true)
-				{
-					ocultarJuegosUsuarioGog = "checked";
-				}
-				else
-				{
-					ocultarJuegosUsuarioGog = null;
-				}
-
-				if (opciones.HistoricalLowsOption2.HasValue == true)
-				{
-					descuentoMinimo = opciones.HistoricalLowsOption2.Value;
-				}
-
-				if (opciones.HistoricalLowsOption3.HasValue == true)
-				{
-					precioMaximo = opciones.HistoricalLowsOption3.Value;
-				}
-
-				if (string.IsNullOrEmpty(opciones.HistoricalLowsDRMs) == false)
-				{
-					drmsListado = JsonSerializer.Deserialize<List<MostrarJuegoDRM>>(opciones.HistoricalLowsDRMs);
-
-					if (drmsListado?.Count > 0)
-					{
-						foreach (var drm2 in JuegoDRM2.GenerarListado())
-						{
-							bool existe = false;
-
-							foreach (var drm in drmsListado)
-							{
-								if (drm.DRMId == drm2.Id)
-								{
-									existe = true;
-									break;
-								}
-							}
-
-							if (existe == false)
-							{
-								drmsListado.Add(new MostrarJuegoDRM
-								{
-									DRMId = drm2.Id,
-									Estado = false,
-									Checkbox = null
-								});
-							}
-						}
-					}
-				}
-
-				if (string.IsNullOrEmpty(opciones.HistoricalLowsStores) == false)
-				{
-					tiendas = GenerarListaTiendas(JsonSerializer.Deserialize<List<MostrarJuegoTienda>>(opciones.HistoricalLowsStores));
-				}
-
-				if (string.IsNullOrEmpty(opciones.HistoricalLowsTypes) == false)
-				{
-					tipos = JsonSerializer.Deserialize<List<MostrarJuegoTipo>>(opciones.HistoricalLowsTypes);
-				}
-
-				if (string.IsNullOrEmpty(opciones.HistoricalLowsCategories2) == false)
-				{
-					categorias = GenerarListaCategorias(idioma, JsonSerializer.Deserialize<List<int>>(opciones.HistoricalLowsCategories2));
-				}
-
-				if (string.IsNullOrEmpty(opciones.HistoricalLowsTags) == false)
-				{
-					etiquetas = GenerarListaEtiquetas(idioma, JsonSerializer.Deserialize<List<int>>(opciones.HistoricalLowsTags));
-				}
-
-				if (opciones.HistoricalLowsRelease == null)
-				{
-					lanzamientoElegido = 0;
-				}
-				else
-				{
-					lanzamientoElegido = (int)opciones.HistoricalLowsRelease;
-				}
-
-				if (lanzamientoElegido == 0)
-				{
-					lanzamientoChecked0 = "checked";
-					lanzamientoChecked1 = null;
-					lanzamientoChecked2 = null;
-					lanzamientoChecked3 = null;
-				}
-				else if (lanzamientoElegido == 1)
-				{
-					lanzamientoChecked0 = null;
-					lanzamientoChecked1 = "checked";
-					lanzamientoChecked2 = null;
-					lanzamientoChecked3 = null;
-				}
-				else if (lanzamientoElegido == 2)
-				{
-					lanzamientoChecked0 = null;
-					lanzamientoChecked1 = null;
-					lanzamientoChecked2 = "checked";
-					lanzamientoChecked3 = null;
-				}
-				else if (lanzamientoElegido == 3)
-				{
-					lanzamientoChecked0 = null;
-					lanzamientoChecked1 = null;
-					lanzamientoChecked2 = null;
-					lanzamientoChecked3 = "checked";
-				}
-
-				if (opciones.HistoricalLowsReviews.HasValue == true)
-				{
-					minimoReseñas = opciones.HistoricalLowsReviews.Value;
-				}
-
-				#endregion
-
 				cargoFiltradoUsuario = true;
 			}
+		}
+		else
+		{
+			ocultarJuegosUsuarioSteam = null;
+			ocultarJuegosUsuarioGog = null;
+			descuentoMinimo = 5;
+			precioMaximo = 100;
+			drmsListado = CrearListaDRMs();
+			tiendas = GenerarListaTiendas();
+			minimoReseñas = 500;
+			tipos = CrearListaTipos();
+			deckListado = CrearListaSteamDeck();
+			steamosListado = CrearListaSteamOS();
+			lanzamientoElegido = 0;
+			etiquetas = GenerarListaEtiquetas(idioma);
+			categorias = GenerarListaCategorias(idioma);
 		}
 
 		if (cargoFiltradoUsuario == false)
@@ -1547,11 +1393,6 @@ else
 					}
 				}
 			}
-
-			if (string.IsNullOrEmpty(usuarioId) == false)
-			{
-				opciones ??= await BaseDatos.Usuarios.Buscar.OpcionesMinimos(usuarioId);
-			}
 		}
 
 		if (opciones == null)
@@ -1604,6 +1445,226 @@ else
 
 		cargado = true;
 	}
+
+	#region Inicio Usuario
+
+	[PersistentState] public bool cargadoUsuarioIdioma { get; set; }
+
+	public async Task CargarUsuarioIdioma(string usuarioId)
+	{
+		cargadoUsuarioIdioma = false;
+
+		idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+		cargadoUsuarioIdioma = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioJuegos { get; set; }
+
+	public async Task CargarUsuarioJuegos(string usuarioId)
+	{
+		cargadoUsuarioJuegos = false;
+
+		juegosUsuario = await Herramientas.UsuarioJuegos.Cargar(usuarioId);
+
+		if (juegosUsuarioIndex == null)
+		{
+			juegosUsuarioIndex = Herramientas.UsuarioJuegos.CrearIndex(juegosUsuario);
+		}
+
+		excluirJuegosIds = juegosUsuarioIndex.Excluidos.ToList();
+
+		cargadoUsuarioJuegos = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioDeseados { get; set; }
+
+	public async Task CargarUsuarioDeseados(string usuarioId)
+	{
+		cargadoUsuarioDeseados = false;
+
+		deseadosUsuario = await BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
+
+		if (deseadosImportadosIndex == null)
+		{
+			deseadosImportadosIndex = Herramientas.Deseados.CrearImportadosIndex(deseadosUsuario);
+		}
+
+		if (deseadosWebIndex == null)
+		{
+			deseadosWebIndex = Herramientas.Deseados.CrearWebIndex(deseadosUsuario);
+		}
+
+		cargadoUsuarioDeseados = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioOpciones { get; set; }
+
+	public async Task CargarUsuarioOpciones(string usuarioId)
+	{
+		cargadoUsuarioOpciones = false;
+
+		opciones = await BaseDatos.Usuarios.Buscar.OpcionesMinimos(usuarioId);
+
+		if (opciones != null)
+		{
+			if (opciones.PatreonLastCheck.HasValue == true)
+			{
+				usuarioPatreon = Herramientas.Patreon.VerificarActivo(opciones.PatreonLastCheck);
+			}
+
+			if (opciones.Currency.HasValue == true)
+			{
+				usuarioRegion = (TiendaRegion)opciones.Currency.Value;
+			}
+
+			if (opciones.NoOfficial.HasValue == true)
+			{
+				usuarioTiendasNoOficial = opciones.NoOfficial.Value;
+			}
+
+			if (opciones.Marketplace.HasValue == true)
+			{
+				usuarioTiendasMarketplace = opciones.Marketplace.Value;
+			}
+
+			#region Filtrado
+
+			if (opciones.HistoricalLowsSort != null)
+			{
+				opciones.HistoricalLowsSort = 1;
+			}
+
+			if (opciones.HistoricalLowsOption1 == true)
+			{
+				ocultarJuegosUsuarioSteam = "checked";
+			}
+			else
+			{
+				ocultarJuegosUsuarioSteam = null;
+			}
+
+			if (opciones.HistoricalLowsOption4 == true)
+			{
+				ocultarJuegosUsuarioGog = "checked";
+			}
+			else
+			{
+				ocultarJuegosUsuarioGog = null;
+			}
+
+			if (opciones.HistoricalLowsOption2.HasValue == true)
+			{
+				descuentoMinimo = opciones.HistoricalLowsOption2.Value;
+			}
+
+			if (opciones.HistoricalLowsOption3.HasValue == true)
+			{
+				precioMaximo = opciones.HistoricalLowsOption3.Value;
+			}
+
+			if (string.IsNullOrEmpty(opciones.HistoricalLowsDRMs) == false)
+			{
+				drmsListado = JsonSerializer.Deserialize<List<MostrarJuegoDRM>>(opciones.HistoricalLowsDRMs);
+
+				if (drmsListado?.Count > 0)
+				{
+					foreach (var drm2 in JuegoDRM2.GenerarListado())
+					{
+						bool existe = false;
+
+						foreach (var drm in drmsListado)
+						{
+							if (drm.DRMId == drm2.Id)
+							{
+								existe = true;
+								break;
+							}
+						}
+
+						if (existe == false)
+						{
+							drmsListado.Add(new MostrarJuegoDRM
+							{
+								DRMId = drm2.Id,
+								Estado = false,
+								Checkbox = null
+							});
+						}
+					}
+				}
+			}
+
+			if (string.IsNullOrEmpty(opciones.HistoricalLowsStores) == false)
+			{
+				tiendas = GenerarListaTiendas(JsonSerializer.Deserialize<List<MostrarJuegoTienda>>(opciones.HistoricalLowsStores));
+			}
+
+			if (string.IsNullOrEmpty(opciones.HistoricalLowsTypes) == false)
+			{
+				tipos = JsonSerializer.Deserialize<List<MostrarJuegoTipo>>(opciones.HistoricalLowsTypes);
+			}
+
+			if (string.IsNullOrEmpty(opciones.HistoricalLowsCategories2) == false)
+			{
+				categorias = GenerarListaCategorias(idioma, JsonSerializer.Deserialize<List<int>>(opciones.HistoricalLowsCategories2));
+			}
+
+			if (string.IsNullOrEmpty(opciones.HistoricalLowsTags) == false)
+			{
+				etiquetas = GenerarListaEtiquetas(idioma, JsonSerializer.Deserialize<List<int>>(opciones.HistoricalLowsTags));
+			}
+
+			if (opciones.HistoricalLowsRelease == null)
+			{
+				lanzamientoElegido = 0;
+			}
+			else
+			{
+				lanzamientoElegido = (int)opciones.HistoricalLowsRelease;
+			}
+
+			if (lanzamientoElegido == 0)
+			{
+				lanzamientoChecked0 = "checked";
+				lanzamientoChecked1 = null;
+				lanzamientoChecked2 = null;
+				lanzamientoChecked3 = null;
+			}
+			else if (lanzamientoElegido == 1)
+			{
+				lanzamientoChecked0 = null;
+				lanzamientoChecked1 = "checked";
+				lanzamientoChecked2 = null;
+				lanzamientoChecked3 = null;
+			}
+			else if (lanzamientoElegido == 2)
+			{
+				lanzamientoChecked0 = null;
+				lanzamientoChecked1 = null;
+				lanzamientoChecked2 = "checked";
+				lanzamientoChecked3 = null;
+			}
+			else if (lanzamientoElegido == 3)
+			{
+				lanzamientoChecked0 = null;
+				lanzamientoChecked1 = null;
+				lanzamientoChecked2 = null;
+				lanzamientoChecked3 = "checked";
+			}
+
+			if (opciones.HistoricalLowsReviews.HasValue == true)
+			{
+				minimoReseñas = opciones.HistoricalLowsReviews.Value;
+			}
+
+			#endregion
+		}
+
+		cargadoUsuarioOpciones = true;
+	}
+
+	#endregion
 
 	private IJSObjectReference moduloJs;
 
@@ -2343,13 +2404,16 @@ else
 
 		string deckTexto = string.Empty;
 
-		foreach (var deck in deckListado)
+		if (deckListado?.Count > 0)
 		{
-			if (deck.Estado == true)
+			foreach (var deck in deckListado)
 			{
-				deckTexto += ((int)deck.Tipo).ToString() + ",";
+				if (deck.Estado == true)
+				{
+					deckTexto += ((int)deck.Tipo).ToString() + ",";
+				}
 			}
-		}
+		}		
 
 		if (string.IsNullOrEmpty(deckTexto) == false)
 		{
@@ -2358,14 +2422,17 @@ else
 
 		string steamosTexto = string.Empty;
 
-		foreach (var steamos in steamosListado)
+		if (steamosListado?.Count > 0)
 		{
-			if (steamos.Estado == true)
+			foreach (var steamos in steamosListado)
 			{
-				steamosTexto += ((int)steamos.Tipo).ToString() + ",";
+				if (steamos.Estado == true)
+				{
+					steamosTexto += ((int)steamos.Tipo).ToString() + ",";
+				}
 			}
 		}
-
+		
 		if (string.IsNullOrEmpty(steamosTexto) == false)
 		{
 			steamosTexto = "&steamos=" + steamosTexto.TrimEnd(',');
@@ -2426,7 +2493,7 @@ else
 		}
 	}
 
-	private string ocultarJuegosUsuarioSteam = null;
+	[PersistentState] public string ocultarJuegosUsuarioSteam { get; set; }
 
 	private async Task OcultarJuegosUsuarioSteam()
 	{
@@ -2452,7 +2519,7 @@ else
 		}
 	}
 
-	private string ocultarJuegosUsuarioGog = null;
+	[PersistentState] public string ocultarJuegosUsuarioGog { get; set; }
 
 	private async Task OcultarJuegosUsuarioGog()
 	{
@@ -2478,7 +2545,7 @@ else
 		}
 	}
 
-	private int descuentoMinimo = 0;
+	[PersistentState] public int descuentoMinimo { get; set; }
 
 	private async Task CambiarDescuentoMinimo()
 	{
@@ -2495,7 +2562,7 @@ else
 		await ElegirOrdenamiento(true);
 	}
 
-	private int precioMaximo = 100;
+	[PersistentState] public int precioMaximo { get; set; }
 
 	private async Task CambiarPrecioMaximo()
 	{
@@ -2564,7 +2631,7 @@ else
 		await ElegirOrdenamiento(true);
 	}
 
-	private List<MostrarJuegoDRM> drmsListado = CrearListaDRMs();
+	[PersistentState] public List<MostrarJuegoDRM> drmsListado { get; set; }
 
 	public class MostrarJuegoDRM
 	{
@@ -2648,7 +2715,7 @@ else
 		await ElegirOrdenamiento(true);
 	}
 
-	private List<MostrarJuegoTienda> tiendas = GenerarListaTiendas();
+	[PersistentState] public List<MostrarJuegoTienda> tiendas { get; set; }
 
 	public class MostrarJuegoTienda
 	{
@@ -2696,7 +2763,7 @@ else
 		return nuevaLista;
 	}
 
-	private int minimoReseñas = 500;
+	[PersistentState] public int minimoReseñas { get; set; }
 
 	private async Task CambiarReseñasMinimo()
 	{
@@ -2765,7 +2832,7 @@ else
 		await ElegirOrdenamiento(true);
 	}
 
-	private List<MostrarJuegoTipo> tipos = CrearListaTipos();
+	[PersistentState] public List<MostrarJuegoTipo> tipos { get; set; }
 
 	public class MostrarJuegoTipo
 	{
@@ -2826,7 +2893,7 @@ else
 		await ElegirOrdenamiento(true);
 	}
 
-	private List<MostrarJuegoSteamDeck> deckListado = CrearListaSteamDeck();
+	[PersistentState] public List<MostrarJuegoSteamDeck> deckListado { get; set; }
 
 	public class MostrarJuegoSteamDeck
 	{
@@ -2912,7 +2979,7 @@ else
 		await ElegirOrdenamiento(true);
 	}
 
-	private List<MostrarJuegoSteamOS> steamosListado = CrearListaSteamOS();
+	[PersistentState] public List<MostrarJuegoSteamOS> steamosListado { get; set; }
 
 	public class MostrarJuegoSteamOS
 	{
@@ -2966,7 +3033,7 @@ else
 		}
 	}
 
-	private int lanzamientoElegido = 0;
+	[PersistentState] public int lanzamientoElegido { get; set; }
 	private string lanzamientoChecked0 = null;
 	private string lanzamientoChecked1 = null;
 	private string lanzamientoChecked2 = null;
@@ -3073,7 +3140,7 @@ else
 		await ElegirOrdenamiento(true);
 	}
 
-	private List<MostrarJuegoEtiqueta> etiquetas = null;
+	[PersistentState] public List<MostrarJuegoEtiqueta> etiquetas { get; set; }
 
 	public class MostrarJuegoEtiqueta
 	{
@@ -3210,7 +3277,7 @@ else
 		await ElegirOrdenamiento(true);
 	}
 
-	private List<MostrarJuegoCategoria> categorias = null;
+	[PersistentState] public List<MostrarJuegoCategoria> categorias { get; set; }
 
 	public class MostrarJuegoCategoria
 	{

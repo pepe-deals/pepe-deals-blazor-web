@@ -15,7 +15,7 @@ namespace Herramientas.Ficheros
 				httpCliente.Timeout = TimeSpan.FromSeconds(15);
 
 				using var peticion = new HttpRequestMessage(HttpMethod.Get, imagen);
-				peticion.Headers.Add("X-Interno", Herramientas.Ficheros.Constructor.PeticionInterna.Clave);
+				peticion.Headers.Add("X-Interno", Constructor.PeticionInterna.Clave);
 
 				using var imagenRespuesta = await httpCliente.SendAsync(peticion);
 				imagenRespuesta.EnsureSuccessStatusCode();

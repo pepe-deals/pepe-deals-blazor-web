@@ -331,7 +331,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT Currency, NoOfficial, Marketplace, HistoricalLowsOption1, HistoricalLowsOption4, HistoricalLowsOption2, HistoricalLowsOption3, HistoricalLowsDRMs, HistoricalLowsStores, HistoricalLowsTypes, HistoricalLowsTags, HistoricalLowsCategories2, HistoricalLowsSteamDeck, HistoricalLowsSteamOS, HistoricalLowsSort, HistoricalLowsRelease, HistoricalLowsAI FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT Currency, NoOfficial, Marketplace, HistoricalLowsOption1, HistoricalLowsOption4, HistoricalLowsOption2, HistoricalLowsOption3, HistoricalLowsDRMs, HistoricalLowsStores, HistoricalLowsTypes, HistoricalLowsTags, HistoricalLowsCategories2, HistoricalLowsSteamDeck, HistoricalLowsSteamOS, HistoricalLowsSort, HistoricalLowsRelease, HistoricalLowsAI, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
@@ -355,7 +355,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT EmailConfirmed, PatreonCoins, SteamAccountLastCheck, GogAccountLastCheck, AmazonLastImport, EpicGamesLastImport, UbisoftLastImport, EaLastImport FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT EmailConfirmed, PatreonCoins, SteamAccountLastCheck, GogAccountLastCheck, AmazonLastImport, EpicGamesLastImport, UbisoftLastImport, EaLastImport, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
@@ -682,7 +682,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT Currency, NoOfficial, Marketplace, SteamDeckOption1, SteamDeckOption2, SteamDeckOption3, SteamDeckOption4 FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT Currency, NoOfficial, Marketplace, SteamDeckOption1, SteamDeckOption2, SteamDeckOption3, SteamDeckOption4, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
@@ -706,7 +706,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT Currency, NoOfficial, Marketplace, SteamMachineOption1, SteamMachineOption2, SteamMachineOption3, SteamMachineOption4 FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT Currency, NoOfficial, Marketplace, SteamMachineOption1, SteamMachineOption2, SteamMachineOption3, SteamMachineOption4, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
@@ -730,7 +730,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT Currency, NoOfficial, Marketplace, SteamFrameOption1, SteamFrameOption2, SteamFrameOption3, SteamFrameOption4 FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT Currency, NoOfficial, Marketplace, SteamFrameOption1, SteamFrameOption2, SteamFrameOption3, SteamFrameOption4, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
@@ -754,7 +754,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT Currency, NoOfficial, Marketplace, SteamOSOption1, SteamOSOption2, SteamOSOption3, SteamOSOption4 FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT Currency, NoOfficial, Marketplace, SteamOSOption1, SteamOSOption2, SteamOSOption3, SteamOSOption4, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
@@ -778,7 +778,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT Currency, NoOfficial, Marketplace, GeforceNOWOption1, GeforceNOWOption2, GeforceNOWOption3, GeforceNOWOption4 FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT Currency, NoOfficial, Marketplace, GeforceNOWOption1, GeforceNOWOption2, GeforceNOWOption3, GeforceNOWOption4, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
@@ -802,7 +802,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT Currency, NoOfficial, Marketplace, BoosteroidOption1, BoosteroidOption2, BoosteroidOption3, BoosteroidOption4 FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT Currency, NoOfficial, Marketplace, BoosteroidOption1, BoosteroidOption2, BoosteroidOption3, BoosteroidOption4, PatreonLastCheck FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
