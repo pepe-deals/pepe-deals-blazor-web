@@ -124,7 +124,7 @@
                         capturaVideo = capturaVideo.Replace("movie_600x337", "movie_232x130");
 
                         <div class="juego-galeria-columna" @onclick="@(e => CambiarMediaMostrar(e, videoPosicion + 99999))" style="position: relative;">
-                            <img class="juego-galeria-capturas juego-galeria-cursor" src="@Herramientas.Ficheros.Imagenes.ServidorExterno(capturaVideo, 232, 130)" style="width: 100%;" alt="@videos[videoPosicion].Nombre" loading="eager" decoding="async">
+                            <img class="juego-galeria-capturas juego-galeria-cursor" src="@Herramientas.Ficheros.Imagenes.ServidorExterno(capturaVideo, 232, 130)" style="width: 100%;" alt="@videos[videoPosicion].Nombre" loading="lazy" decoding="async">
 
                             <div style="max-width: 42px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
                                 <svg class="svg-boton" style="cursor: pointer;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -159,7 +159,7 @@
                     }
 
                     <div class="juego-galeria-columna" @onclick="@(e => CambiarMediaMostrar(e, nuevaPosicion))" style="@(difuminarMiniatura == true ? "overflow: hidden;" : "")">
-                        <img class="juego-galeria-capturas juego-galeria-cursor" src="@Herramientas.Ficheros.Imagenes.ServidorExterno(capturaMiniatura, 220, 124)" width="220" height="124" loading="@(i < 6 ? "eager" : "lazy")" decoding="async" style="width: 100%; height: auto; @(difuminarMiniatura == true ? "filter: blur(10px);" : "")" alt="@nombre">
+                        <img class="juego-galeria-capturas juego-galeria-cursor" src="@Herramientas.Ficheros.Imagenes.ServidorExterno(capturaMiniatura, 220, 124)" width="220" height="124" loading="lazy" decoding="async" style="width: 100%; height: auto; @(difuminarMiniatura == true ? "filter: blur(10px);" : "")" alt="@nombre">
                     </div>
 
                     i += 1;

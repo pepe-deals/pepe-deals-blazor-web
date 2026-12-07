@@ -37,7 +37,7 @@
 						<div style="display: flex;">
 							<picture>
 								<source srcset="@icono1 1x, @icono2 2x" type="image/webp">
-								<img src="@icono" style="width: 18px; height: 18px; aspect-ratio: 1/1; display: block;" alt="@Noticias.NoticiasCargar.Traduccion(noticia.NoticiaTipo, idioma)" />
+								<img src="@icono" style="width: 18px; height: 18px; aspect-ratio: 1/1; display: block;" alt="@Noticias.NoticiasCargar.Traduccion(noticia.NoticiaTipo, idioma)" loading="lazy"/>
 							</picture>
 						</div>
 					}
@@ -56,7 +56,16 @@
 			</div>
 
 			<div class="noticia-borrado">
-				<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(noticia.Imagen)" onerror="this.closest('.noticia-borrado').classList.add('img-error')" style="width: 100%; height: 100%; object-fit: contain; display: block;" alt="@titulo" />
+				@{
+					string imagen = noticia.Imagen;
+
+					if (noticia.FechaEmpieza > new DateTime(2026, 12, 6))
+					{
+						imagen = imagen.Replace(".jpeg", ".webp");
+					}
+				}
+
+				<img src="@imagen" onerror="this.closest('.noticia-borrado').classList.add('img-error')" style="width: 100%; height: 100%; object-fit: contain; display: block;" alt="@titulo" loading="lazy"/>
 			
 				<span class="mensaje-alternativo" style="padding: 20px; text-align: center;">@titulo</span>
 			</div>

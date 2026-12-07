@@ -51,15 +51,15 @@
     }
 
 .caja-noticia-contenido {
-    background-color: var(--fondoSubsubcabecera);
+    background-color: rgba(0,33,52);
     box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);
-    border: 1px solid var(--glaseadoBorde);
+    border: 1px solid rgba(255,255,255,.2);
     border-radius: 20px;
     overflow: hidden;
 }
 
 .caja-archivo-titulo {
-    background: color-mix(in srgb, var(--fondoSubcabecera) 45%, var(--fondoBotonPequeño));
+    background-color: rgba(255,255,255,.1);
     padding: 20px 30px;
     border-top-left-radius: inherit;
     border-top-right-radius: inherit;

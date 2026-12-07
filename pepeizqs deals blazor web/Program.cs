@@ -34,10 +34,10 @@ builder.Services.AddResponseCompression(opciones =>
 {
 	opciones.Providers.Add<BrotliCompressionProvider>();
 	opciones.Providers.Add<GzipCompressionProvider>();
-	opciones.Providers.Add<ZstandardCompressionProvider>();
+	//opciones.Providers.Add<ZstandardCompressionProvider>();
 	opciones.EnableForHttps = true;
 	opciones.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(
-				new[] { "application/octet-stream", "application/rss+xml", "text/html", "text/css", "image/png", "image/x-icon", "text/javascript", "application/javascript" });
+				new[] { "application/octet-stream", "application/rss+xml", "text/html",  "text/html; charset=utf-8", "text/css", "text/javascript", "application/javascript" });
 });
 builder.Services.AddRequestDecompression();
 
@@ -51,13 +51,13 @@ builder.Services.Configure<BrotliCompressionProviderOptions>(opciones =>
 	opciones.Level = CompressionLevel.Optimal;
 });
 
-builder.Services.Configure<ZstandardCompressionProviderOptions>(opciones =>
-{
-	opciones.CompressionOptions = new ZstandardCompressionOptions
-	{
-		Quality = 6
-	};
-});
+//builder.Services.Configure<ZstandardCompressionProviderOptions>(opciones =>
+//{
+//	opciones.CompressionOptions = new ZstandardCompressionOptions
+//	{
+//		Quality = 6
+//	};
+//});
 
 #endregion
 
@@ -66,8 +66,6 @@ builder.Services.Configure<ZstandardCompressionProviderOptions>(opciones =>
 builder.Services.AddWebOptimizer(
 	acciones =>
 	{
-		acciones.MinifyCssFiles();
-
 		var jsSettings = new WebOptimizer.Processors.JsSettings
 		{
 			GenerateSourceMap = false
@@ -78,7 +76,7 @@ builder.Services.AddWebOptimizer(
 			"lib/bootstrap/dist/js/bootstrap.bundle.min.js"
 		);
 
-		acciones.MinifyJsFiles("inicio.js", "push-notifications.js");
+		acciones.MinifyJsFiles("inicio.js", "push-notifications.js", "tooltips.js");
 	});
 
 #endregion
@@ -587,10 +585,12 @@ app.UseRateLimiter();
 
 #region Compresion
 
-app.UseRequestDecompression();
+//app.UseRequestDecompression();
 app.UseResponseCompression();
 
 #endregion
+
+app.MapStaticAssets();
 
 #region Optimizador
 
@@ -690,8 +690,6 @@ app.UseSession(); //Para login de Steam
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseHttpsRedirection();
-
-app.MapStaticAssets();
 
 #region Carpeta Imagenes
 

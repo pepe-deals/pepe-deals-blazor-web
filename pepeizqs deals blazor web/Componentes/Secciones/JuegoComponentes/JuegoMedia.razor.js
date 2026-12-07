@@ -2,6 +2,27 @@
 
 
 let hlsInstance = null;
+let observador = null;
+
+function esperarVisible(video) {
+    if (observador) {
+        observador.disconnect();
+        observador = null;
+    }
+
+    observador = new IntersectionObserver((entradas) => {
+        if (entradas[0].isIntersecting) {
+            observador.disconnect();
+            observador = null;
+
+            if (hlsInstance) {
+                hlsInstance.startLoad();
+            }
+        }
+    }, { threshold: 0.25 });
+
+    observador.observe(video);
+}
 
 export function loadStream(url, dotNetHelper) {
     const video = document.getElementById("reproductor");
@@ -25,6 +46,11 @@ export function loadStream(url, dotNetHelper) {
             hlsInstance = null;
         }
 
+        if (observador) {
+            observador.disconnect();
+            observador = null;
+        }
+
         video.removeAttribute("src");
         video.removeAttribute("poster");
         video.currentTime = 0;
@@ -34,7 +60,7 @@ export function loadStream(url, dotNetHelper) {
         if (lowerUrl.endsWith(".m3u8")) {
             if (typeof Hls !== "undefined" && Hls.isSupported()) {
                 hlsInstance = new Hls({
-                    autoStartLoad: true,
+                    autoStartLoad: false,
                     enableWorker: true,
                     lowLatencyMode: false
                 });
@@ -56,11 +82,19 @@ export function loadStream(url, dotNetHelper) {
         };
 
         video.addEventListener("timeupdate", video._timeUpdateHandler);
+
+        if (hlsInstance) {
+            esperarVisible(video);
+        }
     }
 }
 
 export function playVideo() {
     const video = document.getElementById("reproductor");
+
+    if (hlsInstance && hlsInstance.media) {
+        hlsInstance.startLoad();
+    }
 
     if (video != null) {
         video.play();
@@ -69,6 +103,10 @@ export function playVideo() {
 
 export function togglePlay() {
     const video = document.getElementById("reproductor");
+
+    if (hlsInstance && hlsInstance.media) {
+        hlsInstance.startLoad();
+    }
 
     if (video != null) {
         if (video.paused) {

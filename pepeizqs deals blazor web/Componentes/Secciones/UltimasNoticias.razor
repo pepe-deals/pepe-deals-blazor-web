@@ -112,25 +112,32 @@
 		<div class="cuerpo-ancho" style="display: flex; flex-direction: column; gap: 40px; margin-top: 40px; margin-bottom: 40px;">
 			@foreach (var noticiaMostrar in noticiasMostrar)
 			{
+				string imagen = noticiaMostrar.Imagen;
+
+				if (noticiaMostrar.FechaEmpieza > new DateTime(2026, 12, 6))
+				{
+					imagen = imagen.Replace(".jpeg", ".webp");
+				}
+
 				string noticiaTitulo = Herramientas.Idiomas.ElegirTexto(idioma, noticiaMostrar.TituloEn, noticiaMostrar.TituloEs);
 
-				<div class="caja-noticia-contenido" style="display: flex; align-items: center;">
+				<div class="caja-noticia-contenido" style="display: flex;">
 					<div class="noticias-borrado" style="width: 50%;">
 						<a href="/news/@noticiaMostrar.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(Herramientas.Idiomas.ElegirTexto(idioma, noticiaMostrar.TituloEn, noticiaMostrar.TituloEs))/">
-							<img src="@noticiaMostrar.Imagen" onerror="this.closest('.noticias-borrado').remove();" class="imagen-expandir" style="width: 100%; height: 100%; display: block; border: 1px solid var(--fondoBotonPequeño);" alt="@noticiaTitulo" />
+							<img src="@imagen" onerror="this.closest('.noticias-borrado').remove();" class="imagen-expandir" style="width: 100%; height: 100%; display: block; object-fit: contain;" alt="@noticiaTitulo" />
 						</a>
 					</div>
 
 					<div style="width: 100%; display: flex; flex-direction: column; gap: 20px; padding: 20px;">
+						<div style="font-size: 16px; text-align: right; padding: 0px 20px;">
+							@noticiaMostrar.FechaEmpieza.Day.ToString()/@noticiaMostrar.FechaEmpieza.Month.ToString()/@noticiaMostrar.FechaEmpieza.Year.ToString()
+						</div>
+
 						<div style="font-size: 20px; padding: 0px 20px;">
 							@noticiaTitulo
 						</div>
 
-						<div style="font-size: 18px; text-align: right; padding: 0px 20px;">
-							@noticiaMostrar.FechaEmpieza.Day.ToString()/@noticiaMostrar.FechaEmpieza.Month.ToString()/@noticiaMostrar.FechaEmpieza.Year.ToString()
-						</div>
-
-						<div style="padding: 20px 25px; background-color: rgba(0,0,0,.15); border: 1px solid rgba(0,0,0,.3);">
+						<div style="padding: 20px 25px; background-color: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);">
 							@{
 								string texto = Herramientas.Idiomas.ElegirTexto(idioma, noticiaMostrar.ContenidoEn, noticiaMostrar.ContenidoEs);
 
@@ -163,13 +170,13 @@
 
 								if (noticiaMostrar.NoticiaTipo == Noticias.NoticiaTipo.Bundles)
 								{
-									<a href="/news/@noticiaMostrar.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(Herramientas.Idiomas.ElegirTexto(idioma, noticiaMostrar.TituloEn, noticiaMostrar.TituloEs))/" class="boton-pequeño" style="width: auto; margin-top: 20px; padding: 10px 15px;">
+									<a href="/news/@noticiaMostrar.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(Herramientas.Idiomas.ElegirTexto(idioma, noticiaMostrar.TituloEn, noticiaMostrar.TituloEs))/" class="boton-pequeño" style="width: auto; margin-top: 20px; padding: 12px 20px;">
 										@Herramientas.Idiomas.BuscarTexto(idioma, "String2", "LastNews")
 									</a>
 								}
 								else
 								{
-									<a href="/news/@noticiaMostrar.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(Herramientas.Idiomas.ElegirTexto(idioma, noticiaMostrar.TituloEn, noticiaMostrar.TituloEs))/" class="boton-pequeño" style="width: auto; margin-top: 20px; padding: 10px 15px;">
+									<a href="/news/@noticiaMostrar.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(Herramientas.Idiomas.ElegirTexto(idioma, noticiaMostrar.TituloEn, noticiaMostrar.TituloEs))/" class="boton-pequeño" style="width: auto; margin-top: 20px; padding: 12px 20px;">
 										@Herramientas.Idiomas.BuscarTexto(idioma, "String3", "LastNews")
 									</a>
 								}
@@ -182,8 +189,8 @@
 	}
 	else
 	{
-		<div class="caja-noticia-contenido cuerpo-ancho" style="margin-top: 40px; margin-bottom: 40px; padding: 20px;">
-			<div style="display: flex; align-items: start; gap: 15px;">
+		<div class="caja-noticia-contenido cuerpo-ancho" style="margin-top: 40px; margin-bottom: 40px;">
+			<div style="display: flex; align-items: start; gap: 15px; padding: 20px; background-color: rgba(255,255,255,.1);">
 				@foreach (var año in años)
 				{
 					<div>

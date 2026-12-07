@@ -20,7 +20,8 @@ public static class DominiosSospechosos
 	public static readonly HashSet<string> dominios = new()
 	{
 		"aocr.org", 
-		"binance.com", 
+		"binance.com",
+		"ghost-rider.com",
 		"heapr.com", 
 		"iboogie.com", 
 		"iconspedia.com", 

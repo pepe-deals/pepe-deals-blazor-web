@@ -76,3 +76,20 @@
         background-color: var(--fondoBotonPequeñoHover);
         transform: scale(1.01);
     }
+
+.boton-juego-tienda-enlace {
+    text-decoration: none;
+    color: var(--colorTexto);
+    background-color: var(--fondoBotonPequeño);
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: all .2s ease;
+    box-shadow: 0 2px 4px 0 rgba(0,0,0,.28),0 0 1px 0 rgba(0,0,0,.24);
+    display: block;
+}
+
+    .boton-juego-tienda-enlace:hover {
+        color: var(--colorTextoHover);
+        background-color: var(--fondoBotonPequeñoHover);
+        border: 1px solid rgba(255,255,255,.4);
+        transform: scale(1.015);
+    }
