@@ -54,7 +54,6 @@
     background-color: rgba(0,33,52);
     box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);
     border: 1px solid rgba(255,255,255,.2);
-    border-radius: 20px;
     overflow: hidden;
 }
 
@@ -64,3 +63,15 @@
     border-top-left-radius: inherit;
     border-top-right-radius: inherit;
 }
+
+.enlace-cabecera-noticias {
+    text-decoration: none;
+    color: var(--colorTexto);
+    margin-left: 30px;
+    transition: all 0.2s ease;
+}
+
+    .enlace-cabecera-noticias:hover {
+        color: var(--colorTextoHover);
+        transform: scale(1.02);
+    }

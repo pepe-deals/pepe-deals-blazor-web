@@ -34,7 +34,7 @@ builder.Services.AddResponseCompression(opciones =>
 {
 	opciones.Providers.Add<BrotliCompressionProvider>();
 	opciones.Providers.Add<GzipCompressionProvider>();
-	//opciones.Providers.Add<ZstandardCompressionProvider>();
+	opciones.Providers.Add<ZstandardCompressionProvider>();
 	opciones.EnableForHttps = true;
 	opciones.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(
 				new[] { "application/octet-stream", "application/rss+xml", "text/html",  "text/html; charset=utf-8", "text/css", "text/javascript", "application/javascript" });
@@ -43,21 +43,21 @@ builder.Services.AddRequestDecompression();
 
 builder.Services.Configure<GzipCompressionProviderOptions>(opciones =>
 {
-	opciones.Level = CompressionLevel.SmallestSize;
+	opciones.Level = CompressionLevel.Fastest;
 });
 
 builder.Services.Configure<BrotliCompressionProviderOptions>(opciones =>
 {
-	opciones.Level = CompressionLevel.Optimal;
+	opciones.Level = CompressionLevel.Fastest;
 });
 
-//builder.Services.Configure<ZstandardCompressionProviderOptions>(opciones =>
-//{
-//	opciones.CompressionOptions = new ZstandardCompressionOptions
-//	{
-//		Quality = 6
-//	};
-//});
+builder.Services.Configure<ZstandardCompressionProviderOptions>(opciones =>
+{
+	opciones.CompressionOptions = new ZstandardCompressionOptions
+	{
+		Quality = 6
+	};
+});
 
 #endregion
 
@@ -282,7 +282,7 @@ builder.Services.AddSingleton<IDecompiladores, Decompiladores2>();
 
 builder.Services.AddCors(policy => {
 	policy.AddPolicy("Extension", builder =>
-		builder.WithOrigins("https://*:5001/").SetIsOriginAllowedToAllowWildcardSubdomains().AllowAnyOrigin()
+		builder.AllowAnyOrigin().WithMethods("GET", "POST").WithHeaders("Authorization", "Content-Type")
 	);
 });
 
@@ -439,6 +439,16 @@ ClasesDapper.Registrar();
 
 app.Use(async (contexto, siguiente) =>
 {
+	string dominio = contexto.Request.Host.Host;
+
+	if (dominio.Equals("pepeizqdeals.com", StringComparison.OrdinalIgnoreCase) ||
+		dominio.Equals("www.pepeizqdeals.com", StringComparison.OrdinalIgnoreCase))
+	{
+		contexto.Response.StatusCode = StatusCodes.Status301MovedPermanently;
+		contexto.Response.Headers.Location = $"https://pepe.deals{contexto.Request.PathBase}{contexto.Request.Path}{contexto.Request.QueryString}";
+		return;
+	}
+
 	string ipActual = contexto.Connection.RemoteIpAddress?.ToString() ?? "desconocida";
 
 	bool noEsDudosa = PeticionInterna.Es(contexto) == true || IpsPermitidas.Es(ipActual) == true;
@@ -687,6 +697,13 @@ else
 }
 
 app.UseSession(); //Para login de Steam
+
+#region CORS necesario para extension navegador web
+
+app.UseCors("Extension");
+
+#endregion
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseHttpsRedirection();
@@ -715,24 +732,6 @@ app.MapGet("/.well-known/ard.json", () => Results.NotFound());
 
 #region Extension Login
 
-app.MapPost("/extension/importar", async (HttpRequest peticion, List<string> ids) =>
-{
-	string token = peticion.Headers.Authorization.ToString().Replace("Bearer ", "");
-	byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
-
-	string usuarioId = await Herramientas.Conexiones.Pepedeals.Select(async conexion =>
-	{
-		return await conexion.QueryFirstOrDefaultAsync<string>("SELECT usuarioId FROM extensionTokens WHERE hash = @hash", new { hash });
-	});
-
-	if (usuarioId == null)
-	{
-		return Results.Unauthorized();
-	}
-
-	return Results.Ok();
-});
-
 app.MapGet("/extension/cuenta", async (HttpRequest peticion, UserManager<Usuario> usuarioManager) =>
 {
 	string token = peticion.Headers.Authorization.ToString().Replace("Bearer ", "");
@@ -755,8 +754,8 @@ app.MapGet("/extension/cuenta", async (HttpRequest peticion, UserManager<Usuario
 		return Results.Unauthorized();
 	}
 
-	return Results.Json(new { email = usuario.Email, avatar = usuario.Avatar });
-});
+	return Results.Json(new { id = usuario.Id, email = usuario.Email, avatar = usuario.Avatar });
+}).RequireCors("Extension");
 
 #endregion
 
@@ -766,12 +765,6 @@ app.MapRazorComponents<App>().AddInteractiveServerRenderMode(opciones =>
 {
 	opciones.DisableWebSocketCompression = false;
 });
-
-#region CORS necesario para extension navegador web
-
-app.UseCors("Extension");
-
-#endregion
 
 #region Redireccionador
 

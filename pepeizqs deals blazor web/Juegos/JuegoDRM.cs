@@ -958,6 +958,7 @@ namespace Juegos
 					"perigold.com",
 					"perplexity",
 					"petco",
+					"petit planet",
 					"petsmart",
 					"phonepe",
 					"photomatix pro",

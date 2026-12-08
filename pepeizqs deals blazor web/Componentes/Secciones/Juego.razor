@@ -3699,6 +3699,8 @@
 
     [PersistentState] public bool estaExcluido { get; set; }
 
+    [SupplyParameterFromQuery] private string move { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
         idioma = datos.Idioma;
@@ -4431,6 +4433,26 @@
             cargarComponentes = true;
 
             await InvokeAsync(StateHasChanged);
+
+            if (moduloJs != null && string.IsNullOrEmpty(move) == false)
+            {
+                try
+                {
+                    if (move.ToLower() == "bundles")
+                    {
+                        await moduloJs.InvokeVoidAsync("moverScroll", "bundles");
+                    }
+                    else if (move.ToLower() == "free")
+                    {
+                        await moduloJs.InvokeVoidAsync("moverScroll", "gratis");
+                    }
+                    else if (move.ToLower() == "subscriptions")
+                    {
+                        await moduloJs.InvokeVoidAsync("moverScroll", "suscripciones");
+                    }
+                }
+                catch { }
+            }
         }
     }
 
