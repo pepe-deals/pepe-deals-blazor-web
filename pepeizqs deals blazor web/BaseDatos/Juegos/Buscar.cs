@@ -2,11 +2,9 @@
 
 using Dapper;
 using Juegos;
-using Servicios;
 using System.Data;
 using System.Text.Json;
 using Tiendas2;
-using static pepeizqs_deals_blazor_web.Componentes.Cuenta.Cuenta.Juegos;
 using static pepeizqs_deals_blazor_web.Componentes.Secciones.Minimos.Minimos;
 
 namespace BaseDatos.Juegos

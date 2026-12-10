@@ -1084,6 +1084,7 @@ namespace Juegos
 					"starmaker",
 					"startallback",
 					"steak 'n shake",
+					"steam account",
 					"steam gift",
 					"steam gift card",
 					"sticky password",

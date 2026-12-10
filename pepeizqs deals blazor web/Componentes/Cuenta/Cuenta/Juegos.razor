@@ -347,20 +347,4 @@ else
 
 		return pasaDRM && pasaBuscador;
 	}).ToList();
-
-	public class JuegoUsuario
-	{
-		public int Id { get; set; }
-		public string Nombre { get; set; }
-		public List<JuegoUsuarioDRM> DRMs { get; set; }
-		public string Imagen { get; set; }
-	}
-
-	public class JuegoUsuarioDRM
-	{
-		public JuegoDRM DRM { get; set; }
-		public string Id { get; set; }
-		public int JugadoTiempo { get; set; }
-		public int JugadoUltimaVez { get; set; }
-	}
 }

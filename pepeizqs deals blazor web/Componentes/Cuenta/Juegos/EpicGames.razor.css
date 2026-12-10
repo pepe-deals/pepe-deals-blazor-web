@@ -1,60 +1,21 @@
-.caja-cuenta-epic-contenido {
-    background-color: var(--fondoSubsubcabecera);
-    border: 2px solid var(--glaseadoBorde);
-    box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);
-    border-radius: 20px;
+.caja-cuenta-bloque {
+    background-color: rgba(0,0,0,.2);
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border: 1px solid rgba(0,0,0,.5);
+    padding: 30px;
+    justify-content: space-between;
 }
 
-.caja-cuenta-epic-titulo {
-    background: color-mix(in srgb, var(--fondoSubcabecera) 45%, var(--fondoBotonPequeño));
-    font-size: 18px;
-    padding: 20px 30px;
-    border-top-left-radius: inherit;
-    border-top-right-radius: inherit;
-}
-
-.cargando {
-    width: 48px;
-    height: 48px;
-    border: 5px solid var(--colorTexto);
-    border-bottom-color: transparent;
-    border-radius: 50%;
-    display: inline-block;
-    box-sizing: border-box;
-    animation: rotacion 1s linear infinite;
-}
-
-@keyframes rotacion {
-    0% {
-        transform: rotate(0deg);
-    }
-
-    100% {
-        transform: rotate(360deg);
-    }
-}
-
-.entrada-texto {
-    padding: 5px 10px;
-    background-color: var(--fondoEntrada);
-    border: 0px;
-    color: var(--colorTexto);
+.juego-imagen {
     display: block;
-    width: 100%;
-    min-width: 100%;
-    vertical-align: middle;
-    border-bottom: 1px solid var(--fondoEntrada);
-    font-size: 16px;
+    max-width: 231px;
 }
 
-    .entrada-texto::placeholder {
-        font-size: 14px;
+@media(max-width: 800px) {
+    .juego-imagen {
+        display: none;
     }
-
-    .entrada-texto:focus {
-        outline: none;
-    }
-
-    .entrada-texto:hover {
-        border-bottom: 1px solid var(--colorEnlace);
-    }
+}

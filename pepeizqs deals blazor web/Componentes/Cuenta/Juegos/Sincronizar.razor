@@ -53,16 +53,6 @@
 				</div>
 			</button>
 
-			<button @onclick="MostrarEpic" @onmouseenter="CambiarFondoEpic" @onmouseleave="RestaurarFondoEpic" style="@fondoEpic @backdropEpic border: 0px; height: 50px; padding: 15px 25px; display: flex; align-items: center; color: var(--colorTexto); border-radius: inherit; @(seccionActual == SeccionDRM.Epic ? "gap: 20px;" : "")">
-				<div style="display: flex; max-width: 30px; max-height: 30px;">
-					<img src="@JuegoDRM2.SacarImagen(JuegoDRM.Epic)" style="width: 100%; height: 100%;" />
-				</div>
-
-				<div class="caja-sincronizar-animacion @(seccionActual == SeccionDRM.Epic ? "visible" : "")" style="font-size: 16px;">
-					@JuegoDRM2.DevolverDRM(JuegoDRM.Epic)
-				</div>
-			</button>
-
 			<button @onclick="MostrarUbisoft" @onmouseenter="CambiarFondoUbisoft" @onmouseleave="RestaurarFondoUbisoft" style="@fondoUbisoft @backdropUbisoft border: 0px; height: 50px; padding: 15px 25px; display: flex; align-items: center; color: var(--colorTexto); border-radius: inherit; @(seccionActual == SeccionDRM.Ubisoft ? "gap: 20px;" : "")">
 				<div style="display: flex; max-width: 30px; max-height: 30px;">
 					<img src="@JuegoDRM2.SacarImagen(JuegoDRM.Ubisoft)" style="width: 100%; height: 100%;" />
@@ -97,10 +87,6 @@
 		else if (seccionActual == SeccionDRM.Amazon)
 		{
 			<Amazon idioma="@idioma" usuarioId="@usuarioId" />
-		}
-		else if (seccionActual == SeccionDRM.Epic)
-		{
-			<EpicGames idioma="@idioma" usuarioId="@usuarioId" />
 		}
 		else if (seccionActual == SeccionDRM.Ubisoft)
 		{
@@ -158,10 +144,6 @@
 				else if (seccionActual == SeccionDRM.Amazon)
 				{
 					await MostrarAmazon();
-				}
-				else if (seccionActual == SeccionDRM.Epic)
-				{
-					await MostrarEpic();
 				}
 				else if (seccionActual == SeccionDRM.Ubisoft)
 				{
@@ -230,7 +212,6 @@
 		Steam,
 		GOG,
 		Amazon,
-		Epic,
 		Ubisoft,
 		EA
 	}
@@ -240,7 +221,6 @@
 		fondoSteam = "background: transparent;";
 		fondoGOG = "background: transparent;";
 		fondoAmazon = "background: transparent;";
-		fondoEpic = "background: transparent;";
 		fondoUbisoft = "background: transparent;";
 		fondoEA = "background: transparent;";
 	}
@@ -306,27 +286,6 @@
 	private async Task RestaurarFondoAmazon()
 	{
 		backdropAmazon = string.Empty;
-	}
-
-	private string fondoEpic = "background: transparent;";
-	private string backdropEpic = string.Empty;
-
-	private async Task MostrarEpic()
-	{
-		TransparentarFondos();
-		seccionActual = SeccionDRM.Epic;
-		plataforma = seccionActual.ToString();
-		fondoEpic = "background: var(--botonSeleccionado);";
-	}
-
-	private async Task CambiarFondoEpic()
-	{
-		backdropEpic = "backdrop-filter: brightness(50%);";
-	}
-
-	private async Task RestaurarFondoEpic()
-	{
-		backdropEpic = string.Empty;
 	}
 
 	private string fondoUbisoft = "background: transparent;";

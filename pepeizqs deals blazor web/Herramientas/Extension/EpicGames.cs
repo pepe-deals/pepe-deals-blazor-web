@@ -4,7 +4,7 @@ using Dapper;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Cryptography;
 using System.Text;
-using static pepeizqs_deals_blazor_web.Componentes.Cuenta.Juegos.EpicGames;
+using System.Text.Json.Serialization;
 
 namespace Herramientas.Extension
 {
@@ -12,6 +12,18 @@ namespace Herramientas.Extension
 	{
 		public string Token { get; set; }
 		public List<EpicLibreriaJuego> Juegos { get; set; }
+	}
+
+	public class EpicLibreriaJuego
+	{
+		[JsonPropertyName("appName")]
+		public string AppName { get; set; }
+
+		[JsonPropertyName("namespace")]
+		public string Namespace { get; set; }
+
+		[JsonPropertyName("catalogItemId")]
+		public string CatalogItemId { get; set; }
 	}
 
 

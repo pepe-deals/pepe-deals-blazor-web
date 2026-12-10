@@ -7,6 +7,8 @@
 
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Web
+@using global::Juegos
+@using pepeizqs_deals_blazor_web.Componentes.Cuenta.Juegos
 @using pepeizqs_deals_web.Data
 
 @inject IJSRuntime JavaScript
@@ -76,7 +78,7 @@
                 </button>
             </div>
 
-            <div class="sidebar-separador"></div>
+            <div class="sidebar-separador"/>
 
             <div class="sidebar-seccion">
                 <button @onclick="MostrarNotificacionesCorreo" class="sidebar-item @(seccion == "notifications-email" ? "sidebar-item-activo" : "")">
@@ -94,7 +96,21 @@
                 </button>
             </div>
 
-            <div class="sidebar-separador"></div>
+            @if (usuarioAdmin == true)
+            {
+                <div class="sidebar-separador" />
+
+                <div class="sidebar-seccion">
+                    <button @onclick="MostrarSincronizarEpicGames" class="sidebar-item @(seccion == "sync-epic" ? "sidebar-item-activo" : "")">
+                        <div class="sidebar-item-icono">
+                            <img src="@JuegoDRM2.SacarImagen(JuegoDRM.Epic)"/>
+                        </div>
+                        <span>@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String47", "Account"), "Epic Games")</span>
+                    </button>
+                </div>
+            }
+
+            <div class="sidebar-separador"/>
 
             <div class="sidebar-seccion">
                 <button @onclick="MostrarJuegos" class="sidebar-item @(seccion == "games" ? "sidebar-item-activo" : "")">
@@ -135,6 +151,14 @@
                 <option value="notifications-email" selected="@(seccion == "notifications-email")">@Herramientas.Idiomas.BuscarTexto(idioma, "String3", "Account")</option>
                 <option value="notifications-push" selected="@(seccion == "notifications-push")">@Herramientas.Idiomas.BuscarTexto(idioma, "String21", "Account")</option>
             </optgroup>
+
+            @if (usuarioAdmin == true)
+            {
+                <optgroup label="@Herramientas.Idiomas.BuscarTexto(idioma, "SidebarSincronizar", "Account")">
+                    <option value="sync-epic" selected="@(seccion == "sync-epic")">@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String47", "Account"), "Epic Games")</option>
+                </optgroup>
+            }
+
             <optgroup label="@Herramientas.Idiomas.BuscarTexto(idioma, "SidebarJuegos", "Account")">
                 <option value="games" selected="@(seccion == "games")">@Herramientas.Idiomas.BuscarTexto(idioma, "String35", "Account")</option>
                 <option value="excluded-games" selected="@(seccion == "excluded-games")">@Herramientas.Idiomas.BuscarTexto(idioma, "String39", "Account")</option>
@@ -220,6 +244,11 @@
             {
                 <ExtensionToken idioma="@idioma" usuarioId="@usuarioId" />
             }
+
+            @if (mostrarSincronizarEpicGames == true)
+            {
+                <EpicGames idioma="@idioma" usuarioId="@usuarioId" />
+            }
         </div>
 
     </div>
@@ -282,6 +311,7 @@
                     case "excluded-games": MostrarJuegosExcluir(); break;
                     case "authenticator": MostrarDobleAutentificacion(); break;
                     case "extension-token": MostrarExtensionToken(); break;
+                    case "sync-epic": MostrarSincronizarEpicGames(); break;
                 }
             }
         }
@@ -398,6 +428,8 @@
         mostrarJuegosExcluir = false;
         mostrarDobleAutentificacion = false;
         mostrarExtensionToken = false;
+
+        mostrarSincronizarEpicGames = false;
     }
 
     private async Task CambiarSeccionMovil(ChangeEventArgs e)
@@ -499,7 +531,7 @@
         mostrarForo = true;
         seccion = "forum";
     }
-    
+
     private bool mostrarCorreoPatreon = false;
 
     private async void MostrarCorreoPatreon()
@@ -510,7 +542,7 @@
         mostrarCorreoPatreon = true;
         seccion = "mail-patreon";
     }
- 
+
     private bool mostrarDobleAutentificacion = false;
 
     private async void MostrarDobleAutentificacion()
@@ -557,6 +589,21 @@
         tituloNavegador = tituloOpcion + " • pepe's deals";
         mostrarNotificacionesPush = true;
         seccion = "notifications-push";
+    }
+
+    #endregion
+
+    #region Sincronizar
+
+    private bool mostrarSincronizarEpicGames = false;
+
+    private async void MostrarSincronizarEpicGames()
+    {
+        CerrarPestañas();
+        tituloOpcion = string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String47", "Account"), "Epic Games");
+        tituloNavegador = tituloOpcion + " • pepe's deals";
+        mostrarSincronizarEpicGames = true;
+        seccion = "sync-epic";
     }
 
     #endregion
