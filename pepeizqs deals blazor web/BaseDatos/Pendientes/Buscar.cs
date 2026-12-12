@@ -299,6 +299,7 @@ namespace BaseDatos.Pendientes
 		public string Enlace { get; set; }
 		public string Nombre { get; set; }
 		public string Imagen { get; set; }
+		public string Id { get; set; }
 	}
 
 	public class PendientesTienda

@@ -543,6 +543,11 @@
             }
         }
 
+        if (idsPendiente == "0")
+        {
+            await CuandoIdPendientesSeaCero(nombrePendiente);
+        }
+
         #endregion
 
         if (string.IsNullOrEmpty(idsPendiente) == true)
@@ -831,14 +836,28 @@
 
                 if (id.ToLower() == "amazon")
                 {
-                    enlacePendiente = "amazon-games://play/" + juego.Enlace;
+                    enlacePendiente = "amazon-games://play/" + juego.Id;
                 }
                 else
                 {
-                    enlacePendiente = juego.Enlace;
+                    enlacePendiente = juego.Id;
                 }
 
                 idsPendiente = "0";
+
+                var resultado = await BaseDatos.Pendientes.Buscar.IDs(nombrePendiente);
+
+                if (resultado != null)
+                {
+                    List<int> ids = resultado.Values.First();
+
+                    if (ids?.Count > 0)
+                    {
+                        idsPendiente = string.Join(",", ids);
+                    }
+                }
+
+                await AñadirResultados();
             }
         }
 
@@ -1079,15 +1098,15 @@
             return;
         }
 
-        HashSet<int> idsDeseados = idsPendiente.Split(',', StringSplitOptions.RemoveEmptyEntries)
+        HashSet<int> idsPendientes = idsPendiente.Split(',', StringSplitOptions.RemoveEmptyEntries)
                         .Select(id => int.TryParse(id.Trim(), out int n) ? n : -1)
                         .Where(n => n > 0)
                         .ToHashSet();
 
-        seleccionados.RemoveAll(j => idsDeseados.Contains(j.Id) == false);
+        seleccionados.RemoveAll(j => idsPendientes.Contains(j.Id) == false);
 
         HashSet<int> idsYaEnLista = seleccionados.Select(j => j.Id).ToHashSet();
-        List<int> idsFaltantes = idsDeseados.Where(id => !idsYaEnLista.Contains(id)).ToList();
+        List<int> idsFaltantes = idsPendientes.Where(id => !idsYaEnLista.Contains(id)).ToList();
 
         foreach (int id in idsFaltantes)
         {

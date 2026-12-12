@@ -1,59 +1,62 @@
 ﻿@using APIs.GOG
-@using System.Text.Json
 @using global::Juegos
 @using pepeizqs_deals_web.Data
+@using System.Text.Json
 
-@if (usuario != null)
+@if (opciones != null)
 {
-	<div style="display: grid; gap: 30px; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); width: 100%;">
-		<div class="caja-cuenta-gog-contenido">
-			<div class="caja-cuenta-gog-titulo" style="display: flex; align-items: center; gap: 20px; text-align: left;">
-				<img src="@JuegoDRM2.SacarImagen(JuegoDRM.GOG)" style="max-width: 24px; max-height: 24px;" />
-
+	<div style="padding: 30px; display: flex; flex-direction: column; gap: 30px;">
+		<div class="caja-cuenta-bloque">
+			<div style="padding: 15px 20px; background-color: rgba(0,0,0,.3); display: flex; align-items: center; gap: 20px;">
 				<div>
 					@Herramientas.Idiomas.BuscarTexto(idioma, "String11", "AccountGames")
 				</div>
+                
+				<img src="@JuegoDRM2.SacarImagen(JuegoDRM.GOG)" style="margin-left: auto; width: 24px; height: 24px;" />
 			</div>
 
-			<div style="padding: 20px 30px; display: flex; flex-direction: column; gap: 20px;">
+			<div style="display: flex; flex-direction: column; gap: 20px; padding: 20px;">
 				<div style="display: flex; align-items: center; gap: 20px;">
-					<div style="background-color: var(--fondoBien); padding: 10px 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 1px 0px rgba(0, 0, 0, 0.1);">
+					<div style="background-color: var(--fondoBien); border: 1px solid rgba(255,255,255,.2); padding: 10px 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 1px 0px rgba(0, 0, 0, 0.1);">
 						@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String8", "AccountGames"), cantidadJuegos.ToString())
 					</div>
 
-					<div style="background-color: var(--fondoAlerta); padding: 10px 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 1px 0px rgba(0, 0, 0, 0.1);">
+					<div style="background-color: var(--fondoAlerta); border: 1px solid rgba(255,255,255,.2); padding: 10px 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 1px 0px rgba(0, 0, 0, 0.1);">
 						@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String9", "AccountGames"), cantidadDeseados.ToString())
 					</div>
-				</div>
-			
-				<div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px;">
-					@if (usuario.GogAccountLastCheck != null)
-					{
-						<div>
-							@Herramientas.Idiomas.BuscarTexto(idioma, "String10", "AccountGames") @Herramientas.Calculadora.DiferenciaTiempo(usuario.GogAccountLastCheck, idioma)
-						</div>
-					}
 
-					@if (string.IsNullOrEmpty(usuario.GogAccount) == false)
+					@if (opciones.GogAccountLastCheck != null)
 					{
-						<div>
-							@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String35", "AccountGames"), usuario.GogAccount)
-						</div>
-					}
-
-					@if (string.IsNullOrEmpty(usuario.GogId) == false)
-					{
-						<div>
-							@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String41", "AccountGames"), usuario.GogId)
+						<div style="font-size: 14px;">
+							@Herramientas.Idiomas.BuscarTexto(idioma, "String10", "AccountGames") @Herramientas.Calculadora.DiferenciaTiempo(opciones.GogAccountLastCheck, idioma)
 						</div>
 					}
 				</div>
+
+				@if (string.IsNullOrEmpty(opciones.GogAccount) == false || string.IsNullOrEmpty(opciones.GogId) == false)
+				{
+					<div style="display: flex; flex-direction: column; gap: 15px; font-size: 14px;">
+						@if (string.IsNullOrEmpty(opciones.GogAccount) == false)
+						{
+							<div>
+								@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String35", "AccountGames"), opciones.GogAccount)
+							</div>
+						}
+
+						@if (string.IsNullOrEmpty(opciones.GogId) == false)
+						{
+							<div>
+								@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String41", "AccountGames"), opciones.GogId)
+							</div>
+						}
+					</div>
+				}
 			</div>
 		</div>
 
-		<div class="caja-cuenta-gog-contenido">
-			<div class="caja-cuenta-gog-titulo" style="display: flex; align-items: center; gap: 20px;">
-				<div style="font-size: 18px;">
+		<div class="caja-cuenta-bloque">
+			<div style="padding: 15px 20px; background-color: rgba(0,0,0,.3); display: flex; align-items: center; gap: 20px;">
+				<div>
 					@Herramientas.Idiomas.BuscarTexto(idioma, "String16", "AccountGames")
 				</div>
 
@@ -66,36 +69,36 @@
 				</div>
 			</div>
 
-			<div style="padding: 20px 30px; display: flex; flex-direction: column; gap: 20px;">
-				<button @onclick="ClickearEnseñarImagen" style="outline: none; border: 0; background-color: transparent; color: var(--colorTextoOscuro); padding: 0px; text-align: left;">
+			<div style="display: flex; flex-direction: column; gap: 20px; padding: 20px;">
+				<button @onclick="ClickearEnseñarImagen" class="boton-cuenta-imagen">
 					@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String3", "AccountGames"), "GOG")
 				</button>
 
 				@if (ocupado == false)
 				{
-					<input class="entrada-texto" placeholder="https://www.gog.com/u/[@Herramientas.Idiomas.BuscarTexto(idioma, "String1", "AccountGames")]" value="@usuario.GogAccount" @oninput="TextoCambiaGogCuenta" />
+					<input class="entrada-texto" placeholder="https://www.gog.com/u/[@Herramientas.Idiomas.BuscarTexto(idioma, "String1", "AccountGames")]" value="@opciones.GogAccount" @oninput="TextoCambiaGogCuenta" />
 				}
 				else
 				{
-					<div>@usuario.GogAccount</div>
+					<div>@opciones.GogAccount</div>
 				}
 
 				@if (errorCuentaUsada == true)
 				{
-					<div style="background-color: var(--fondoPeligro); padding: 20px">
+					<div style="background-color: var(--fondoPeligro); padding: 20px; border: 1px solid rgba(255,255,255,.2); border-radius: 5px;">
 						@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String4", "AccountGames"), "GOG")
 					</div>
 				}
 
-				@if (usuario.GogAccountLastCheck + TimeSpan.FromMinutes(10) > DateTime.Now)
+				@if (opciones.GogAccountLastCheck + TimeSpan.FromMinutes(10) > DateTime.Now)
 				{
-					<div style="background-color: var(--fondoPeligro); padding: 20px">
+					<div style="background-color: var(--fondoPeligro); padding: 20px; border: 1px solid rgba(255,255,255,.2); border-radius: 5px;">
 						<div>
 							@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String12", "AccountGames"), "GOG")
 						</div>
 
 						<div style="margin-top: 10px;">
-							<label>@Herramientas.Idiomas.BuscarTexto(idioma, "String10", "AccountGames"): @Herramientas.Calculadora.DiferenciaTiempo(usuario.GogAccountLastCheck, idioma)</label>
+							<label>@Herramientas.Idiomas.BuscarTexto(idioma, "String10", "AccountGames"): @Herramientas.Calculadora.DiferenciaTiempo(opciones.GogAccountLastCheck, idioma)</label>
 						</div>
 					</div>
 				}
@@ -103,7 +106,7 @@
 				{
 					if (ocupado == false)
 					{
-						<button class="boton-pequeño" style="font-size: 18px; padding: 10px 30px; width: fit-content;" @onclick="@(e => ActualizarCuenta(e))">
+						<button class="boton-pequeño" style="padding: 10px 30px; width: fit-content;" @onclick="@(e => ActualizarCuenta(e))">
 							@Herramientas.Idiomas.BuscarTexto(idioma, "String5", "AccountGames")
 						</button>
 					}
@@ -120,105 +123,180 @@
 			</div>
 		</div>
 
-		<div class="caja-cuenta-gog-contenido">
-			<div class="caja-cuenta-gog-titulo" style="font-size: 18px;">
-				@Herramientas.Idiomas.BuscarTexto(idioma, "String30", "AccountGames")
+		@if (string.IsNullOrEmpty(opciones.GogId) == false)
+		{
+			<div style="border: 1px solid rgba(0,0,0,.9); border-radius: 5px;">
+				<div class="caja-cuenta-bloque">
+					<div style="padding: 15px 20px; background-color: rgba(0,0,0,.3); display: flex; align-items: center; gap: 20px;">
+						@Herramientas.Idiomas.BuscarTexto(idioma, "String30", "AccountGames")
+					</div>
+				</div>
+
+				<div style="display: flex; flex-direction: column; gap: 10px; padding: 10px; background-color: rgba(255,255,255,.02);">
+					<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background-color: rgba(0,0,0,.25); border: 1px solid rgba(0,0,0,.5); border-radius: 5px;">
+						<div class="checkbox-caja">
+							<input type="checkbox" class="checkbox-interior" checked="@estadoJuegos" @onchange="ClickearCambioJuegos">
+						</div>
+
+						<div>
+							@Herramientas.Idiomas.BuscarTexto(idioma, "String31", "AccountGames")
+						</div>
+
+						<div class="tooltip-juego" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String32", "AccountGames")" style="margin-left: auto;">
+							<div style="width: 24px; height: 24px;">
+								<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+									<path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
+								</svg>
+							</div>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background-color: rgba(0,0,0,.25); border: 1px solid rgba(0,0,0,.5); border-radius: 5px;">
+						<div class="checkbox-caja">
+							<input type="checkbox" class="checkbox-interior" checked="@estadoDeseados" @onchange="ClickearCambioDeseados">
+						</div>
+
+						<div>
+							@Herramientas.Idiomas.BuscarTexto(idioma, "String33", "AccountGames")
+						</div>
+
+						<div class="tooltip-juego" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String34", "AccountGames")" style="margin-left: auto;">
+							<div style="width: 24px; height: 24px;">
+								<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+									<path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
+								</svg>
+							</div>
+						</div>
+					</div>
+
+					@if (cantidadJuegos > 0)
+					{
+						<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background-color: rgba(0,0,0,.25); border: 1px solid rgba(0,0,0,.5); border-radius: 5px;">
+							<button @onclick="ClickearBorrarJuegos" class="boton-pequeño" style="width: fit-content; background-color: var(--fondoPeligro); padding: 10px 20px;">
+								@Herramientas.Idiomas.BuscarTexto(idioma, "String37", "AccountGames")
+							</button>
+
+							<div class="tooltip-juego" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String38", "AccountGames")" style="margin-left: auto;">
+								<div style="width: 24px; height: 24px;">
+									<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+										<path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
+									</svg>
+								</div>
+							</div>
+						</div>
+					}
+
+					@if (cantidadDeseados > 0)
+					{
+						<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background-color: rgba(0,0,0,.25); border: 1px solid rgba(0,0,0,.5); border-radius: 5px;">
+							<button @onclick="ClickearBorrarDeseados" class="boton-pequeño" style="width: fit-content; background-color: var(--fondoPeligro); padding: 10px 20px;">
+								@Herramientas.Idiomas.BuscarTexto(idioma, "String39", "AccountGames")
+							</button>
+
+							<div class="tooltip-juego" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String40", "AccountGames")" style="margin-left: auto;">
+								<div style="width: 24px; height: 24px;">
+									<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+										<path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
+									</svg>
+								</div>
+							</div>
+						</div>
+					}
+
+					<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background-color: rgba(0,0,0,.25); border: 1px solid rgba(0,0,0,.5); border-radius: 5px;">
+						<button @onclick="ClickearBorrarTodo" class="boton-pequeño" style="width: fit-content; background-color: var(--fondoPeligro); padding: 10px 20px;">
+							@Herramientas.Idiomas.BuscarTexto(idioma, "String42", "AccountGames")
+						</button>
+
+						<div class="tooltip-juego" data-tooltip="@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String43", "AccountGames"), "GOG")" style="margin-left: auto;">
+							<div style="width: 24px; height: 24px;">
+								<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+									<path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
+								</svg>
+							</div>
+						</div>
+					</div>
+				</div>
 			</div>
 
-			<div style="padding: 20px 30px;">
-				<div style="display: flex; align-items: center; gap: 30px; padding: 10px 0px;">
-					<div class="checkbox-caja">
-						<input type="checkbox" class="checkbox-interior" checked="@estadoJuegos" @onchange="ClickearCambioJuegos">
-					</div>
-
-					<div>
-						@Herramientas.Idiomas.BuscarTexto(idioma, "String31", "AccountGames")
-					</div>
-
-					<div class="tooltip-juego" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String32", "AccountGames")">
-						<div style="width: 24px; height: 24px;">
-							<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-								<path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
-							</svg>
-						</div>
-					</div>
-				</div>
-
-				<hr />
-
-				<div style="display: flex; align-items: center; gap: 30px; padding: 10px 0px;">
-					<div class="checkbox-caja">
-						<input type="checkbox" class="checkbox-interior" checked="@estadoDeseados" @onchange="ClickearCambioDeseados">
-					</div>
-
-					<div>
-						@Herramientas.Idiomas.BuscarTexto(idioma, "String33", "AccountGames")
-					</div>
-
-					<div class="tooltip-juego" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String34", "AccountGames")">
-						<div style="width: 24px; height: 24px;">
-							<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-								<path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
-							</svg>
-						</div>
-					</div>
-				</div>
-
+			<div class="caja-cuenta-bloque">
 				@if (cantidadJuegos > 0)
 				{
-					<hr />
+					@if (juegos == null || juegos?.Count == 0)
+					{
+						<div style="display: flex; align-items: center; gap: 20px; padding: 15px 20px; background-color: rgba(0,0,0,.3);">
+							<div>
+								@Herramientas.Idiomas.BuscarTexto(idioma, "String49", "Account")
+							</div>
 
-					<div style="display: flex; align-items: center; gap: 25px;">
-						<button @onclick="ClickearBorrarJuegos" class="boton-pequeño" style="width: fit-content; background-color: var(--fondoPeligro); padding: 10px 20px;">
-							@Herramientas.Idiomas.BuscarTexto(idioma, "String37", "AccountGames")
-						</button>
-
-						<div class="tooltip-juego" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String38", "AccountGames")">
-							<div style="width: 24px; height: 24px;">
-								<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-									<path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
-								</svg>
+							<div class="tooltip-juego" style="margin-left: auto;" data-tooltip="@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String51", "Account"), "GOG")">
+								<div style="width: 24px; height: 24px;">
+									<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+										<path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
+									</svg>
+								</div>
 							</div>
 						</div>
-					</div>
-				}
 
-				@if (cantidadDeseados > 0)
-				{
-					<hr />
-
-					<div style="display: flex; align-items: center; gap: 25px;">
-						<button @onclick="ClickearBorrarDeseados" class="boton-pequeño" style="width: fit-content; background-color: var(--fondoPeligro); padding: 10px 20px;">
-							@Herramientas.Idiomas.BuscarTexto(idioma, "String39", "AccountGames")
-						</button>
-
-						<div class="tooltip-juego" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String40", "AccountGames")">
-							<div style="width: 24px; height: 24px;">
-								<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-									<path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
-								</svg>
-							</div>
+						<div style="display: flex; align-items: center; gap: 20px; padding: 20px;">
+							<button @onclick="ClickearEnseñarJuegos" class="boton-pequeño" style="width: fit-content; padding: 10px 20px;">
+								@Herramientas.Idiomas.BuscarTexto(idioma, "String50", "Account")
+							</button>
 						</div>
-					</div>
-				}
+					}
+					else if (juegos?.Count > 0)
+					{
+						string cantidadSincronizados = juegos?.Count.ToString() + " / " + cantidadJuegos.ToString();
 
-				<hr />
-
-				<div style="display: flex; align-items: center; gap: 25px;">
-					<button @onclick="ClickearBorrarTodo" class="boton-pequeño" style="width: fit-content; background-color: var(--fondoPeligro); padding: 10px 20px;">
-						@Herramientas.Idiomas.BuscarTexto(idioma, "String42", "AccountGames")
-					</button>
-
-					<div class="tooltip-juego" data-tooltip="@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String43", "AccountGames"), "GOG")">
-						<div style="width: 24px; height: 24px;">
-							<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-								<path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
-							</svg>
+						<div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
+							@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String52", "Account"), cantidadSincronizados)
 						</div>
-					</div>
-				</div>
+
+						<div style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
+							<Virtualize Context="juego" Items="juegos" ItemSize="87" OverscanCount="3">
+								<ItemContent>
+									<div style="display: flex; align-items: center; gap: 20px; background-color: rgba(0,0,0,0.15); justify-content: space-between;">
+										<a class="boton-pequeño" style="padding: 1px;" href="/game/@juego.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(juego.Nombre)/" target="_blank">
+											<div style="display: flex; align-items: center; gap: 20px;">
+												<img src="@juego.Imagen" alt="@juego.Nombre" class="juego-imagen" />
+											
+												<div style="width: 100%;">
+													<div>@juego.Nombre</div>
+
+													<div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+														@foreach (var drm in juego.DRMs)
+														{
+															bool mostrarDRM = true;
+
+															if (drm.DRM == JuegoDRM.NoEspecificado)
+															{
+																mostrarDRM = false;
+															}
+
+															if (mostrarDRM == true)
+															{
+																@if (drm.JugadoTiempo > 0)
+																{
+																	TimeSpan tiempoJugado = TimeSpan.FromMinutes((long)drm.JugadoTiempo);
+
+																	string horasJugadas = tiempoJugado.TotalHours.ToString("N1");
+
+																	<label style="font-size: 14px;">@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String28", "AccountGames"), horasJugadas)</label>
+																}
+															}
+														}
+													</div>
+												</div>
+											</div>
+										</a>
+									</div>
+								</ItemContent>
+							</Virtualize>
+						</div>
+					}
+				}
 			</div>
-		</div>
+		}
 	</div>
 }
 
@@ -249,12 +327,14 @@
 	[Parameter]
 	public string usuarioId { get; set; }
 
-	private Usuario usuario = new Usuario();
+	[PersistentState] public Usuario opciones { get; set; }
+
+	[PersistentState] public int cantidadJuegos { get; set; }
+	[PersistentState] public int cantidadDeseados { get; set; }
+
 	private List<GOGUsuarioJuego> listadoJuegos = null;
 
-	private string enlaceCuenta = string.Empty;
-	private int cantidadJuegos = 0;
-	private int cantidadDeseados = 0;
+	[PersistentState] public string enlaceCuenta { get; set; }
 
 	private bool enseñarImagen = false;
 
@@ -264,33 +344,50 @@
 
 	protected override async Task OnInitializedAsync()
 	{
-		usuario = await BaseDatos.Usuarios.Buscar.OpcionesGOG(usuarioId);
+		Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-		if (usuario != null)
+		await Task.WhenAll(tareaOpciones);
+	}
+
+	#region Inicio Tareas
+
+	[PersistentState] public bool cargadoUsuarioOpciones { get; set; }
+
+	public async Task CargarUsuarioOpciones(string usuarioId)
+	{
+		cargadoUsuarioOpciones = false;
+
+		cantidadJuegos = 0;
+
+		opciones = await BaseDatos.Usuarios.Buscar.OpcionesGOG(usuarioId);
+
+		if (opciones != null)
 		{
+			opciones.Id = usuarioId;
+
 			try
 			{
-				listadoJuegos = JsonSerializer.Deserialize<List<GOGUsuarioJuego>>(usuario.GogGames);
+				listadoJuegos = JsonSerializer.Deserialize<List<GOGUsuarioJuego>>(opciones.GogGames);
 			}
 			catch
-			{  }		
+			{ }
 
 			cantidadJuegos = listadoJuegos?.Count ?? 0;
 
-			if (string.IsNullOrEmpty(usuario.GogWishlist) == false)
+			if (string.IsNullOrEmpty(opciones.GogWishlist) == false)
 			{
-				cantidadDeseados = Herramientas.Listados.Generar(usuario.GogWishlist)?.Count ?? 0;
+				cantidadDeseados = Herramientas.Listados.Generar(opciones.GogWishlist)?.Count ?? 0;
 			}
 
-			if (usuario.GogAccountLastCheck != null)
+			if (opciones.GogAccountLastCheck != null)
 			{
-				if (usuario.GogAccountLastCheck + TimeSpan.FromMinutes(10) < DateTime.Now)
+				if (opciones.GogAccountLastCheck + TimeSpan.FromMinutes(10) < DateTime.Now)
 				{
 					ocupado = false;
 
-					if (string.IsNullOrEmpty(usuario.GogAccount) == false)
+					if (string.IsNullOrEmpty(opciones.GogAccount) == false)
 					{
-						enlaceCuenta = usuario.GogAccount;
+						enlaceCuenta = opciones.GogAccount;
 					}
 				}
 				else
@@ -299,13 +396,13 @@
 				}
 			}
 
-			if (usuario.GogGamesAllow == null)
+			if (opciones.GogGamesAllow == null)
 			{
 				estadoJuegos = "checked";
 			}
 			else
 			{
-				if (usuario.GogGamesAllow == true)
+				if (opciones.GogGamesAllow == true)
 				{
 					estadoJuegos = "checked";
 				}
@@ -315,13 +412,13 @@
 				}
 			}
 
-			if (usuario.GogWishlistAllow == null)
+			if (opciones.GogWishlistAllow == null)
 			{
 				estadoDeseados = "checked";
 			}
 			else
 			{
-				if (usuario.GogWishlistAllow == true)
+				if (opciones.GogWishlistAllow == true)
 				{
 					estadoDeseados = "checked";
 				}
@@ -331,7 +428,11 @@
 				}
 			}
 		}
+
+		cargadoUsuarioOpciones = true;
 	}
+
+	#endregion
 
 	private void TextoCambiaGogCuenta(ChangeEventArgs texto)
 	{
@@ -369,56 +470,56 @@
 
 				if (string.IsNullOrEmpty(idCuenta) == false)
 				{
-					bool mismaCuenta = await BaseDatos.Usuarios.Buscar.CuentaGogUsada(idCuenta, usuario.Id);
+					bool mismaCuenta = await BaseDatos.Usuarios.Buscar.CuentaGogUsada(idCuenta, opciones.Id);
 
 					if (mismaCuenta == true)
 					{
 						mensajeCargando = Herramientas.Idiomas.BuscarTexto(idioma, "Gog14", "Account");
 
-						usuario.GogAccount = enlaceCuenta;
+						opciones.GogAccount = enlaceCuenta;
 
 						bool actualizarJuegos = true;
 
-						if (usuario.GogGamesAllow.HasValue == true && usuario.GogGamesAllow == false)
+						if (opciones.GogGamesAllow.HasValue == true && opciones.GogGamesAllow == false)
 						{
 							actualizarJuegos = false;
 						}
 
 						if (actualizarJuegos == true)
 						{
-							usuario.GogGames = JsonSerializer.Serialize(await APIs.GOG.Cuenta.BuscarJuegos(enlaceCuenta));
+							opciones.GogGames = JsonSerializer.Serialize(await APIs.GOG.Cuenta.BuscarJuegos(enlaceCuenta));
 						}
 
 						bool actualizarDeseados = true;
 
-						if (usuario.GogWishlistAllow.HasValue == true && usuario.GogWishlistAllow == false)
+						if (opciones.GogWishlistAllow.HasValue == true && opciones.GogWishlistAllow == false)
 						{
 							actualizarDeseados = false;
 						}
 
 						if (actualizarDeseados == true)
 						{
-							usuario.GogWishlist = await APIs.GOG.Cuenta.BuscarDeseados(idCuenta);
+							opciones.GogWishlist = await APIs.GOG.Cuenta.BuscarDeseados(idCuenta);
 						}
 						
-						usuario.GogAccountLastCheck = DateTime.Now;
-						usuario.GogId = idCuenta;
+						opciones.GogAccountLastCheck = DateTime.Now;
+						opciones.GogId = idCuenta;
 
-                        await BaseDatos.Usuarios.Actualizar.GOG(usuario);
+                        await BaseDatos.Usuarios.Actualizar.GOG(opciones);
 					}
 					else
 					{
 						errorCuentaUsada = true;
 
-						usuario.GogAccount = null;
+						opciones.GogAccount = null;
 
-						await BaseDatos.Usuarios.Actualizar.GOG(usuario);
+						await BaseDatos.Usuarios.Actualizar.GOG(opciones);
 					}
 				}
 			}
 		}
 
-		if (usuario.GogAccountLastCheck + TimeSpan.FromMinutes(10) > DateTime.Now)
+		if (opciones.GogAccountLastCheck + TimeSpan.FromMinutes(10) > DateTime.Now)
 		{
 			ocupado = true;
 		}
@@ -428,11 +529,11 @@
 		}
 	}
 
-	private string estadoJuegos = null;
+	[PersistentState] public string estadoJuegos { get; set; }
 
 	private async Task ClickearCambioJuegos()
 	{
-		if (usuario != null)
+		if (opciones != null)
 		{
 			bool estado = false;
 
@@ -447,17 +548,17 @@
 				estado = false;
 			}
 
-			usuario.GogGamesAllow = estado;
+			opciones.GogGamesAllow = estado;
 
-			await BaseDatos.Usuarios.Actualizar.Opcion("GogGamesAllow", estado, usuario.Id);
+			await BaseDatos.Usuarios.Actualizar.Opcion("GogGamesAllow", estado, opciones.Id);
 		}
 	}
 
-	private string estadoDeseados = null;
+	[PersistentState] public string estadoDeseados { get; set; }
 
 	private async Task ClickearCambioDeseados()
 	{
-		if (usuario != null)
+		if (opciones != null)
 		{
 			bool estado = false;
 
@@ -472,49 +573,78 @@
 				estado = false;
 			}
 
-			usuario.GogWishlistAllow = estado;
+			opciones.GogWishlistAllow = estado;
 
-			await BaseDatos.Usuarios.Actualizar.Opcion("GogWishlistAllow", estado, usuario.Id);
+			await BaseDatos.Usuarios.Actualizar.Opcion("GogWishlistAllow", estado, opciones.Id);
 		}
 	}
 
 	private async Task ClickearBorrarJuegos(MouseEventArgs args)
 	{
-		usuario.GogGames = null;
+		opciones.GogGames = null;
 		listadoJuegos.Clear();
 		cantidadJuegos = 0;
 
-		await BaseDatos.Usuarios.Actualizar.Opcion("GogGames", null, usuario.Id);
+		await BaseDatos.Usuarios.Actualizar.Opcion("GogGames", null, opciones.Id);
 	}
 
 	private async Task ClickearBorrarDeseados(MouseEventArgs args)
 	{
-		usuario.GogWishlist = null;
+		opciones.GogWishlist = null;
 		cantidadDeseados = 0;
 
-		await BaseDatos.Usuarios.Actualizar.Opcion("GogWishlist", null, usuario.Id);
+		await BaseDatos.Usuarios.Actualizar.Opcion("GogWishlist", null, opciones.Id);
 	}
 
 	private async Task ClickearBorrarTodo(MouseEventArgs args)
 	{
-		usuario.GogAccount = null;
-		usuario.GogAccountLastCheck = null;
-		usuario.GogGames = null;
-		usuario.GogGamesAllow = null;
-		usuario.GogId = null;
-		usuario.GogWishlist = null;
-		usuario.GogWishlistAllow = null;
+		opciones.GogAccount = null;
+		opciones.GogAccountLastCheck = null;
+		opciones.GogGames = null;
+		opciones.GogGamesAllow = null;
+		opciones.GogId = null;
+		opciones.GogWishlist = null;
+		opciones.GogWishlistAllow = null;
 
 		listadoJuegos?.Clear();
 		cantidadJuegos = 0;
 		cantidadDeseados = 0;
 
-		await BaseDatos.Usuarios.Actualizar.Opcion("GogAccount", null, usuario.Id);
-		await BaseDatos.Usuarios.Actualizar.Opcion("GogAccountLastCheck", null, usuario.Id);
-		await BaseDatos.Usuarios.Actualizar.Opcion("GogGames", null, usuario.Id);
-		await BaseDatos.Usuarios.Actualizar.Opcion("GogGamesAllow", null, usuario.Id);
-		await BaseDatos.Usuarios.Actualizar.Opcion("GogId", null, usuario.Id);
-		await BaseDatos.Usuarios.Actualizar.Opcion("GogWishlist", null, usuario.Id);
-		await BaseDatos.Usuarios.Actualizar.Opcion("GogWishlistAllow", null, usuario.Id);
+		await BaseDatos.Usuarios.Actualizar.Opcion("GogAccount", null, opciones.Id);
+		await BaseDatos.Usuarios.Actualizar.Opcion("GogAccountLastCheck", null, opciones.Id);
+		await BaseDatos.Usuarios.Actualizar.Opcion("GogGames", null, opciones.Id);
+		await BaseDatos.Usuarios.Actualizar.Opcion("GogGamesAllow", null, opciones.Id);
+		await BaseDatos.Usuarios.Actualizar.Opcion("GogId", null, opciones.Id);
+		await BaseDatos.Usuarios.Actualizar.Opcion("GogWishlist", null, opciones.Id);
+		await BaseDatos.Usuarios.Actualizar.Opcion("GogWishlistAllow", null, opciones.Id);
+	}
+
+	List<JuegoUsuario> juegos = new List<JuegoUsuario>();
+
+	private async Task ClickearEnseñarJuegos()
+	{
+		var juegosGog = JsonSerializer.Deserialize<List<GOGUsuarioJuego>>(opciones.GogGames);
+		List<string> idsGog = juegosGog.Select(juego => juego.Id.ToString()).ToList();
+
+		juegos = await global::BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(juegos, JuegoDRM.GOG, idsGog);
+
+		var diccSteam = juegosGog.ToDictionary(j => j.Id.ToString());
+
+		foreach (var juegoMostrar in juegos)
+		{
+			foreach (var drm in juegoMostrar.DRMs.Where(d => d.DRM == JuegoDRM.GOG))
+			{
+				if (diccSteam.TryGetValue(drm.Id, out var juegoGog))
+				{
+					drm.JugadoTiempo = juegoGog.TiempoJugadoEnMinutos;
+					drm.JugadoUltimaVez = juegoGog.TiempoJugadoUltimaVez;
+				}
+			}
+		}
+
+		juegos = juegos
+				.OrderByDescending(j => j.DRMs.FirstOrDefault(p => p.DRM == JuegoDRM.GOG)?.JugadoTiempo ?? 0)
+				.ThenBy(j => j.Nombre)
+				.ToList();
 	}
 }

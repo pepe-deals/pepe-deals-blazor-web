@@ -19,21 +19,25 @@ namespace Herramientas.RedesSociales
 			Reddit2.BotWebAgent webAgent = new Reddit2.BotWebAgent(cuenta, contraseña, clienteId, clienteSecreto, "https://" + dominio + "/");
 			RedditSharp.Reddit reddit = new RedditSharp.Reddit(webAgent, false);
 
-			string titulo = string.Empty;
+			string tituloIngles = string.Empty;
+			string tituloEspañol = string.Empty;
 
 			if (noticia.NoticiaTipo == Noticias.NoticiaTipo.Bundles)
 			{
-				titulo = "[Bundle] " + noticia.TituloEn;
+				tituloIngles = "[Bundle] " + noticia.TituloEn;
+				tituloEspañol = "[Bundle] " + noticia.TituloEs;
 			}
 
 			if (noticia.NoticiaTipo == Noticias.NoticiaTipo.Gratis)
 			{
-				titulo = "[Free] " + noticia.TituloEn;
+				tituloIngles = "[Free] " + noticia.TituloEn;
+				tituloEspañol = "[Gratis] " + noticia.TituloEs;
 			}
 
 			if (noticia.NoticiaTipo == Noticias.NoticiaTipo.Suscripciones)
 			{
-				titulo = "[Subscriptions] " + noticia.TituloEn;
+				tituloIngles = "[Subscriptions] " + noticia.TituloEn;
+				tituloEspañol = "[Suscripciones] " + noticia.TituloEs;
 			}
 
 			string enlace = string.Empty;
@@ -47,7 +51,7 @@ namespace Herramientas.RedesSociales
 				enlace = noticia.Enlace;
 			}
 
-			if (string.IsNullOrEmpty(titulo) == false)
+			if (string.IsNullOrEmpty(tituloIngles) == false)
 			{
 				RedditSharp.Things.Subreddit subredditEU = await reddit.GetSubredditAsync("gamedealsue");
 
@@ -55,7 +59,7 @@ namespace Herramientas.RedesSociales
 				{
 					try
 					{
-						RedditSharp.Things.Post post = await subredditEU.SubmitPostAsync(titulo, enlace);
+						RedditSharp.Things.Post post = await subredditEU.SubmitPostAsync(tituloIngles, enlace);
 
 						if (post != null)
 						{
@@ -80,7 +84,7 @@ namespace Herramientas.RedesSociales
 				{
 					try
 					{
-						RedditSharp.Things.Post post = await subredditUS.SubmitPostAsync(titulo, enlace);
+						RedditSharp.Things.Post post = await subredditUS.SubmitPostAsync(tituloIngles, enlace);
 
 						if (post != null)
 						{
@@ -96,6 +100,31 @@ namespace Herramientas.RedesSociales
 					catch (Exception ex)
 					{
 						BaseDatos.Errores.Insertar.Mensaje("Reddit Postear Noticia US", ex);
+					}
+				}
+
+				RedditSharp.Things.Subreddit subredditEs = await reddit.GetSubredditAsync("ofertasjuegospc");
+
+				if (subredditEs != null)
+				{
+					try
+					{
+						RedditSharp.Things.Post post = await subredditEs.SubmitPostAsync(tituloEspañol, enlace);
+
+						if (post != null)
+						{
+							estado = true;
+						}
+					}
+					catch (UriFormatException)
+					{
+						// Bug conocido de RedditSharp: el post se crea correctamente en Reddit,
+						// pero falla al parsear la respuesta (campo url/permalink mal formado).
+						estado = true;
+					}
+					catch (Exception ex)
+					{
+						BaseDatos.Errores.Insertar.Mensaje("Reddit Postear Noticia ES", ex);
 					}
 				}
 			}
@@ -727,147 +756,186 @@ namespace Herramientas.RedesSociales
             return texto;
         }
 
-        public static async Task<bool> PostearOfertasDia(IConfiguration configuracion, TiendaRegion region, List<Juego> juegos, JuegoDRM drm)
+        public static async Task<bool> PostearOfertasDia(IConfiguration configuracion, TiendaRegion region, string idioma, List<Juego> juegos, JuegoDRM drm)
         {
-            string cuenta = configuracion.GetValue<string>("Reddit:Cuenta");
-            string contraseña = configuracion.GetValue<string>("Reddit:Contraseña");
-            string clientId = configuracion.GetValue<string>("Reddit:ClientID");
-            string clientSecret = configuracion.GetValue<string>("Reddit:ClientSecret");
+			string sub = string.Empty;
 
-            var webAgent = new Reddit2.BotWebAgent(cuenta, contraseña, clientId, clientSecret, "https://pepeizqdeals.com/");
-            var reddit = new RedditSharp.Reddit(webAgent, false);
-
-			string sub = "gamedealsue";
-
-			if (region == TiendaRegion.EstadosUnidos)
+			if (idioma == "en" && region == TiendaRegion.Europa)
+			{
+				sub = "gamedealsue";
+			}
+			else if (idioma == "en" && region == TiendaRegion.EstadosUnidos)
 			{
 				sub = "gamedealsUS";
 			}
+			else if (idioma == "es" && region == TiendaRegion.Europa)
+			{
+				sub = "ofertasjuegospc";
+			}
 
-			RedditSharp.Things.Subreddit subreddit = await reddit.GetSubredditAsync(sub);
+			if (string.IsNullOrEmpty(sub) == false)
+			{
+				string cuenta = configuracion.GetValue<string>("Reddit:Cuenta");
+				string contraseña = configuracion.GetValue<string>("Reddit:Contraseña");
+				string clientId = configuracion.GetValue<string>("Reddit:ClientID");
+				string clientSecret = configuracion.GetValue<string>("Reddit:ClientSecret");
 
-            string titulo = "Today's Deals for " + JuegoDRM2.DevolverDRM(drm) + " [" + DateTime.Now.Day.ToString() + "/" + DateTime.Now.Month.ToString() + "/" + DateTime.Now.Year.ToString() + "]";
-            string texto = null;
+				var webAgent = new Reddit2.BotWebAgent(cuenta, contraseña, clientId, clientSecret, "https://pepeizqdeals.com/");
+				var reddit = new RedditSharp.Reddit(webAgent, false);
 
-            if (juegos?.Count > 0)
-            {
-				if (juegos.Count == 1)
+				RedditSharp.Things.Subreddit subreddit = await reddit.GetSubredditAsync(sub);
+
+				string tituloFragmento = string.Empty;
+
+				if (idioma == "en")
 				{
-					titulo = titulo + " - " + juegos[0].Nombre;
+					tituloFragmento = "Today's Deals for ";
+				}
+				else if (idioma == "es")
+				{
+					tituloFragmento = "Ofertas del día para ";
 				}
 
-				if (juegos.Count == 2)
-				{
-					titulo = titulo + " - " + juegos[0].Nombre + " and " + juegos[1].Nombre;
-				}
+				string titulo = tituloFragmento + JuegoDRM2.DevolverDRM(drm) + " [" + DateTime.Now.Day.ToString() + "/" + DateTime.Now.Month.ToString() + "/" + DateTime.Now.Year.ToString() + "]";
+				string texto = null;
 
-				if (juegos.Count > 2)
+				if (juegos?.Count > 0)
 				{
-					titulo = titulo + " - " + juegos[0].Nombre + ", " + juegos[1].Nombre + " and more";
-				}
-				
-				Dictionary<string, List<Juego>> juegosPorTienda = new Dictionary<string, List<Juego>>();
-				List<Tienda> tiendas = TiendasCargar.GenerarListado();
+					string textoY = string.Empty;
+					string textoMas = string.Empty;
+					string codigo2 = string.Empty;
 
-                foreach (var juego in juegos)
-                {
-					if (region == TiendaRegion.Europa)
+					if (idioma == "en")
 					{
-						Tienda tiendaJuego = tiendas.FirstOrDefault(t => t.Id == juego.PrecioMinimosHistoricos[0].Tienda);
-						string nombreTienda = tiendaJuego.Nombre;
-
-						if (juegosPorTienda.ContainsKey(nombreTienda) == false)
-						{
-							juegosPorTienda[nombreTienda] = new List<Juego>();
-						}
-
-						juegosPorTienda[nombreTienda].Add(juego);
+						textoY = " and ";
+						textoMas = " and more";
+						codigo2 = ">Code: **";
 					}
-					else if (region == TiendaRegion.EstadosUnidos)
+					else if (idioma == "es")
 					{
-						Tienda tiendaJuego = tiendas.FirstOrDefault(t => t.Id == juego.PrecioMinimosHistoricosUS[0].Tienda);
-						string nombreTienda = tiendaJuego.Nombre;
-
-						if (juegosPorTienda.ContainsKey(nombreTienda) == false)
-						{
-							juegosPorTienda[nombreTienda] = new List<Juego>();
-						}
-
-						juegosPorTienda[nombreTienda].Add(juego);
+						textoY = " y ";
+						textoMas = " y más";
+						codigo2 = ">Código: **";
 					}
-				}
 
-				foreach (var juegosTienda in juegosPorTienda)
-                {
-					string tienda = juegosTienda.Key;
-					List<Juego> listaJuegos = juegosTienda.Value;
+					if (juegos.Count == 1)
+					{
+						titulo = titulo + " - " + juegos[0].Nombre;
+					}
 
-                    if (listaJuegos?.Count > 0)
-                    {
-                        listaJuegos = listaJuegos.OrderBy(t => t.Nombre).ToList();
+					if (juegos.Count == 2)
+					{
+						titulo = titulo + " - " + juegos[0].Nombre + textoY + juegos[1].Nombre;
+					}
 
-                        string codigo = string.Empty;
+					if (juegos.Count > 2)
+					{
+						titulo = titulo + " - " + juegos[0].Nombre + ", " + juegos[1].Nombre + textoMas;
+					}
 
+					Dictionary<string, List<Juego>> juegosPorTienda = new Dictionary<string, List<Juego>>();
+					List<Tienda> tiendas = TiendasCargar.GenerarListado();
+
+					foreach (var juego in juegos)
+					{
 						if (region == TiendaRegion.Europa)
 						{
-							if (string.IsNullOrEmpty(listaJuegos[0]?.PrecioMinimosHistoricos[0]?.CodigoTexto) == false)
+							Tienda tiendaJuego = tiendas.FirstOrDefault(t => t.Id == juego.PrecioMinimosHistoricos[0].Tienda);
+							string nombreTienda = tiendaJuego.Nombre;
+
+							if (juegosPorTienda.ContainsKey(nombreTienda) == false)
 							{
-								codigo = Environment.NewLine + ">Code: **" + listaJuegos[0]?.PrecioMinimosHistoricos[0]?.CodigoTexto + "**";
+								juegosPorTienda[nombreTienda] = new List<Juego>();
 							}
 
-							texto = texto + "**" + tienda + "**" + codigo + Environment.NewLine;
-
-							foreach (var juego in listaJuegos)
-							{
-								string precio = Precios.Euro(juego.PrecioMinimosHistoricos[0].Precio);
-
-								if (juego.PrecioMinimosHistoricos[0].PrecioCambiado > 0)
-								{
-									precio = Precios.Euro(juego.PrecioMinimosHistoricos[0].PrecioCambiado);
-								}
-
-								texto = texto + "* [" + juego.Nombre + " • " + juego.PrecioMinimosHistoricos[0].Descuento.ToString() + "% • " + precio + "](" + juego.PrecioMinimosHistoricos[0].Enlace + ")" + Environment.NewLine;
-							}
+							juegosPorTienda[nombreTienda].Add(juego);
 						}
 						else if (region == TiendaRegion.EstadosUnidos)
 						{
-							if (string.IsNullOrEmpty(listaJuegos[0]?.PrecioMinimosHistoricosUS[0]?.CodigoTexto) == false)
+							Tienda tiendaJuego = tiendas.FirstOrDefault(t => t.Id == juego.PrecioMinimosHistoricosUS[0].Tienda);
+							string nombreTienda = tiendaJuego.Nombre;
+
+							if (juegosPorTienda.ContainsKey(nombreTienda) == false)
 							{
-								codigo = Environment.NewLine + ">Code: **" + listaJuegos[0]?.PrecioMinimosHistoricosUS[0]?.CodigoTexto + "**";
+								juegosPorTienda[nombreTienda] = new List<Juego>();
 							}
 
-							texto = texto + "**" + tienda + "**" + codigo + Environment.NewLine;
+							juegosPorTienda[nombreTienda].Add(juego);
+						}
+					}
 
-							foreach (var juego in listaJuegos)
+					foreach (var juegosTienda in juegosPorTienda)
+					{
+						string tienda = juegosTienda.Key;
+						List<Juego> listaJuegos = juegosTienda.Value;
+
+						if (listaJuegos?.Count > 0)
+						{
+							listaJuegos = listaJuegos.OrderBy(t => t.Nombre).ToList();
+
+							string codigo = string.Empty;
+
+							if (region == TiendaRegion.Europa)
 							{
-								string precio = Precios.Dolar(juego.PrecioMinimosHistoricosUS[0].Precio);
-
-								if (juego.PrecioMinimosHistoricosUS[0].PrecioCambiado > 0)
+								if (string.IsNullOrEmpty(listaJuegos[0]?.PrecioMinimosHistoricos[0]?.CodigoTexto) == false)
 								{
-									precio = Precios.Dolar(juego.PrecioMinimosHistoricosUS[0].PrecioCambiado);
+									codigo = Environment.NewLine + codigo2 + listaJuegos[0]?.PrecioMinimosHistoricos[0]?.CodigoTexto + "**";
 								}
 
-								texto = texto + "* [" + juego.Nombre + " • " + juego.PrecioMinimosHistoricosUS[0].Descuento.ToString() + "% • " + precio + "](" + juego.PrecioMinimosHistoricosUS[0].Enlace + ")" + Environment.NewLine;
-							}
-						}
+								texto = texto + "**" + tienda + "**" + codigo + Environment.NewLine;
 
-						texto = texto + Environment.NewLine + "---" + Environment.NewLine + Environment.NewLine;
+								foreach (var juego in listaJuegos)
+								{
+									string precio = Precios.Euro(juego.PrecioMinimosHistoricos[0].Precio);
+
+									if (juego.PrecioMinimosHistoricos[0].PrecioCambiado > 0)
+									{
+										precio = Precios.Euro(juego.PrecioMinimosHistoricos[0].PrecioCambiado);
+									}
+
+									texto = texto + "* [" + juego.Nombre + " • " + juego.PrecioMinimosHistoricos[0].Descuento.ToString() + "% • " + precio + "](" + juego.PrecioMinimosHistoricos[0].Enlace + ")" + Environment.NewLine;
+								}
+							}
+							else if (region == TiendaRegion.EstadosUnidos)
+							{
+								if (string.IsNullOrEmpty(listaJuegos[0]?.PrecioMinimosHistoricosUS[0]?.CodigoTexto) == false)
+								{
+									codigo = Environment.NewLine + codigo2 + listaJuegos[0]?.PrecioMinimosHistoricosUS[0]?.CodigoTexto + "**";
+								}
+
+								texto = texto + "**" + tienda + "**" + codigo + Environment.NewLine;
+
+								foreach (var juego in listaJuegos)
+								{
+									string precio = Precios.Dolar(juego.PrecioMinimosHistoricosUS[0].Precio);
+
+									if (juego.PrecioMinimosHistoricosUS[0].PrecioCambiado > 0)
+									{
+										precio = Precios.Dolar(juego.PrecioMinimosHistoricosUS[0].PrecioCambiado);
+									}
+
+									texto = texto + "* [" + juego.Nombre + " • " + juego.PrecioMinimosHistoricosUS[0].Descuento.ToString() + "% • " + precio + "](" + juego.PrecioMinimosHistoricosUS[0].Enlace + ")" + Environment.NewLine;
+								}
+							}
+
+							texto = texto + Environment.NewLine + "---" + Environment.NewLine + Environment.NewLine;
+						}
 					}
 				}
-            }
 
-			if (string.IsNullOrEmpty(texto) == false)
-			{
-				try
-				{					
-					await subreddit.SubmitTextPostAsync(titulo, texto);
-				}
-				catch (Exception ex)
+				if (string.IsNullOrEmpty(texto) == false)
 				{
-					global::BaseDatos.Errores.Insertar.Mensaje("Reddit Ofertas Dia", ex);
-				}
+					try
+					{
+						await subreddit.SubmitTextPostAsync(titulo, texto);
+					}
+					catch (Exception ex)
+					{
+						global::BaseDatos.Errores.Insertar.Mensaje("Reddit Ofertas Dia", ex);
+					}
 
-				return true;
+					return true;
+				}
 			}
 
 			return false;

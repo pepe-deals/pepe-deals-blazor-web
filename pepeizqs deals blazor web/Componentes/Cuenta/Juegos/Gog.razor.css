@@ -1,17 +1,21 @@
-.caja-cuenta-gog-contenido {
-    background-color: var(--fondoSubsubcabecera);
-    border: 2px solid var(--glaseadoBorde);
-    box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);
-    border-radius: 20px;
+.caja-cuenta-bloque {
+    background-color: rgba(0,0,0,.2);
+    border-radius: 5px;
+    border: 1px solid rgba(0,0,0,.5);
 }
 
-.caja-cuenta-gog-titulo {
-    background: color-mix(in srgb, var(--fondoSubcabecera) 45%, var(--fondoBotonPequeño));
-    font-size: 18px;
-    padding: 20px 30px;
-    border-top-left-radius: inherit;
-    border-top-right-radius: inherit;
+.boton-cuenta-imagen {
+    outline: none;
+    border: 0;
+    background-color: transparent;
+    color: var(--colorEnlace);
+    padding: 0px;
+    text-align: left;
 }
+
+    .boton-cuenta-imagen:hover {
+        color: var(--colorEnlaceHover);
+    }
 
 .cargando {
     width: 48px;

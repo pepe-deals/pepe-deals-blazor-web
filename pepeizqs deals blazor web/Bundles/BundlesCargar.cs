@@ -99,8 +99,9 @@ namespace Bundles2
 
 			enlace = enlace.Replace("/en/", "/");
             enlace = enlace.Replace("/es-es/", "/");
+			enlace = enlace.Replace("/es/", "/");
 
-            return enlace;
+			return enlace;
 		}
 
 		public static Bundle DevolverBundle(BundleTipo bundleTipo)

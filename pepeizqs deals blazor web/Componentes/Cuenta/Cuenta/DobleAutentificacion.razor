@@ -1,10 +1,10 @@
-﻿@using System.ComponentModel.DataAnnotations
+﻿@using Microsoft.AspNetCore.Identity
+@using Net.Codecrete.QrCodeGenerator
+@using pepeizqs_deals_web.Data
+@using System.ComponentModel.DataAnnotations
 @using System.Globalization
 @using System.Text
 @using System.Text.Encodings.Web
-@using Microsoft.AspNetCore.Identity
-@using Net.Codecrete.QrCodeGenerator
-@using pepeizqs_deals_web.Data
 
 @inject UserManager<Usuario> UserManager
 @inject SignInManager<Usuario> SignInManager
@@ -40,7 +40,7 @@
                     @Herramientas.Idiomas.BuscarTexto(idioma, "String8", "AccountAuthenticator")
                 </button>
 
-                <div style="margin-top: 20px; font-size: 14px;">
+                <div style="margin-top: 20px;">
                     @Herramientas.Idiomas.BuscarTexto(idioma, "String12", "AccountAuthenticator")
                 </div>
             </form>
@@ -53,7 +53,7 @@
                     @Herramientas.Idiomas.BuscarTexto(idioma, "String10", "AccountAuthenticator")
                 </button>
 
-                <div style="margin-top: 20px; font-size: 14px;">
+                <div style="margin-top: 20px;">
                     @Herramientas.Idiomas.BuscarTexto(idioma, "String11", "AccountAuthenticator")
                 </div>
             </form>

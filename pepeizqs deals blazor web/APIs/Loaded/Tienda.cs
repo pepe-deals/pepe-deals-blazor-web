@@ -134,7 +134,8 @@ namespace APIs.Loaded
 								"(PC)",
 								"PC",
 								"(Europe & UK)",
-								"(EN)"
+								"(EN)",
+								"+ Pre-order Bonus"
 							};
 
 							bool cambiado;

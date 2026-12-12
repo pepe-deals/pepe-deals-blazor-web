@@ -1,367 +1,151 @@
-﻿@using global::Juegos
+﻿@using Microsoft.AspNetCore.Components.Web
+@using global::Juegos
 @using pepeizqs_deals_web.Data
 
-@if (usuario != null)
-{
-    <div style="display: grid; gap: 30px; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); width: 100%;">
-        <div class="caja-cuenta-amazon-contenido">
-            <div class="caja-cuenta-amazon-titulo" style="display: flex; align-items: center; gap: 20px; text-align: left;">
-                <img src="@JuegoDRM2.SacarImagen(JuegoDRM.Amazon)" style="max-width: 24px; max-height: 24px;" />
+@inject IConfiguration Configuracion
 
+@if (opciones != null)
+{
+    <div style="padding: 30px; display: flex; flex-direction: column; gap: 30px;">
+        <div class="caja-cuenta-bloque">
+            <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3); display: flex; align-items: center; gap: 20px;">
                 <div>
                     @Herramientas.Idiomas.BuscarTexto(idioma, "String11", "AccountGames")
                 </div>
+                
+                <img src="@JuegoDRM2.SacarImagen(JuegoDRM.Amazon)" style="margin-left: auto; width: 24px; height: 24px;"/>
             </div>
 
-            <div style="padding: 20px 30px; display: flex; flex-direction: column; gap: 20px;">
-                <div style="display: flex; align-items: center; gap: 20px;">
-                    <div style="background-color: var(--fondoBien); padding: 10px 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 1px 0px rgba(0, 0, 0, 0.1);">
-                        @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String8", "AccountGames"), cantidadJuegos.ToString())
-                    </div>
+            <div style="display: flex; align-items: center; gap: 20px; padding: 20px;">
+                <div style="background-color: var(--fondoBien); border: 1px solid rgba(255,255,255,.2); padding: 10px 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 1px 0px rgba(0, 0, 0, 0.1);">
+                    @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String8", "AccountGames"), cantidadJuegos.ToString())
                 </div>
 
-                <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px;">
-                    @if (usuario.AmazonLastImport != null)
-                    {
-                        <div>
-                            @Herramientas.Idiomas.BuscarTexto(idioma, "String7", "AccountGames") @Herramientas.Calculadora.DiferenciaTiempo(usuario.AmazonLastImport, idioma)
-                        </div>
-                    }
-                </div>
+                @if (opciones.AmazonLastImport != null)
+                {
+                    <div style="font-size: 14px;">
+                        @Herramientas.Idiomas.BuscarTexto(idioma, "String10", "AccountGames") @Herramientas.Calculadora.DiferenciaTiempo(opciones.AmazonLastImport, idioma)
+                    </div>
+                }
             </div>
         </div>
 
         @if (cantidadJuegos > 0)
         {
-            <div class="caja-cuenta-amazon-contenido">
-                <div class="caja-cuenta-amazon-titulo" style="font-size: 18px;">
+            <div class="caja-cuenta-bloque">
+                <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
                     @Herramientas.Idiomas.BuscarTexto(idioma, "String30", "AccountGames")
                 </div>
 
-                <div style="padding: 20px 30px;">
-                    <div style="display: flex; align-items: center; gap: 25px;">
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 25px; padding: 20px;">
                         <button @onclick="ClickearBorrarJuegos" class="boton-pequeño" style="width: fit-content; background-color: var(--fondoPeligro); padding: 10px 20px;">
                             @Herramientas.Idiomas.BuscarTexto(idioma, "String37", "AccountGames")
                         </button>
                     </div>
                 </div>
             </div>
-        }
 
-        <div class="caja-cuenta-amazon-contenido">
-            <div class="caja-cuenta-amazon-titulo" style="display: flex; align-items: center; gap: 20px;">
-                <div style="font-size: 18px;">
-                    @Herramientas.Idiomas.BuscarTexto(idioma, "String15", "AccountGames")
-                </div>
-
-                <div class="tooltip-juego" data-tooltip="@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String17", "AccountGames"), "Amazon Games")" style="margin-left: auto;">
-                    <div style="width: 24px; height: 24px;">
-                        <svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-                            <path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div style="padding: 20px 30px; display: flex; flex-direction: column; gap: 20px;">
-                @if (trabajando == false)
+            <div class="caja-cuenta-bloque">
+                @if (juegos == null || juegos?.Count == 0)
                 {
-                    <div style="display: flex; align-items: center; gap: 20px;">
-                        <button @onclick="@(e => MostrarAmazon(e))" title="Amazon Launcher" class="boton-pestañas" style="font-size: 16px; padding: 0px; width: fit-content; height: 60px;">
-                            <div>
-                                <div style="display: flex; align-items: center; gap: 15px; justify-content: center; padding: 15px 20px;">
-                                    <img src="@JuegoDRM2.SacarImagen(JuegoDRM.Amazon)" style="max-width: 30px; height: 30px; object-fit: contain;" />
+                    <div style="display: flex; align-items: center; gap: 20px; padding: 15px 20px; background-color: rgba(0,0,0,.3);">
+                        <div>
+                            @Herramientas.Idiomas.BuscarTexto(idioma, "String49", "Account")
+                        </div>
 
-                                    @if (mostrarAmazon == true)
-                                    {
-                                        <div>
-                                            Amazon Launcher
-                                        </div>  
-                                    }
-                                </div>
-
-                                @if (mostrarAmazon == true)
-                                {
-                                    <div style="border: 1px solid var(--colorTexto);"/>
-                                }
+                        <div class="tooltip-juego" style="margin-left: auto;" data-tooltip="@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String51", "Account"), "Amazon")">
+                            <div style="width: 24px; height: 24px;">
+                                <svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                                    <path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
+                                </svg>
                             </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 20px; padding: 20px;">
+                        <button @onclick="ClickearEnseñarJuegos" class="boton-pequeño" style="width: fit-content; padding: 10px 20px;">
+                            @Herramientas.Idiomas.BuscarTexto(idioma, "String50", "Account")
                         </button>
+                    </div>
+                }
+                else if (juegos?.Count > 0)
+                {
+                    string cantidadSincronizados = juegos?.Count.ToString() + " / " + cantidadJuegos.ToString();
 
-                        <button @onclick="@(e => MostrarGogGalaxy(e))" title="GOG Galaxy" class="boton-pestañas" style="font-size: 16px; padding: 0px; width: fit-content; height: 60px;">
-                            <div>
-                                <div style="display: flex; align-items: center; gap: 15px; justify-content: center; padding: 15px 20px;">
-                                    <img src="/imagenes/otros/goggalaxy.webp" style="max-width: 30px; height: 30px; object-fit: contain;" />
+                    <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
+                        @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String52", "Account"), cantidadSincronizados)
+                    </div>
 
-                                    @if (mostrarGogGalaxy == true)
-                                    {
-                                        <div>
-                                            GOG Galaxy
+                    <div style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
+                        <Virtualize Context="juego" Items="juegos" ItemSize="87" OverscanCount="3">
+                            <ItemContent>
+                                <div style="display: flex; align-items: center; gap: 20px; background-color: rgba(0,0,0,0.15); justify-content: space-between;">
+                                    <a class="boton-pequeño" style="padding: 1px;" href="/game/@juego.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(juego.Nombre)/" target="_blank">
+                                        <div style="display: flex; align-items: center; gap: 20px;">
+                                            <img src="@juego.Imagen" alt="@juego.Nombre" class="juego-imagen" />
+                                            <span>@juego.Nombre</span>
                                         </div>
-                                    }
+                                    </a>
                                 </div>
-
-                                @if (mostrarGogGalaxy == true)
-                                {
-                                    <div style="border: 1px solid var(--colorTexto);"/>
-                                }
-                            </div>
-                        </button>
-
-                        <button @onclick="@(e => MostrarPlaynite(e))" title="Playnite" class="boton-pestañas" style="font-size: 16px; padding: 0px; width: fit-content; height: 60px;">
-                            <div>
-                                <div style="display: flex; align-items: center; gap: 15px; justify-content: center; padding: 15px 20px;">
-                                    <img src="/imagenes/otros/playnite.webp" style="max-width: 30px; height: 30px; object-fit: contain;" />
-
-                                    @if (mostrarPlaynite == true)
-                                    {
-                                        <div>
-                                            Playnite
-                                        </div> 
-                                    }
-                                </div>
-
-                                @if (mostrarPlaynite == true)
-                                {
-                                    <div style="border: 1px solid var(--colorTexto);"/>
-                                }
-                            </div>
-                        </button>
-
-                        <button @onclick="@(e => MostrarHeroicGames(e))" title="Heroic Games" class="boton-pestañas" style="font-size: 16px; padding: 0px; width: fit-content; height: 60px;">
-                            <div>
-                                <div style="display: flex; align-items: center; gap: 15px; justify-content: center; padding: 15px 20px;">
-                                    <img src="/imagenes/otros/heroic.webp" style="max-width: 30px; height: 30px; object-fit: contain;" />
-
-                                    @if (mostrarHeroicGames == true)
-                                    {
-                                        <div>
-                                            Heroic Games
-                                        </div> 
-                                    }
-                                </div>
-
-                                @if (mostrarHeroicGames == true)
-                                {
-                                    <div style="border: 1px solid var(--colorTexto);"/>
-                                }
-                            </div>
-                        </button>
-                    </div/>
-                }
-
-                @if (mostrarAmazon == true)
-                {
-                    <div style="background: color-mix(in srgb, var(--fondoSubcabecera) 95%, var(--fondoBotonPequeño)); padding: 20px 20px 0px 20px;">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-left: 5px;">
-                            <div style="max-width: 14px;">
-							    <svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                                    <path d="M0 93.7l183.6-25.3v177.4H0V93.7zm0 324.6l183.6 25.3V268.4H0v149.9zm203.8 28L448 480V268.4H203.8v177.9zm0-380.6v180.1H448V32L203.8 65.7z"/>
-                                </svg>
-						    </div>
-
-                            <div>
-                                Windows
-                            </div>
-                        </div>
-
-                        <ul style="display: grid; gap: 15px; margin-bottom: 30px;">
-                            <li style="margin-bottom: 0px;">
-                                @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String19", "AccountGames"), "GameUserInteractionsInfo.sqlite", "%LOCALAPPDATA%\\Amazon Games\\Data\\Games\\Sql\\")
-                            </li>
-
-                            <li style="margin-bottom: 0px;">
-                                <a href="https://support.microsoft.com/en-us/windows/file-explorer-in-windows-ef370130-1cca-9dc5-e0df-2f7416fe1cb1#ID0EDBBBBBFD-button" target="_blank" style="text-decoration: none;">@Herramientas.Idiomas.BuscarTexto(idioma, "String20", "AccountGames")</a>
-                            </li>
-
-                            <li style="margin-bottom: 0px;">
-                                @Herramientas.Idiomas.BuscarTexto(idioma, "String22", "AccountGames")
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        @if (trabajando == false)
-                        {
-                            <label class="boton-pequeño" style="cursor: pointer; font-size: 16px; width: fit-content; padding: 10px 15px;">
-                                <InputFile OnChange="AmazonCargarFichero" accept=".sqlite" hidden />
-                                @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String23", "AccountGames"), "GameUserInteractionsInfo.sqlite")
-                            </label>
-
-                            @if (importados > 0)
-                            {
-                                <div style="margin-top: 20px;">@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String24", "AccountGames"), importados)</div>
-                            }
-                        }
-                        else
-                        {
-                            <div style="display: flex; align-items: center; gap: 20px;">
-                                <div class="cargando" />
-                            </div>
-                        }
-                    </div>
-                }
-
-                @if (mostrarGogGalaxy == true)
-                {
-                    <div style="background: color-mix(in srgb, var(--fondoSubcabecera) 95%, var(--fondoBotonPequeño)); padding: 20px 20px 0px 20px;">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-left: 5px;">
-                           <div style="max-width: 14px;">
-							    <svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                                    <path d="M0 93.7l183.6-25.3v177.4H0V93.7zm0 324.6l183.6 25.3V268.4H0v149.9zm203.8 28L448 480V268.4H203.8v177.9zm0-380.6v180.1H448V32L203.8 65.7z"/>
-                                </svg>
-						    </div>
-
-                           <div>
-                               Windows
-                           </div>
-                        </div>
-
-                        <ul style="display: grid; gap: 15px; margin-bottom: 30px;">
-                            <li style="margin-bottom: 0px;">
-                                @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String19", "AccountGames"), "galaxy-2.0.db", "%ProgramData%\\GOG.com\\Galaxy\\storage")
-                            </li>
-
-                            <li style="margin-bottom: 0px;">
-                                <a href="https://support.microsoft.com/en-us/windows/file-explorer-in-windows-ef370130-1cca-9dc5-e0df-2f7416fe1cb1#ID0EDBBBBBFD-button" target="_blank" style="text-decoration: none;">@Herramientas.Idiomas.BuscarTexto(idioma, "String20", "AccountGames")</a>
-                            </li>
-
-                            <li style="margin-bottom: 0px;">
-                                @Herramientas.Idiomas.BuscarTexto(idioma, "String22", "AccountGames")
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        @if (trabajando == false)
-                        {
-                            <label class="boton-pequeño" style="cursor: pointer; font-size: 16px; width: fit-content; padding: 10px 15px;">
-                                <InputFile OnChange="GogGalaxyCargarFichero" accept=".db" hidden />
-                                @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String23", "AccountGames"), "galaxy-2.0.db")
-                            </label>
-
-                            @if (importados > 0)
-                            {
-                                <div style="margin-top: 20px;">@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String24", "AccountGames"), importados)</div>
-                            }
-                        }
-                        else
-                        {
-                            <div style="display: flex; align-items: center; gap: 20px;">
-                                <div class="cargando" />
-                            </div>
-                        }   
-                    </div>     
-                }
-
-                @if (mostrarPlaynite == true)
-                {
-                    <div style="background: color-mix(in srgb, var(--fondoSubcabecera) 95%, var(--fondoBotonPequeño)); padding: 20px 20px 0px 20px;">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-left: 5px;">
-                           <div style="max-width: 14px;">
-							    <svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                                    <path d="M0 93.7l183.6-25.3v177.4H0V93.7zm0 324.6l183.6 25.3V268.4H0v149.9zm203.8 28L448 480V268.4H203.8v177.9zm0-380.6v180.1H448V32L203.8 65.7z"/>
-                                </svg>
-						    </div>
-
-                           <div>
-                               Windows
-                           </div>
-                        </div>
-
-                        <ul style="display: grid; gap: 15px; margin-bottom: 30px;">
-                            <li style="margin-bottom: 0px;">
-                                @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String25", "AccountGames"), "games.db", "%appdata%\\Playnite\\library\\")
-                            </li>
-
-                            <li style="margin-bottom: 0px;">
-                                @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String26", "AccountGames"), "games.db", "C:\\Playnite\\library\\")
-                            </li>
-
-                            <li style="margin-bottom: 0px;">
-                                <a href="https://support.microsoft.com/en-us/windows/file-explorer-in-windows-ef370130-1cca-9dc5-e0df-2f7416fe1cb1#ID0EDBBBBBFD-button" target="_blank" style="text-decoration: none;">@Herramientas.Idiomas.BuscarTexto(idioma, "String20", "AccountGames")</a>
-                            </li>
-
-                            <li style="margin-bottom: 0px;">
-                                @Herramientas.Idiomas.BuscarTexto(idioma, "String22", "AccountGames")
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        @if (trabajando == false)
-                        {
-                            <label class="boton-pequeño" style="cursor: pointer; font-size: 16px; width: fit-content; padding: 10px 15px;">
-                                <InputFile OnChange="PlayniteCargarFichero" accept=".db" hidden />
-                                @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String23", "AccountGames"), "games.db")
-                            </label>
-
-                            @if (importados > 0)
-                            {
-                                <div style="margin-top: 20px;">@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String24", "AccountGames"), importados)</div>
-                            }
-                        }
-                        else
-                        {
-                            <div style="display: flex; align-items: center; gap: 20px;">
-                                <div class="cargando" />
-                            </div>
-                        }    
-                    </div>
-                }
-
-                @if (mostrarHeroicGames == true)
-                {
-                    <div style="background: color-mix(in srgb, var(--fondoSubcabecera) 95%, var(--fondoBotonPequeño)); padding: 20px 20px 0px 20px;">
-                        <div style="display: flex; align-items: center; gap: 10px; margin-left: 5px;">
-                           <div style="max-width: 14px;">
-							    <svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                                    <path d="M0 93.7l183.6-25.3v177.4H0V93.7zm0 324.6l183.6 25.3V268.4H0v149.9zm203.8 28L448 480V268.4H203.8v177.9zm0-380.6v180.1H448V32L203.8 65.7z"/>
-                                </svg>
-						    </div>
-
-                           <div>
-                               Windows
-                           </div>
-                        </div>
-
-                         <ul style="display: grid; gap: 15px; margin-bottom: 30px;">
-                            <li style="margin-bottom: 0px;">
-                                @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String19", "AccountGames"), "library.json", "%APPDATA%\\heroic\\nile_config\\nile")
-                            </li>
-
-                            <li style="margin-bottom: 0px;">
-                                <a href="https://support.microsoft.com/en-us/windows/file-explorer-in-windows-ef370130-1cca-9dc5-e0df-2f7416fe1cb1#ID0EDBBBBBFD-button" target="_blank" style="text-decoration: none;">@Herramientas.Idiomas.BuscarTexto(idioma, "String20", "AccountGames")</a>
-                            </li>
-
-                            <li style="margin-bottom: 0px;">
-                                @Herramientas.Idiomas.BuscarTexto(idioma, "String22", "AccountGames")
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        @if (trabajando == false)
-                        {
-                            <label class="boton-pequeño" style="cursor: pointer; font-size: 16px; width: fit-content; padding: 10px 15px;">
-                                <InputFile OnChange="HeroicGamesCargarFichero" accept=".json" hidden />
-                                @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String23", "AccountGames"), "library.json")
-                            </label>
-
-                            @if (importados > 0)
-                            {
-                                <div style="margin-top: 20px;">@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String24", "AccountGames"), importados)</div>
-                            }
-                        }
-                        else
-                        {
-                            <div style="display: flex; align-items: center; gap: 20px;">
-                                <div class="cargando" />
-                            </div>
-                        }    
+                            </ItemContent>
+                        </Virtualize>
                     </div>
                 }
             </div>
-        </div>
+        }
+        else
+        {
+            <div class="caja-cuenta-bloque">
+                <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
+                    @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String48", "Account"), "Amazon")
+                </div>
+        
+                <div style="display: flex; align-items: center; gap: 20px; padding: 20px;">
+                    <a href="@enlaceChrome" target="_blank" class="boton-pequeño" style="width: fit-content; padding: 10px 15px;">
+                        <div style="text-align: center; display: flex; align-items: center; gap: 15px; justify-content: center;">
+                            <div style="width: 24px; height: 24px;">
+                                <svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                                    <path d="M64 320C64 273.4 76.5 229.6 98.3 191.1L208.1 382.3C230 421.5 271.9 448 320 448C334.3 448 347.1 445.7 360.8 441.4L284.5 573.6C159.9 556.3 64 449.3 64 320zM429.1 385.6C441.4 366.4 448 343.1 448 320C448 281.8 431.2 247.5 404.7 224L557.4 224C569.4 253.6 576 286.1 576 320C576 461.4 461.4 575.1 320 576L429.1 385.6zM541.8 192L320 192C257.1 192 206.3 236.1 194.5 294.7L118.2 162.5C165 102.5 238 64 320 64C414.8 64 497.5 115.5 541.8 192zM408 320C408 368.6 368.6 408 320 408C271.4 408 232 368.6 232 320C232 271.4 271.4 232 320 232C368.6 232 408 271.4 408 320z" />
+                                </svg>
+                            </div>
+
+                            <div>
+                                Chrome
+                            </div>
+                        </div>
+                    </a>
+
+                    <a href="@enlaceFirefox" target="_blank" class="boton-pequeño" style="width: fit-content; padding: 10px 15px;">
+                        <div style="text-align: center; display: flex; align-items: center; gap: 15px; justify-content: center;">
+                            <div style="width: 24px; height: 24px;">
+                                <svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                                    <path d="M194.2 191.5L194.2 191.5zM545.6 236.9C535 211.4 513.5 183.9 496.7 175.2C510.4 202.1 518.4 229.1 521.4 249.2C521.4 249.3 521.4 249.5 521.5 249.6C493.9 180.8 447.1 153.1 408.9 92.8C393.9 69.1 398 67.6 395.8 68.1L395.7 68.2C349 94.2 320.4 146.6 313.1 190.9C296.5 191.8 280.2 195.9 265.2 203C263.8 203.6 262.7 204.7 262.1 206C261.5 207.3 261.2 208.8 261.5 210.3C261.7 211.1 262.1 211.9 262.6 212.6C263.1 213.3 263.8 213.9 264.5 214.3C265.2 214.7 266.1 215 266.9 215.1C267.7 215.2 268.6 215.1 269.4 214.8L269.9 214.6C285.4 207.3 302.3 203.4 319.4 203.3C382.2 202.7 416.6 247.3 427 265.6C414 256.4 390.6 247.4 368.2 251.3C455.9 295.2 432.4 445.8 310.8 440.5C251.3 437.9 213.7 389.5 210.3 349.7C210.3 349.7 221.5 307.8 290.9 307.8C298.4 307.8 319.8 286.9 320.2 280.8C320.1 278.8 277.7 261.9 261.1 245.6C252.3 236.9 248 232.7 244.3 229.5C242.3 227.8 240.2 226.2 238 224.7C232.4 205.2 232.2 184.7 237.3 165.1C212.2 176.5 192.7 194.5 178.6 210.5L178.5 210.5C168.8 198.3 169.5 157.9 170.1 149.4C170 148.9 162.9 153.1 161.9 153.7C153.3 159.8 145.4 166.6 138.1 174.1C121.8 190.7 94 224.3 82.6 275.3C78.1 295.7 75.8 319.7 75.8 327.6C75.8 462.3 185 571.5 319.7 571.5C440.3 571.5 542.7 484.3 560.1 368.9C571.7 292.2 545.4 237.8 545.4 236.9z" />
+                                </svg>
+                            </div>
+
+                            <div>
+                                Firefox
+                            </div>
+                        </div>
+                    </a>
+
+                    <a href="@enlaceEdge" target="_blank" class="boton-pequeño" style="width: fit-content; padding: 10px 15px;">
+                        <div style="text-align: center; display: flex; align-items: center; gap: 15px; justify-content: center;">
+                            <div style="width: 24px; height: 24px;">
+                                <svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                                    <path d="M184.1 101.4C225.1 76.2 271.7 63.2 319 64C487 64 576 187.8 576 283.5C575.9 316.2 563 347.4 540.1 370.7C517.2 393.9 486.1 407.2 453.4 407.7C378.2 407.7 361.9 384.6 361.9 375.7C361.9 371.9 363.1 369.5 366.7 366.3L367.7 365.1L368.1 363.5C378.6 352 384 337.3 384 321.9C384 243.2 301.8 179.2 200 179.2C162.5 178.9 125.5 188.1 92.5 206.1C119.5 148.6 175.2 108.5 183.8 102.3C184.6 101.7 184.1 101.5 184.1 101.5zM199.7 419.5C198.3 449.5 204.3 479.5 216.1 506.7C229.7 533.1 248.8 557.7 272.6 576C213.1 564.5 161.1 532.1 123.2 486.7C85.1 440.3 64 382.4 64 321.9C64 270.7 126.4 227.5 200 227.5C236.6 226.9 272.4 238.4 301.8 260.2L298.2 261.4C246.7 279 199.7 352.1 199.7 419.5zM533.8 464L533.1 464.1C521.3 482.9 507.2 499.2 490.9 513.6C460.1 541.6 422.8 559.1 382.1 563.5C363.5 563.8 345.3 560.3 328.3 552.1C302.7 541.8 281.2 522.1 266.7 499.1C252.3 475.2 245.6 447.4 247.7 419.5C247.1 399.4 253.1 379.2 262.7 361.3C276.6 394.4 300.2 422.6 330.3 442.1C360.4 461.6 395.8 471.6 431.7 470.7C462.7 471 493.8 464 521.9 450.2L523.8 449.3C527.7 447 531.5 445.4 535.4 449.3C539.9 454.2 537.2 458.5 534.2 463.3C534 463.5 533.9 463.8 533.8 464z" />
+                                </svg>
+                            </div>
+
+                            <div>
+                                Edge
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        }
     </div>
 }
 
@@ -375,144 +159,66 @@
     [Parameter]
     public string usuarioId { get; set; }
 
-    private Usuario usuario = new Usuario();
+    [PersistentState] public Usuario opciones { get; set; }
 
-    private int cantidadJuegos = 0;
+    [PersistentState] public int cantidadJuegos { get; set; }
 
-    private bool trabajando = false;
-    private int importados = 0;
+    private string enlaceChrome = null;
+    private string enlaceFirefox = null;
+    private string enlaceEdge = null;
 
     protected override async Task OnInitializedAsync()
     {
-        usuario = await BaseDatos.Usuarios.Buscar.OpcionesAmazon(usuarioId);
+        Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-        if (usuario != null)
+        await Task.WhenAll(tareaOpciones);
+
+        if (cantidadJuegos == 0)
         {
-            if (string.IsNullOrEmpty(usuario.AmazonGames) == false)
+            enlaceChrome = Configuracion.GetValue<string>("Extension:Chrome");
+            enlaceFirefox = Configuracion.GetValue<string>("Extension:Firefox");
+            enlaceEdge = Configuracion.GetValue<string>("Extension:Edge");
+        }
+    }
+
+    #region Inicio Tareas
+
+    [PersistentState] public bool cargadoUsuarioOpciones { get; set; }
+
+    public async Task CargarUsuarioOpciones(string usuarioId)
+    {
+        cargadoUsuarioOpciones = false;
+
+        cantidadJuegos = 0;
+
+        opciones = await BaseDatos.Usuarios.Buscar.OpcionesAmazon(usuarioId);
+
+        if (opciones != null)
+        {
+            if (string.IsNullOrEmpty(opciones.AmazonGames) == false)
             {
-                cantidadJuegos = Herramientas.Listados.Generar(usuario.AmazonGames)?.Count ?? 0;
+                cantidadJuegos = Herramientas.Listados.Generar(opciones.AmazonGames)?.Count ?? 0;
             }
         }
+
+        cargadoUsuarioOpciones = true;
     }
 
-    private void CerrarPestañas()
-    {
-        mostrarAmazon = false;
-        mostrarGogGalaxy = false;
-        mostrarPlaynite = false;
-        mostrarHeroicGames = false;
-    }
-
-    private bool mostrarAmazon = false;
-
-    private void MostrarAmazon(MouseEventArgs e)
-    {
-        CerrarPestañas();
-        mostrarAmazon = true;
-    }
-
-    private bool mostrarGogGalaxy = false;
-
-    private void MostrarGogGalaxy(MouseEventArgs e)
-    {
-        CerrarPestañas();
-        mostrarGogGalaxy = true;
-    }
-
-    private bool mostrarPlaynite = false;
-
-    private void MostrarPlaynite(MouseEventArgs e)
-    {
-        CerrarPestañas();
-        mostrarPlaynite = true;
-    }
-
-    private bool mostrarHeroicGames = false;
-
-    private void MostrarHeroicGames(MouseEventArgs e)
-    {
-        CerrarPestañas();
-        mostrarHeroicGames = true;
-    }
-
-    private async Task AmazonCargarFichero(InputFileChangeEventArgs e)
-    {
-        trabajando = true;
-
-        if (e.File.Name.ToLower().Contains("gameuserinteractionsinfo") == true)
-        {
-            importados = 0;
-            importados = await Herramientas.Ficheros.Amazon.Cargar(e.File, usuario.Id);
-        }
-
-        trabajando = false;
-
-        await InvokeAsync(() =>
-        {
-            StateHasChanged();
-        });
-    }
-
-    private async Task GogGalaxyCargarFichero(InputFileChangeEventArgs e)
-    {
-        trabajando = true;
-
-        if (e.File.Name.ToLower().Contains("galaxy-2.0") == true)
-        {
-            importados = 0;
-            importados = await Herramientas.Ficheros.GogGalaxy.Cargar(JuegoDRM.Amazon, e.File, usuario.Id);
-        }
-
-        trabajando = false;
-
-        await InvokeAsync(() =>
-        {
-            StateHasChanged();
-        });
-    }
-
-    private async Task PlayniteCargarFichero(InputFileChangeEventArgs e)
-    {
-        trabajando = true;
-
-        if (e.File.Name.ToLower().Contains("games") == true)
-        {
-            importados = 0;
-            importados = await Herramientas.Ficheros.Playnite.Cargar(JuegoDRM.Amazon, e.File, usuarioId);
-        }
-
-        trabajando = false;
-
-        await InvokeAsync(() =>
-        {
-            StateHasChanged();
-        });
-    }
-
-    private async Task HeroicGamesCargarFichero(InputFileChangeEventArgs e)
-    {
-        trabajando = true;
-
-        if (e.File.Name.ToLower().Contains("library") == true)
-        {
-            importados = 0;
-            importados = await Herramientas.Ficheros.HeroicGames.Cargar(JuegoDRM.Amazon, e.File, usuarioId);
-        }
-
-        trabajando = false;
-
-        await InvokeAsync(() =>
-        {
-            StateHasChanged();
-        });
-    }
+    #endregion
 
     private async Task ClickearBorrarJuegos(MouseEventArgs args)
     {
-        usuario.AmazonGames = null;
+        opciones.AmazonGames = null;
         cantidadJuegos = 0;
 
-        usuario.Id = usuarioId;
-        await BaseDatos.Usuarios.Actualizar.Amazon(usuario);
+        opciones.Id = usuarioId;
+        await BaseDatos.Usuarios.Actualizar.Amazon(opciones);
+    }
+
+    List<JuegoUsuario> juegos = new List<JuegoUsuario>();
+
+    private async Task ClickearEnseñarJuegos()
+    {
+        juegos = (await global::BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(juegos, global::Juegos.JuegoDRM.Amazon, Herramientas.Listados.Generar(opciones.AmazonGames)))?.OrderBy(j => j.Nombre).ToList();
     }
 }

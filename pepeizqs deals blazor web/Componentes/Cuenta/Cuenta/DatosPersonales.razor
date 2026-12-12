@@ -3,9 +3,9 @@
 @using Microsoft.AspNetCore.Components.Web
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.JSInterop
+@using pepeizqs_deals_web.Data
 @using System.Text
 @using System.Text.Json
-@using pepeizqs_deals_web.Data
 
 @inject UserManager<Usuario> UserManager
 @inject SignInManager<Usuario> SignInManager
@@ -15,41 +15,41 @@
 
 <div style="display: flex; flex-direction: column; gap: 30px; padding: 30px;">
     <div class="caja-cuenta-bloque">
-        <div style="display: flex; flex-direction: column; gap: 10px;">
-            <div>
-                @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData1", "Account")
-            </div>
-
-            <div style="font-size: 14px;">
-                @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData2", "Account")
-            </div>
+        <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
+            @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData1", "Account")
         </div>
 
-        <button @onclick="DescargarDatos" class="boton-pequeño" style="width: fit-content; padding: 12px 20px; flex-shrink: 0;">
-            @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData3", "Account")
-        </button>
+        <div style="display: flex; align-items: center; gap: 20px; padding: 20px;">
+            <div>
+                @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData2", "Account")
+            </div>
+
+            <button @onclick="DescargarDatos" class="boton-pequeño" style="width: fit-content; padding: 12px 20px; margin-left: auto; flex-shrink: 0;">
+                @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData3", "Account")
+            </button>
+        </div>
     </div>
 
     <div class="caja-cuenta-bloque">
-        <div style="display: flex; flex-direction: column; gap: 10px;">
-            <div>
-                @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData4", "Account")
-            </div>
-
-            <div style="font-size: 14px;">
-                @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData5", "Account")
-            </div>
+        <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
+            @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData4", "Account")
         </div>
 
-        <button @onclick="BorrarDatosPaso1" class="boton-peligro" style="font-size: 16px; width: fit-content; padding: 12px 20px; flex-shrink: 0;">
-            @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData6", "Account")
-        </button>
+        <div style="display: flex; align-items: center; gap: 20px; padding: 20px;">
+            <div>
+                @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData5", "Account")
+            </div>
+
+            <button @onclick="BorrarDatosPaso1" class="boton-peligro" style="font-size: 16px; width: fit-content; padding: 12px 20px; margin-left: auto; flex-shrink: 0; 1px solid rgba(0,0,0,.5);">
+                @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData6", "Account")
+            </button>
+        </div>
     </div>
 
     @if (enseñarAvisoBorrado1 == true)
     {
-        <div class="caja-cuenta-bloque" style="background-color: var(--fondoPeligro2);">
-            <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="caja-cuenta-bloque" style="background-color: var(--fondoPeligro2); padding: 20px;">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
                 <div>
                     @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData7", "Account")
                 </div>
@@ -61,14 +61,16 @@
 
     @if (enseñarAvisoBorrado2 == true)
     {
-        <div class="caja-cuenta-bloque" style="background-color: var(--fondoPeligro2);">
-            <div style="font-size: 18px;">
-                @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData8", "Account")
-            </div>
+        <div class="caja-cuenta-bloque" style="background-color: var(--fondoPeligro2); padding: 20px;">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div style="font-size: 18px;">
+                    @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData8", "Account")
+                </div>
 
-            <button @onclick="BorrarDatosPaso2" class="boton-peligro" style="width: fit-content; padding: 12px 20px;">
-                @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData9", "Account")
-            </button>
+                <button @onclick="BorrarDatosPaso2" class="boton-peligro" style="width: fit-content; padding: 12px 20px; 1px solid rgba(0,0,0,.5);">
+                    @Herramientas.Idiomas.BuscarTexto(idioma, "PersonalData9", "Account")
+                </button>
+            </div>
         </div>
     }
 </div>

@@ -579,14 +579,6 @@
                                                     @Herramientas.Idiomas.BuscarTexto(idioma, "Account", "Header")
                                                 </button>
 
-                                                @{
-                                                    string enlaceSincronizarCuenta = "/account/sync/";
-                                                }
-
-                                                <button @onclick="(e => AbrirEnlace(e, enlaceSincronizarCuenta, false))" style="font-size: 15px; width: 100%; text-align: right;">
-                                                    @Herramientas.Idiomas.BuscarTexto(idioma, "String7", "Header")
-                                                </button>
-
                                                 @if (usuarioPatreon == true || usuarioAdmin == true)
                                                 {
                                                     string enlacePatreonCuenta = "/account/patreon-store/";
@@ -795,16 +787,11 @@
                                                 @{
                                                     string enlaceCuenta = "/account";
                                                     string enlaceDeslogear = "/account/logout";
-                                                    string enlaceSincronizarCuenta = "/account/sync/";
                                                     string enlacePatreonCuenta = "/account/patreon-store/";
                                                 }
 
                                                 <button @onclick="(e => AbrirEnlace(e, enlaceCuenta, false))" class="boton-superior" style="font-size: 15px; width: 100%; text-align: left; overflow: hidden;">
                                                     @Herramientas.Idiomas.BuscarTexto(idioma, "Account", "Header")
-                                                </button>
-
-                                                <button @onclick="(e => AbrirEnlace(e, enlaceSincronizarCuenta, false))" class="boton-superior" style="font-size: 15px; width: 100%; text-align: left; overflow: hidden;">
-                                                    @Herramientas.Idiomas.BuscarTexto(idioma, "String7", "Header")
                                                 </button>
 
                                                 @if (usuarioPatreon == true || usuarioAdmin == true)

@@ -2,11 +2,11 @@
 
 <div style="display: flex; flex-direction: column; gap: 30px; padding: 30px;">
 	<div class="caja-cuenta-bloque" style="display: flex; flex-direction: column; align-items: normal;">
-		<div style="border-bottom: 2px solid var(--glaseadoBorde); padding-bottom: 15px;">
+		<div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
 			@Herramientas.Idiomas.BuscarTexto(idioma, "String1", "AccountNotificationsMail")
 		</div>
 
-		<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); gap: 30px; align-items: baseline;">
+		<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); gap: 30px; align-items: baseline; padding: 20px;">
 			<div style="display: flex; align-items: start; gap: 20px;">
 				<div class="checkbox-caja">
 					<input type="checkbox" class="checkbox-interior" checked="@estadoDeseadosMinimos" @onchange="ClickearCambioDeseadosMinimos">
@@ -56,11 +56,11 @@
 	</div>
 
 	<div class="caja-cuenta-bloque" style="display: flex; flex-direction: column; align-items: normal;">
-		<div style="border-bottom: 2px solid var(--glaseadoBorde); padding-bottom: 15px;">
+		<div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
 			@Herramientas.Idiomas.BuscarTexto(idioma, "String19", "AccountNotificationsMail")
 		</div>
 
-		<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px;">
+		<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px; padding: 20px;">
 			<div style="display: flex; align-items: center; gap: 20px;">
 				<div class="checkbox-caja">
 					<input type="checkbox" class="checkbox-interior" checked="@estadoBundles" @onchange="ClickearCambioBundles">
@@ -174,29 +174,42 @@
 	[Parameter]
 	public string usuarioId { get; set; }
 
-	private Usuario usuario = new Usuario();
+	[PersistentState] public Usuario opciones { get; set; }
 
-	private string estadoBundles = null;
-	private string estadoGratis = null;
-	private string estadoSuscripciones = null;
-	private string estadoOtros = null;
-	private string estadoWeb = null;
+	[PersistentState] public string estadoBundles { get; set; }
+	[PersistentState] public string estadoGratis { get; set; }
+	[PersistentState] public string estadoSuscripciones { get; set; }
+	[PersistentState] public string estadoOtros { get; set; }
+	[PersistentState] public string estadoWeb { get; set; }
 
 	protected override async Task OnInitializedAsync()
 	{
-		usuario = await BaseDatos.Usuarios.Buscar.OpcionesNotificacionesCorreo(usuarioId);
+		Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-		if (usuario != null)
+		await Task.WhenAll(tareaOpciones);
+	}
+
+	#region Inicio Tareas
+
+	[PersistentState] public bool cargadoUsuarioOpciones { get; set; }
+
+	public async Task CargarUsuarioOpciones(string usuarioId)
+	{
+		cargadoUsuarioOpciones = false;
+
+		opciones = await BaseDatos.Usuarios.Buscar.OpcionesNotificacionesCorreo(usuarioId);
+
+		if (opciones != null)
 		{
-			usuario.Id = usuarioId;
+			opciones.Id = usuarioId;
 
-			if (usuario.NotificationLows == null)
+			if (opciones.NotificationLows == null)
 			{
 				estadoDeseadosMinimos = null;
 			}
 			else
 			{
-				if (usuario.NotificationLows == true)
+				if (opciones.NotificationLows == true)
 				{
 					estadoDeseadosMinimos = "checked";
 				}
@@ -206,13 +219,13 @@
 				}
 			}
 
-			if (usuario.NotificationWishlistBundles == null)
+			if (opciones.NotificationWishlistBundles == null)
 			{
 				estadoDeseadosBundles = null;
 			}
 			else
 			{
-				if (usuario.NotificationWishlistBundles == true)
+				if (opciones.NotificationWishlistBundles == true)
 				{
 					estadoDeseadosBundles = "checked";
 				}
@@ -222,13 +235,13 @@
 				}
 			}
 
-			if (usuario.NotificationBundles == null)
+			if (opciones.NotificationBundles == null)
 			{
 				estadoBundles = null;
 			}
 			else
 			{
-				if (usuario.NotificationBundles == true)
+				if (opciones.NotificationBundles == true)
 				{
 					estadoBundles = "checked";
 				}
@@ -238,13 +251,13 @@
 				}
 			}
 
-			if (usuario.NotificationFree == null)
+			if (opciones.NotificationFree == null)
 			{
 				estadoGratis = null;
 			}
 			else
 			{
-				if (usuario.NotificationFree == true)
+				if (opciones.NotificationFree == true)
 				{
 					estadoGratis = "checked";
 				}
@@ -254,13 +267,13 @@
 				}
 			}
 
-			if (usuario.NotificationSubscriptions == null)
+			if (opciones.NotificationSubscriptions == null)
 			{
 				estadoSuscripciones = null;
 			}
 			else
 			{
-				if (usuario.NotificationSubscriptions == true)
+				if (opciones.NotificationSubscriptions == true)
 				{
 					estadoSuscripciones = "checked";
 				}
@@ -270,13 +283,13 @@
 				}
 			}
 
-			if (usuario.NotificationOthers == null)
+			if (opciones.NotificationOthers == null)
 			{
 				estadoOtros = null;
 			}
 			else
 			{
-				if (usuario.NotificationOthers == true)
+				if (opciones.NotificationOthers == true)
 				{
 					estadoOtros = "checked";
 				}
@@ -286,13 +299,13 @@
 				}
 			}
 
-			if (usuario.NotificationWeb == null)
+			if (opciones.NotificationWeb == null)
 			{
 				estadoWeb = null;
 			}
 			else
 			{
-				if (usuario.NotificationWeb == true)
+				if (opciones.NotificationWeb == true)
 				{
 					estadoWeb = "checked";
 				}
@@ -302,13 +315,17 @@
 				}
 			}
 		}
+
+		cargadoUsuarioOpciones = true;
 	}
 
-	private string estadoDeseadosMinimos = null;
+	#endregion
+
+	[PersistentState] public string estadoDeseadosMinimos { get; set; }
 
 	private async void ClickearCambioDeseadosMinimos()
 	{
-		if (usuario != null)
+		if (opciones != null)
 		{
 			bool boolMinimos = false;
 
@@ -323,17 +340,17 @@
 				boolMinimos = false;
 			}
 
-			usuario.NotificationLows = boolMinimos;
+			opciones.NotificationLows = boolMinimos;
 
-			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationLows", boolMinimos, usuario.Id);
+			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationLows", boolMinimos, opciones.Id);
 		}	
 	}
 
-	private string estadoDeseadosBundles = null;
+	[PersistentState] public string estadoDeseadosBundles { get; set; }
 
 	private async void ClickearCambioDeseadosBundles()
 	{
-		if (usuario != null)
+		if (opciones != null)
 		{
 			bool boolDeseados = false;
 
@@ -348,15 +365,15 @@
 				boolDeseados = false;
 			}
 
-			usuario.NotificationWishlistBundles = boolDeseados;
+			opciones.NotificationWishlistBundles = boolDeseados;
 
-			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationWishlistBundles", boolDeseados, usuario.Id);
+			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationWishlistBundles", boolDeseados, opciones.Id);
 		}	
 	}
 
 	private async void ClickearCambioBundles()
 	{
-		if (usuario != null)
+		if (opciones != null)
 		{
 			bool estado = false;
 
@@ -371,15 +388,15 @@
 				estado = false;
 			}
 
-			usuario.NotificationBundles = estado;
+			opciones.NotificationBundles = estado;
 
-			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationBundles", estado, usuario.Id);
+			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationBundles", estado, opciones.Id);
 		}
 	}
 
 	private async void ClickearCambioGratis()
 	{
-		if (usuario != null)
+		if (opciones != null)
 		{
 			bool estado = false;
 
@@ -394,15 +411,15 @@
 				estado = false;
 			}
 
-			usuario.NotificationFree = estado;
+			opciones.NotificationFree = estado;
 
-			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationFree", estado, usuario.Id);
+			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationFree", estado, opciones.Id);
 		}
 	}
 
 	private async void ClickearCambioSuscripciones()
 	{
-		if (usuario != null)
+		if (opciones != null)
 		{
 			bool estado = false;
 
@@ -417,15 +434,15 @@
 				estado = false;
 			}
 
-			usuario.NotificationSubscriptions = estado;
+			opciones.NotificationSubscriptions = estado;
 
-			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationSubscriptions", estado, usuario.Id);
+			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationSubscriptions", estado, opciones.Id);
 		}
 	}
 
 	private async void ClickearCambioOtros()
 	{
-		if (usuario != null)
+		if (opciones != null)
 		{
 			bool estado = false;
 
@@ -440,15 +457,15 @@
 				estado = false;
 			}
 
-			usuario.NotificationOthers = estado;
+			opciones.NotificationOthers = estado;
 
-			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationOthers", estado, usuario.Id);
+			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationOthers", estado, opciones.Id);
 		}
 	}
 
 	private async void ClickearCambioWeb()
 	{
-		if (usuario != null)
+		if (opciones != null)
 		{
 			bool estado = false;
 
@@ -463,9 +480,9 @@
 				estado = false;
 			}
 
-			usuario.NotificationWeb = estado;
+			opciones.NotificationWeb = estado;
 
-			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationWeb", estado, usuario.Id);
+			await BaseDatos.Usuarios.Actualizar.Opcion("NotificationWeb", estado, opciones.Id);
 		}
 	}
 }

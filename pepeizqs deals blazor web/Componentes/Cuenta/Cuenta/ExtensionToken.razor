@@ -5,7 +5,7 @@
 @inject IConfiguration Configuracion
 
 <div style="padding: 30px; display: flex; flex-direction: column; gap: 30px;">
-    <div class="caja-cuenta-bloque">
+    <div class="caja-cuenta-bloque" style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
         <button class="boton-pequeño" @onclick="Generar" style="width: fit-content; padding: 10px 15px;">
             @Herramientas.Idiomas.BuscarTexto(idioma, "String44", "Account")
         </button>
@@ -19,11 +19,11 @@
     </div>
 
     <div class="caja-cuenta-bloque">
-        <div>
+        <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
             @Herramientas.Idiomas.BuscarTexto(idioma, "String46", "Account")
         </div>
         
-        <div style="display: flex; align-items: center; gap: 20px;">
+        <div style="display: flex; align-items: center; gap: 20px; padding: 20px;">
             <a href="@enlaceChrome" target="_blank" class="boton-pequeño" style="width: fit-content; padding: 10px 15px;">
                 <div style="text-align: center; display: flex; align-items: center; gap: 15px; justify-content: center;">
                     <div style="width: 24px; height: 24px;">

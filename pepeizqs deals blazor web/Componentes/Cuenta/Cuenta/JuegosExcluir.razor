@@ -26,7 +26,7 @@ else if (juegosExcluidos?.Count > 0)
         <Virtualize Context="juego" Items="juegosFiltrados" ItemSize="87" OverscanCount="3">
             <ItemContent>
                 <div style="display: flex; align-items: center; gap: 20px; background-color: rgba(0,0,0,0.15); justify-content: space-between;">
-                    <a href="/game/@juego.Id.ToString()" target="_blank" style="text-decoration: none; color: var(--colorTexto);">
+                    <a href="/game/@juego.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(juego.Nombre)/" target="_blank" style="text-decoration: none; color: var(--colorTexto);">
                         <div style="display: flex; align-items: center; gap: 20px;">
                             <img src="@juego.Imagenes.Capsule_231x87" alt="@juego.Nombre" class="juego-imagen" />
                             <span class="juego-nombre">@juego.Nombre</span>

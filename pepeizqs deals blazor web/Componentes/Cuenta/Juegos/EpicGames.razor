@@ -8,19 +8,23 @@
 {
     <div style="padding: 30px; display: flex; flex-direction: column; gap: 30px;">
         <div class="caja-cuenta-bloque">
-            <div>
-                @Herramientas.Idiomas.BuscarTexto(idioma, "String11", "AccountGames")
+            <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3); display: flex; align-items: center; gap: 20px;">
+                <div>
+                    @Herramientas.Idiomas.BuscarTexto(idioma, "String11", "AccountGames")
+                </div>
+                
+                <img src="@JuegoDRM2.SacarImagen(JuegoDRM.Epic)" style="margin-left: auto; width: 24px; height: 24px;" />
             </div>
 
-            <div style="display: flex; align-items: center; gap: 20px;">
-                <div style="background-color: var(--fondoBien); padding: 10px 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 1px 0px rgba(0, 0, 0, 0.1);">
+            <div style="display: flex; align-items: center; gap: 20px; padding: 20px;">
+                <div style="background-color: var(--fondoBien); border: 1px solid rgba(255,255,255,.2); padding: 10px 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 1px 0px rgba(0, 0, 0, 0.1);">
                     @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String8", "AccountGames"), cantidadJuegos.ToString())
                 </div>
 
                 @if (opciones.EpicGamesLastImport != null)
                 {
                     <div style="font-size: 14px;">
-                        @Herramientas.Idiomas.BuscarTexto(idioma, "String7", "AccountGames") @Herramientas.Calculadora.DiferenciaTiempo(opciones.EpicGamesLastImport, idioma)
+                        @Herramientas.Idiomas.BuscarTexto(idioma, "String10", "AccountGames") @Herramientas.Calculadora.DiferenciaTiempo(opciones.EpicGamesLastImport, idioma)
                     </div>
                 }
             </div>
@@ -29,61 +33,75 @@
         @if (cantidadJuegos > 0)
         {
             <div class="caja-cuenta-bloque">
-                <div>
+                <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
                     @Herramientas.Idiomas.BuscarTexto(idioma, "String30", "AccountGames")
                 </div>
 
-                <div style="display: flex; align-items: center; gap: 20px;">
-                    <button @onclick="ClickearBorrarJuegos" class="boton-pequeño" style="width: fit-content; background-color: var(--fondoPeligro); padding: 10px 20px;">
-                        @Herramientas.Idiomas.BuscarTexto(idioma, "String37", "AccountGames")
-                    </button>
-                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 25px; padding: 20px;">
+                        <button @onclick="ClickearBorrarJuegos" class="boton-pequeño" style="width: fit-content; background-color: var(--fondoPeligro); padding: 10px 20px;">
+                            @Herramientas.Idiomas.BuscarTexto(idioma, "String37", "AccountGames")
+                        </button>
+                    </div>
+                </div> 
             </div>
 
             <div class="caja-cuenta-bloque">
-                <div>
-                    test 1
-                </div>
-
-                <div style="display: flex; align-items: center; gap: 20px;">
-                    <button @onclick="ClickearEnseñarJuegos" class="boton-pequeño" style="width: fit-content; padding: 10px 20px;">
-                        test 2
-                    </button>
-                </div>
-
                 @if (juegos == null || juegos?.Count == 0)
                 {
-                    
+                    <div style="display: flex; align-items: center; gap: 20px; padding: 15px 20px; background-color: rgba(0,0,0,.3);">
+                        <div>
+                            @Herramientas.Idiomas.BuscarTexto(idioma, "String49", "Account")
+                        </div>
+
+                        <div class="tooltip-juego" style="margin-left: auto;" data-tooltip="@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String51", "Account"), "Epic Games")">
+                            <div style="width: 24px; height: 24px;">
+                                <svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                                    <path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 20px; padding: 20px;">
+                        <button @onclick="ClickearEnseñarJuegos" class="boton-pequeño" style="width: fit-content; padding: 10px 20px;">
+                            @Herramientas.Idiomas.BuscarTexto(idioma, "String50", "Account")
+                        </button>
+                    </div>
                 }
                 else if (juegos?.Count > 0)
                 {
-                    <div>
-                        @juegos?.Count
+                    string cantidadSincronizados = juegos?.Count.ToString() + " / " + cantidadJuegos.ToString();
+
+                    <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
+                        @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String52", "Account"), cantidadSincronizados)
                     </div>
 
-                    <Virtualize Context="juego" Items="juegos" ItemSize="87" OverscanCount="3">
-                        <ItemContent>
-                            <div style="display: flex; align-items: center; gap: 20px; background-color: rgba(0,0,0,0.15); justify-content: space-between;">
-                                <a href="/game/@juego.Id.ToString()" target="_blank" style="text-decoration: none; color: var(--colorTexto);">
-                                    <div style="display: flex; align-items: center; gap: 20px;">
-                                        <img src="@juego.Imagen" alt="@juego.Nombre" class="juego-imagen" />
-                                        <span>@juego.Nombre</span>
-                                    </div>
-                                </a>
-                            </div>
-                        </ItemContent>
-                    </Virtualize>
+                    <div style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
+                        <Virtualize Context="juego" Items="juegos" ItemSize="87" OverscanCount="3">
+                            <ItemContent>
+                                <div style="display: flex; align-items: center; gap: 20px; background-color: rgba(0,0,0,0.15); justify-content: space-between;">
+                                    <a class="boton-pequeño" style="padding: 1px;" href="/game/@juego.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(juego.Nombre)/" target="_blank">
+                                        <div style="display: flex; align-items: center; gap: 20px;">
+                                            <img src="@juego.Imagen" alt="@juego.Nombre" class="juego-imagen" />
+                                            <span>@juego.Nombre</span>
+                                        </div>
+                                    </a>
+                                </div>
+                            </ItemContent>
+                        </Virtualize>
+                    </div>
                 }
             </div>
         }
         else
         {
             <div class="caja-cuenta-bloque">
-                <div>
+                <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
                     @string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String48", "Account"), "Epic Games")
                 </div>
         
-                <div style="display: flex; align-items: center; gap: 20px;">
+                <div style="display: flex; align-items: center; gap: 20px; padding: 20px;">
                     <a href="@enlaceChrome" target="_blank" class="boton-pequeño" style="width: fit-content; padding: 10px 15px;">
                         <div style="text-align: center; display: flex; align-items: center; gap: 15px; justify-content: center;">
                             <div style="width: 24px; height: 24px;">

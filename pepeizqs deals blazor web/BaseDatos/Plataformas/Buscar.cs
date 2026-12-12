@@ -79,6 +79,33 @@ namespace BaseDatos.Plataformas
 			);
 		}
 
+		public static async Task Amazon(List<Herramientas.Extension.AmazonLibreriaJuego> juegos)
+		{
+			try
+			{
+				string json = System.Text.Json.JsonSerializer.Serialize(juegos);
+
+				string sql = @"
+					INSERT INTO temporalamazonjuegos (id, nombre)
+					SELECT n.id, MAX(n.nombre)
+					FROM OPENJSON(@json) WITH (id nvarchar(256) '$.id', nombre nvarchar(max) '$.title') AS n
+					WHERE n.id IS NOT NULL
+						AND NOT EXISTS (SELECT 1 FROM juegos j WHERE j.idAmazon = n.id)
+						AND NOT EXISTS (SELECT 1 FROM temporalamazonjuegos t WHERE t.id = n.id)
+						AND NOT EXISTS (SELECT 1 FROM amazonDescartes d WHERE d.id = n.id)
+					GROUP BY n.id";
+
+				await Herramientas.Conexiones.Pepedeals.RestoOperaciones(async (conexion, sentencia) =>
+				{
+					return await conexion.ExecuteAsync(sql, new { json }, transaction: sentencia);
+				});
+			}
+			catch (Exception ex)
+			{
+				BaseDatos.Errores.Insertar.Mensaje("Insertar Plataforma Amazon", ex);
+			}
+		}
+
 		public static async Task Epic(string id, string nombre)
 		{
 			await InsertarPlataforma(

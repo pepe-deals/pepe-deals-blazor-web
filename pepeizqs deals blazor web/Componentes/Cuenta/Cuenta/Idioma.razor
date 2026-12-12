@@ -3,16 +3,16 @@
 
 @inject IHttpContextAccessor Contexto
 
-@if (usuario != null)
+@if (opciones != null)
 {
     <div style="display: flex; flex-direction: column; gap: 30px; padding: 30px;">
         <div class="caja-cuenta-bloque">
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-                <div>
-                    @Herramientas.Idiomas.BuscarTexto(idioma, "String7", "AccountLanguage")
-                </div>
+            <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
+                @Herramientas.Idiomas.BuscarTexto(idioma, "String7", "AccountLanguage")
+            </div>
 
-                <div style="font-size: 14px; display: flex; flex-direction: column;">
+            <div style="display: flex; flex-direction: column; gap: 20px; padding: 20px;">
+                <div style="display: flex; align-items: center; gap: 20px;">
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <div>
                             @Herramientas.Idiomas.BuscarTexto(idioma, "String1", "AccountLanguage")
@@ -23,133 +23,138 @@
                         </div>
                     </div>
 
-                    @if (Herramientas.Idiomas.SacarIdiomaUsuarioWeb(usuario.Language) == "en" || Herramientas.Idiomas.SacarIdiomaUsuarioWeb(usuario.LanguageOverride) == "en")
-                    {
-                        <div style="font-size: 14px; margin-top: 15px;">
-                            @Herramientas.Idiomas.BuscarTexto(idioma, "String2", "AccountLanguage")
-                        </div>
-                    }
+                    <div class="menu-dropdown" style="width: fit-content; margin-left: auto;">
+                        <button class="boton-pequeño" style="display: flex; align-items: center; gap: 10px; justify-content: center; padding: 10px 25px; margin: 0; border: 0px; color: var(--colorTextoVisitado);">
+                            <img src="@banderaSobreescrita" style="display: block; max-width: 20px; max-height: 20px;" />
 
-                    @if (avisoSobreescrito == true)
-                    {
-                        <div style="background-color: var(--fondoAlerta); width: fit-content; padding: 10px 15px; margin-top: 20px; box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);">
-                            @Herramientas.Idiomas.BuscarTexto(idioma, "String5", "AccountLanguage")
-                        </div>
-                    }
-                </div>
-            </div>
+                            <div style="font-size: 14px; color: var(--colorEnlace); margin-right: 5px;">
+                                @idiomaSobreescrito
+                            </div>
 
-            <div class="menu-dropdown" style="width: fit-content;">
-                <button class="boton-pequeño" style="display: flex; align-items: center; gap: 10px; justify-content: center; padding: 10px 25px; margin: 0; border: 0px; color: var(--colorTextoVisitado);">
-                    <img src="@banderaSobreescrita" style="display: block; max-width: 20px; max-height: 20px;" />
+                            <div style="max-width: 9px; min-width: 9px;">
+                                <svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512">
+                                    <path d="M137.4 374.6c12.5 12.5 32.8 12.5 45.3 0l128-128c9.2-9.2 11.9-22.9 6.9-34.9s-16.6-19.8-29.6-19.8L32 192c-12.9 0-24.6 7.8-29.6 19.8s-2.2 25.7 6.9 34.9l128 128z" />
+                                </svg>
+                            </div>
+                        </button>
 
-                    <div style="font-size: 14px; color: var(--colorEnlace); margin-right: 5px;">
-                        @idiomaSobreescrito
-                    </div>
+                        <div>
+                            <div class="menu-dropdown-contenido" style="right: 0; width: 100%; background-color: var(--fondoBotonPequeño);">
+                                @{
+                                    List<Herramientas.IdiomaClase> listadoIdiomas = new List<Herramientas.IdiomaClase>();
 
-                    <div style="max-width: 9px; min-width: 9px;">
-                        <svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512">
-                            <path d="M137.4 374.6c12.5 12.5 32.8 12.5 45.3 0l128-128c9.2-9.2 11.9-22.9 6.9-34.9s-16.6-19.8-29.6-19.8L32 192c-12.9 0-24.6 7.8-29.6 19.8s-2.2 25.7 6.9 34.9l128 128z" />
-                        </svg>
-                    </div>
-                </button>
-
-                <div>
-                    <div class="menu-dropdown-contenido" style="right: 0; width: 100%; background-color: var(--fondoBotonPequeño);">
-                        @{
-                            List<Herramientas.IdiomaClase> listadoIdiomas = new List<Herramientas.IdiomaClase>();
-
-                            foreach (var idioma2 in Herramientas.Idiomas.ListadoIdiomasGenerar())
-                            {
-                                if (idioma2.WebOfrece == true)
-                                {
-                                    idioma2.Traduccion = Herramientas.Idiomas.BuscarTexto(idioma, idioma2.Id, "Languages");
-                                    listadoIdiomas.Add(idioma2);
-                                }
-                            }
-
-                            if (listadoIdiomas.Count > 0)
-                            {
-                                listadoIdiomas = listadoIdiomas.OrderBy(x => x.Traduccion).ToList();
-                            }
-
-                            foreach (var idioma2 in listadoIdiomas)
-                            {
-                                <button class="texto-cabecera menu-dropdown-item" style="font-size: 14px; text-align: left; width: 100%; border: 0px;" @onclick="(e => CambiarIdiomaWeb(e, idioma2.Id))">
-                                    <div style="display: flex; align-items: center; gap: 10px;">
-                                        @{
-                                            string imagenBandera = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(idioma2.Id) + ".svg";
+                                    foreach (var idioma2 in Herramientas.Idiomas.ListadoIdiomasGenerar())
+                                    {
+                                        if (idioma2.WebOfrece == true)
+                                        {
+                                            idioma2.Traduccion = Herramientas.Idiomas.BuscarTexto(idioma, idioma2.Id, "Languages");
+                                            listadoIdiomas.Add(idioma2);
                                         }
+                                    }
 
-                                        <img src="@imagenBandera" style="display: block; max-width: 20px; max-height: 20px;" />
+                                    if (listadoIdiomas.Count > 0)
+                                    {
+                                        listadoIdiomas = listadoIdiomas.OrderBy(x => x.Traduccion).ToList();
+                                    }
 
-                                        @Herramientas.Idiomas.BuscarTexto(idioma, idioma2.Id, "Languages")
-                                    </div>
-                                </button>
-                            }
+                                    foreach (var idioma2 in listadoIdiomas)
+                                    {
+                                        <button class="texto-cabecera menu-dropdown-item" style="font-size: 14px; text-align: left; width: 100%; border: 0px;" @onclick="(e => CambiarIdiomaWeb(e, idioma2.Id))">
+                                            <div style="display: flex; align-items: center; gap: 10px;">
+                                                @{
+                                                    string imagenBandera = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(idioma2.Id) + ".svg";
+                                                }
+
+                                                <img src="@imagenBandera" style="display: block; max-width: 20px; max-height: 20px;" />
+
+                                                @Herramientas.Idiomas.BuscarTexto(idioma, idioma2.Id, "Languages")
+                                            </div>
+                                        </button>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (avisoSobreescrito == true || Herramientas.Idiomas.SacarIdiomaUsuarioWeb(opciones.Language) == "en" || Herramientas.Idiomas.SacarIdiomaUsuarioWeb(opciones.LanguageOverride) == "en")
+                {
+                    <div style="font-size: 14px; display: flex; flex-direction: column; gap: 20px;">
+                        @if (Herramientas.Idiomas.SacarIdiomaUsuarioWeb(opciones.Language) == "en" || Herramientas.Idiomas.SacarIdiomaUsuarioWeb(opciones.LanguageOverride) == "en")
+                        {
+                            <div style="font-size: 14px;">
+                                @Herramientas.Idiomas.BuscarTexto(idioma, "String2", "AccountLanguage")
+                            </div>
+                        }
+
+                        @if (avisoSobreescrito == true)
+                        {
+                            <div style="background-color: var(--fondoAlerta); width: fit-content; padding: 10px 15px; border: 1px solid rgba(255,255,255,.1); box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);">
+                                @Herramientas.Idiomas.BuscarTexto(idioma, "String5", "AccountLanguage")
+                            </div>
                         }
                     </div>
-                </div>
+                }
             </div>
         </div>
 
         <div class="caja-cuenta-bloque">
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-                <div>
-                    @Herramientas.Idiomas.BuscarTexto(idioma, "String8", "AccountLanguage")
-                </div>
-
-                <div style="font-size: 14px;">
-                    @Herramientas.Idiomas.BuscarTexto(idioma, "String6", "AccountLanguage")
-                </div>
+            <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
+                @Herramientas.Idiomas.BuscarTexto(idioma, "String8", "AccountLanguage")
             </div>
 
-            <div class="menu-dropdown" style="width: fit-content;">
-                <button class="boton-pequeño" style="display: flex; align-items: center; gap: 10px; justify-content: center; padding: 10px 25px; margin: 0; border: 0px; color: var(--colorTextoVisitado);">
-                    <img src="@banderaJuegos" style="display: block; max-width: 20px; max-height: 20px;" />
-
-                    <div style="font-size: 14px; color: var(--colorEnlace); margin-right: 5px;">
-                        @idiomaJuegos
-                    </div>
-
-                    <div style="max-width: 9px; min-width: 9px;">
-                        <svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512">
-                            <path d="M137.4 374.6c12.5 12.5 32.8 12.5 45.3 0l128-128c9.2-9.2 11.9-22.9 6.9-34.9s-16.6-19.8-29.6-19.8L32 192c-12.9 0-24.6 7.8-29.6 19.8s-2.2 25.7 6.9 34.9l128 128z" />
-                        </svg>
-                    </div>
-                </button>
-
+            <div style="display: flex; align-items: center; gap: 20px; padding: 20px;">
                 <div>
-                    <div class="menu-dropdown-contenido" style="right: 0; width: 100%; background-color: var(--fondoBotonPequeño);">
-                        @{
-                            List<Herramientas.IdiomaClase> listadoIdiomas2 = new List<Herramientas.IdiomaClase>();
+                    @Herramientas.Idiomas.BuscarTexto(idioma, "String6", "AccountLanguage")
+                </div>
 
-                            foreach (var idioma2 in Herramientas.Idiomas.ListadoIdiomasGenerar())
-                            {
-                                idioma2.Traduccion = Herramientas.Idiomas.BuscarTexto(idioma, idioma2.Id, "Languages");
-                                listadoIdiomas2.Add(idioma2);
+                <div class="menu-dropdown" style="width: fit-content; margin-left: auto;">
+                    <button class="boton-pequeño" style="display: flex; align-items: center; gap: 10px; justify-content: center; padding: 10px 25px; margin: 0; border: 0px; color: var(--colorTextoVisitado);">
+                        <img src="@banderaJuegos" style="display: block; max-width: 20px; max-height: 20px;" />
+
+                        <div style="font-size: 14px; color: var(--colorEnlace); margin-right: 5px;">
+                            @idiomaJuegos
+                        </div>
+
+                        <div style="max-width: 9px; min-width: 9px;">
+                            <svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512">
+                                <path d="M137.4 374.6c12.5 12.5 32.8 12.5 45.3 0l128-128c9.2-9.2 11.9-22.9 6.9-34.9s-16.6-19.8-29.6-19.8L32 192c-12.9 0-24.6 7.8-29.6 19.8s-2.2 25.7 6.9 34.9l128 128z" />
+                            </svg>
+                        </div>
+                    </button>
+
+                    <div>
+                        <div class="menu-dropdown-contenido" style="right: 0; width: 100%; background-color: var(--fondoBotonPequeño);">
+                            @{
+                                List<Herramientas.IdiomaClase> listadoIdiomas2 = new List<Herramientas.IdiomaClase>();
+
+                                foreach (var idioma2 in Herramientas.Idiomas.ListadoIdiomasGenerar())
+                                {
+                                    idioma2.Traduccion = Herramientas.Idiomas.BuscarTexto(idioma, idioma2.Id, "Languages");
+                                    listadoIdiomas2.Add(idioma2);
+                                }
+
+                                if (listadoIdiomas2.Count > 0)
+                                {
+                                    listadoIdiomas2 = listadoIdiomas2.OrderBy(x => x.Traduccion).ToList();
+                                }
+
+                                foreach (var idioma2 in listadoIdiomas2)
+                                {
+                                    <button class="texto-cabecera menu-dropdown-item" style="font-size: 14px; text-align: left; width: 100%; border: 0px;" @onclick="(e => CambiarIdiomaJuegos(e, idioma2.Id))">
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            @{
+                                                string imagenBandera = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(idioma2.Id) + ".svg";
+                                            }
+
+                                            <img src="@imagenBandera" style="display: block; max-width: 20px; max-height: 20px;" />
+
+                                            @Herramientas.Idiomas.BuscarTexto(idioma, idioma2.Id, "Languages")
+                                        </div>
+                                    </button>
+                                }
                             }
-
-                            if (listadoIdiomas2.Count > 0)
-                            {
-                                listadoIdiomas2 = listadoIdiomas2.OrderBy(x => x.Traduccion).ToList();
-                            }
-
-                            foreach (var idioma2 in listadoIdiomas2)
-                            {
-                                <button class="texto-cabecera menu-dropdown-item" style="font-size: 14px; text-align: left; width: 100%; border: 0px;" @onclick="(e => CambiarIdiomaJuegos(e, idioma2.Id))">
-                                    <div style="display: flex; align-items: center; gap: 10px;">
-                                        @{
-                                            string imagenBandera = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(idioma2.Id) + ".svg";
-                                        }
-
-                                        <img src="@imagenBandera" style="display: block; max-width: 20px; max-height: 20px;" />
-
-                                        @Herramientas.Idiomas.BuscarTexto(idioma, idioma2.Id, "Languages")
-                                    </div>
-                                </button>
-                            }
-                        }
+                        </div>
                     </div>
                 </div>
             </div>
@@ -167,68 +172,85 @@
     [Parameter]
     public string usuarioId { get; set; }
 
-    private Usuario usuario = new Usuario();
+    [PersistentState] public Usuario opciones { get; set; }
 
-    private string idiomaWeb = string.Empty;
-    private string idiomaSobreescrito = string.Empty;
-    private string banderaSobreescrita = string.Empty;
-    private bool avisoSobreescrito = false;
-    private string idiomaJuegos = string.Empty;
-    private string banderaJuegos = string.Empty;
+    [PersistentState] public string idiomaWeb { get; set; }
+    [PersistentState] public string idiomaSobreescrito { get; set; }
+    [PersistentState] public string banderaSobreescrita { get; set; }
+    [PersistentState] public bool avisoSobreescrito { get; set; }
+    [PersistentState] public string idiomaJuegos { get; set; }
+    [PersistentState] public string banderaJuegos { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        usuario = await BaseDatos.Usuarios.Buscar.OpcionesIdioma(usuarioId);
+        Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-        if (usuario != null)
+        await Task.WhenAll(tareaOpciones);
+    }
+
+    #region Inicio Tareas
+
+    [PersistentState] public bool cargadoUsuarioOpciones { get; set; }
+
+    public async Task CargarUsuarioOpciones(string usuarioId)
+    {
+        cargadoUsuarioOpciones = false;
+
+        opciones = await BaseDatos.Usuarios.Buscar.OpcionesIdioma(usuarioId);
+
+        if (opciones != null)
         {
-            usuario.Id = usuarioId;
+            opciones.Id = usuarioId;
 
-            idiomaWeb = Herramientas.Idiomas.BuscarTexto(idioma, Herramientas.Idiomas.SacarIdiomaUsuarioWeb(usuario.Language), "Languages");
+            idiomaWeb = Herramientas.Idiomas.BuscarTexto(idioma, Herramientas.Idiomas.SacarIdiomaUsuarioWeb(opciones.Language), "Languages");
 
-            if (string.IsNullOrEmpty(usuario.LanguageOverride) == true)
+            if (string.IsNullOrEmpty(opciones.LanguageOverride) == true)
             {
                 idiomaSobreescrito = Herramientas.Idiomas.BuscarTexto(idioma, "String4", "AccountLanguage");
                 banderaSobreescrita = null;
             }
             else
             {
-                idiomaSobreescrito = Herramientas.Idiomas.BuscarTexto(idioma, Herramientas.Idiomas.SacarIdiomaUsuarioWeb(usuario.LanguageOverride), "Languages");
-                banderaSobreescrita = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(usuario.LanguageOverride) + ".svg";
+                idiomaSobreescrito = Herramientas.Idiomas.BuscarTexto(idioma, Herramientas.Idiomas.SacarIdiomaUsuarioWeb(opciones.LanguageOverride), "Languages");
+                banderaSobreescrita = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(opciones.LanguageOverride) + ".svg";
             }
 
-            if (string.IsNullOrEmpty(usuario.LanguageGames) == true)
+            if (string.IsNullOrEmpty(opciones.LanguageGames) == true)
             {
                 idiomaJuegos = Herramientas.Idiomas.BuscarTexto(idioma, "String4", "AccountLanguage");
                 banderaJuegos = null;
             }
             else
             {
-                idiomaJuegos = Herramientas.Idiomas.BuscarTexto(idioma, Herramientas.Idiomas.SacarIdiomaUsuarioWeb(usuario.LanguageGames), "Languages");
-                banderaJuegos = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(usuario.LanguageGames) + ".svg";
+                idiomaJuegos = Herramientas.Idiomas.BuscarTexto(idioma, Herramientas.Idiomas.SacarIdiomaUsuarioWeb(opciones.LanguageGames), "Languages");
+                banderaJuegos = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(opciones.LanguageGames) + ".svg";
             }
         }
+
+        cargadoUsuarioOpciones = true;
     }
+
+    #endregion
 
     private async void CambiarIdiomaWeb(MouseEventArgs e, string nuevoIdioma)
     {
         bool actualizar = false;
 
-        if (string.IsNullOrEmpty(usuario.LanguageOverride) == true || usuario.LanguageOverride != nuevoIdioma)
+        if (string.IsNullOrEmpty(opciones.LanguageOverride) == true || opciones.LanguageOverride != nuevoIdioma)
         {
             actualizar = true;
         }
 
         if (actualizar == true)
         {
-            usuario.LanguageOverride = nuevoIdioma;
+            opciones.LanguageOverride = nuevoIdioma;
 
-            idiomaSobreescrito = Herramientas.Idiomas.BuscarTexto(idioma, Herramientas.Idiomas.SacarIdiomaUsuarioWeb(usuario.LanguageOverride), "Languages");
-            banderaSobreescrita = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(usuario.LanguageOverride) + ".svg";
+            idiomaSobreescrito = Herramientas.Idiomas.BuscarTexto(idioma, Herramientas.Idiomas.SacarIdiomaUsuarioWeb(opciones.LanguageOverride), "Languages");
+            banderaSobreescrita = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(opciones.LanguageOverride) + ".svg";
 
-            await BaseDatos.Usuarios.Actualizar.Opcion("LanguageOverride", usuario.LanguageOverride, usuarioId);
+            await BaseDatos.Usuarios.Actualizar.Opcion("LanguageOverride", opciones.LanguageOverride, usuarioId);
 
-            idioma = usuario.LanguageOverride;
+            idioma = opciones.LanguageOverride;
             avisoSobreescrito = true;
 
             await InvokeAsync(StateHasChanged);
@@ -239,19 +261,19 @@
     {
         bool actualizar = false;
 
-        if (string.IsNullOrEmpty(usuario.LanguageGames) == true || usuario.LanguageGames != nuevoIdioma)
+        if (string.IsNullOrEmpty(opciones.LanguageGames) == true || opciones.LanguageGames != nuevoIdioma)
         {
             actualizar = true;
         }
 
         if (actualizar == true)
         {
-            usuario.LanguageGames = nuevoIdioma;
+            opciones.LanguageGames = nuevoIdioma;
 
-            idiomaJuegos = Herramientas.Idiomas.BuscarTexto(idioma, Herramientas.Idiomas.SacarIdiomaUsuarioWeb(usuario.LanguageGames), "Languages");
-            banderaJuegos = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(usuario.LanguageGames) + ".svg";
+            idiomaJuegos = Herramientas.Idiomas.BuscarTexto(idioma, Herramientas.Idiomas.SacarIdiomaUsuarioWeb(opciones.LanguageGames), "Languages");
+            banderaJuegos = "/imagenes/banderas/" + Herramientas.Idiomas.EncontrarIdiomaImagen(opciones.LanguageGames) + ".svg";
 
-            await BaseDatos.Usuarios.Actualizar.Opcion("LanguageGames", usuario.LanguageGames, usuarioId);
+            await BaseDatos.Usuarios.Actualizar.Opcion("LanguageGames", opciones.LanguageGames, usuarioId);
           
             await InvokeAsync(StateHasChanged);
         }

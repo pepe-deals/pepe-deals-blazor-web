@@ -45,11 +45,11 @@ else
                 @if (usuarioSuscrito == true)
                 {
                     <div class="caja-cuenta-bloque" style="display: flex; flex-direction: column; align-items: normal;">
-                        <div style="border-bottom: 2px solid var(--glaseadoBorde); padding-bottom: 15px;">
+                        <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
                             @Herramientas.Idiomas.BuscarTexto(idioma, "String16", "AccountNotificationsPush")
                         </div>
 
-                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); gap: 30px; align-items: baseline;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); gap: 30px; align-items: baseline; padding: 20px;">
                             <div style="display: flex; align-items: start; gap: 20px;">
                                 <div class="checkbox-caja">
                                     <input type="checkbox" class="checkbox-interior" checked="@estadoDeseadosMinimos" @onchange="ClickearCambioDeseadosMinimos">
@@ -79,11 +79,11 @@ else
                     </div>
 
                    <div class="caja-cuenta-bloque" style="display: flex; flex-direction: column; align-items: normal;">
-                        <div style="border-bottom: 2px solid var(--glaseadoBorde); padding-bottom: 15px;">
+                        <div style="padding: 15px 20px; background-color: rgba(0,0,0,.3);">
                             @Herramientas.Idiomas.BuscarTexto(idioma, "String5", "AccountNotificationsPush")
                         </div>
 
-                        <div style="padding: 10px 0px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px; padding: 20px;">
                             <div style="display: flex; align-items: center; gap: 20px;">
                                 <div class="checkbox-caja">
                                     <input type="checkbox" class="checkbox-interior" checked="@estadoBundles" @onchange="ClickearCambioBundles">
