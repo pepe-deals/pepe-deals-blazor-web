@@ -160,6 +160,7 @@ Impact.AccountSid = builder.Configuration.GetValue<string>("ImpactLoaded:Account
 Impact.AuthToken = builder.Configuration.GetValue<string>("ImpactLoaded:AuthToken");
 Daisycon.GamesporiumEuropa = builder.Configuration.GetValue<string>("Daisycon:GamesporiumEuropa");
 Daisycon.DriffleEuropa = builder.Configuration.GetValue<string>("Daisycon:DriffleEuropa");
+Daisycon.DreamgameEuropa = builder.Configuration.GetValue<string>("Daisycon:DreamgameEuropa");
 
 builder.Services.AddDbContextPool<pepeizqs_deals_webContext>(opciones => {
 	opciones.UseSqlServer(conexionTexto, opciones2 =>

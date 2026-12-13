@@ -168,6 +168,10 @@ namespace Herramientas
 					{
 						enlace = APIs.Allyouplay.Tienda.Referido(region, enlace);
 					}
+					else if (tienda == APIs.Dreamgame.Tienda.Generar().Id)
+					{
+						enlace = APIs.Dreamgame.Tienda.Referido(enlace);
+					}
 				}
 			}
 			

@@ -236,6 +236,7 @@ namespace Herramientas.Afiliados
 	{
 		public static string GamesporiumEuropa = string.Empty;
 		public static string DriffleEuropa = string.Empty;
+		public static string DreamgameEuropa = string.Empty;
 
 		private static readonly HttpClient cliente = new HttpClient(new HttpClientHandler
 		{
@@ -302,6 +303,11 @@ namespace Herramientas.Afiliados
 			{
 				si = "19866";
 				li = "1850067";
+			}
+			else if (enlaceLimpio.Contains("dreamgame.com") == true)
+			{
+				si = "16938";
+				li = "1732182";
 			}
 
 			if (string.IsNullOrEmpty(si) == false && string.IsNullOrEmpty(li) == false)

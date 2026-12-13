@@ -45,7 +45,8 @@ namespace Tiendas2
 				APIs.Kinguin.Tienda.Generar(),
 				APIs.Driffle.Tienda.Generar(),
 				APIs.Eneba.Tienda.Generar(),
-				APIs.Allyouplay.Tienda.Generar()
+				APIs.Allyouplay.Tienda.Generar(),
+				APIs.Dreamgame.Tienda.Generar()
 			};
 
 			return tiendas;
@@ -192,6 +193,10 @@ namespace Tiendas2
 			else if (id == APIs.Allyouplay.Tienda.Generar().Id)
 			{
 				await APIs.Allyouplay.Tienda.BuscarOfertas(region);
+			}
+			else if (id == APIs.Dreamgame.Tienda.Generar().Id)
+			{
+				await APIs.Dreamgame.Tienda.BuscarOfertas(region);
 			}
 		}
 
