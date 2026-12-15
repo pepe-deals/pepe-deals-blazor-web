@@ -13,71 +13,7 @@
 
 @inject IJSRuntime JavaScript
 
-@{
-	string keywords = "compare";
-
-	if (juego1 != null)
-	{
-		string[] keywordsEnBrutoJuego = Herramientas.Buscador.LimpiarNombre(juego1.Nombre, false).Split(' ');
-		List<string> keywordsListaJuego = new List<string>();
-		keywordsListaJuego.AddRange(keywordsEnBrutoJuego);
-
-		foreach (string keyword in keywordsListaJuego)
-		{
-			if (keywords.Contains(keyword) == false && keyword.Length > 3)
-			{
-				keywords = keywords + ", " + keyword;
-			}
-		}
-	}
-
-	if (juego2 != null)
-	{
-		string[] keywordsEnBrutoJuego = Herramientas.Buscador.LimpiarNombre(juego2.Nombre, false).Split(' ');
-		List<string> keywordsListaJuego = new List<string>();
-		keywordsListaJuego.AddRange(keywordsEnBrutoJuego);
-
-		foreach (string keyword in keywordsListaJuego)
-		{
-			if (keywords.Contains(keyword) == false && keyword.Length > 3)
-			{
-				keywords = keywords + ", " + keyword;
-			}
-		}
-	}
-
-	if (juego3 != null)
-	{
-		string[] keywordsEnBrutoJuego = Herramientas.Buscador.LimpiarNombre(juego3.Nombre, false).Split(' ');
-		List<string> keywordsListaJuego = new List<string>();
-		keywordsListaJuego.AddRange(keywordsEnBrutoJuego);
-
-		foreach (string keyword in keywordsListaJuego)
-		{
-			if (keywords.Contains(keyword) == false && keyword.Length > 3)
-			{
-				keywords = keywords + ", " + keyword;
-			}
-		}
-	}
-
-	if (juego4 != null)
-	{
-		string[] keywordsEnBrutoJuego = Herramientas.Buscador.LimpiarNombre(juego4.Nombre, false).Split(' ');
-		List<string> keywordsListaJuego = new List<string>();
-		keywordsListaJuego.AddRange(keywordsEnBrutoJuego);
-
-		foreach (string keyword in keywordsListaJuego)
-		{
-			if (keywords.Contains(keyword) == false && keyword.Length > 3)
-			{
-				keywords = keywords + ", " + keyword;
-			}
-		}
-	}
-
-	<Titulo tipo="@Titulo.Tipo.Comparador" idioma="@idioma" dominio="@dominio" keywords="@keywords"/>
-}
+<TituloySEO tipo="@TituloySEO.Tipo.Comparador" idioma="@idioma" dominio="@dominio" />
 
 <div style="background-color: rgba(0,0,0,.5); border-bottom: 1px rgba(0,0,0,.9);">
 	<div class="cuerpo-ancho comparador-cabecera-contenido">

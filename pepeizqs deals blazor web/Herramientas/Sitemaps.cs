@@ -15,103 +15,103 @@ namespace Herramientas
 				"https://" + dominio + "/sitemap-main.xml"
 			];
 
-			//int cantidadJuegos = await global::BaseDatos.Sitemaps.Buscar.Cantidad("juegos");
+			int cantidadJuegos = await global::BaseDatos.Sitemaps.Buscar.Cantidad("juegos");
 
-			//if (cantidadJuegos > 0)
-			//{
-			//	int segmentacion = cantidadJuegos / 1000;
+			if (cantidadJuegos > 0)
+			{
+				int segmentacion = cantidadJuegos / 1000;
 
-			//	int i = 0;
-			//	while (i <= segmentacion)
-			//	{
-			//		sitemaps.Add("https://" + dominio + "/sitemap-games-" + i.ToString() + ".xml");
+				int i = 0;
+				while (i <= segmentacion)
+				{
+					sitemaps.Add("https://" + dominio + "/sitemap-games-" + i.ToString() + ".xml");
 
-			//		i += 1;
-			//	}
-			//}
+					i += 1;
+				}
+			}
 
-			//int cantidadBundles = await global::BaseDatos.Sitemaps.Buscar.Cantidad("bundles");
+			int cantidadBundles = await global::BaseDatos.Sitemaps.Buscar.Cantidad("bundles");
 
-			//if (cantidadBundles > 0)
-			//{
-			//	int segmentacion = cantidadBundles / 100;
+			if (cantidadBundles > 0)
+			{
+				int segmentacion = cantidadBundles / 100;
 
-			//	int i = 0;
-			//	while (i <= segmentacion)
-			//	{
-			//		sitemaps.Add("https://" + dominio + "/sitemap-bundles-" + i.ToString() + ".xml");
+				int i = 0;
+				while (i <= segmentacion)
+				{
+					sitemaps.Add("https://" + dominio + "/sitemap-bundles-" + i.ToString() + ".xml");
 
-			//		i += 1;
-			//	}
-			//}
+					i += 1;
+				}
+			}
 
-			//int cantidadGratis = await global::BaseDatos.Sitemaps.Buscar.Cantidad("gratis");
+			int cantidadGratis = await global::BaseDatos.Sitemaps.Buscar.Cantidad("gratis");
 
-			//if (cantidadGratis > 0)
-			//{
-			//	int segmentacion = cantidadGratis / 1000;
+			if (cantidadGratis > 0)
+			{
+				int segmentacion = cantidadGratis / 1000;
 
-			//	int i = 0;
-			//	while (i <= segmentacion)
-			//	{
-			//		sitemaps.Add("https://" + dominio + "/sitemap-free-" + i.ToString() + ".xml");
+				int i = 0;
+				while (i <= segmentacion)
+				{
+					sitemaps.Add("https://" + dominio + "/sitemap-free-" + i.ToString() + ".xml");
 
-			//		i += 1;
-			//	}
-			//}
+					i += 1;
+				}
+			}
 
-			//int cantidadSuscripciones = await global::BaseDatos.Sitemaps.Buscar.Cantidad("suscripciones");
+			int cantidadSuscripciones = await global::BaseDatos.Sitemaps.Buscar.Cantidad("suscripciones");
 
-			//if (cantidadSuscripciones > 0)
-			//{
-			//	int segmentacion = cantidadSuscripciones / 1000;
+			if (cantidadSuscripciones > 0)
+			{
+				int segmentacion = cantidadSuscripciones / 1000;
 
-			//	int i = 0;
-			//	while (i <= segmentacion)
-			//	{
-			//		sitemaps.Add("https://" + dominio + "/sitemap-subscriptions-" + i.ToString() + ".xml");
+				int i = 0;
+				while (i <= segmentacion)
+				{
+					sitemaps.Add("https://" + dominio + "/sitemap-subscriptions-" + i.ToString() + ".xml");
 
-			//		i += 1;
-			//	}
-			//}
+					i += 1;
+				}
+			}
 
-			//int cantidadNoticias = await global::BaseDatos.Sitemaps.Buscar.Cantidad("noticias");
+			int cantidadNoticias = await global::BaseDatos.Sitemaps.Buscar.Cantidad("noticias");
 
-			//if (cantidadNoticias > 0)
-			//{
-			//	int segmentacion = cantidadNoticias / 100;
+			if (cantidadNoticias > 0)
+			{
+				int segmentacion = cantidadNoticias / 100;
 
-			//	int i = 0;
-			//	while (i <= segmentacion)
-			//	{
-			//		sitemaps.Add("https://" + dominio + "/sitemap-news-" + i.ToString() + ".xml");
+				int i = 0;
+				while (i <= segmentacion)
+				{
+					sitemaps.Add("https://" + dominio + "/sitemap-news-" + i.ToString() + ".xml");
 
-			//		i += 1;
-			//	}
+					i += 1;
+				}
 
-			//	//i = 0;
-			//	//while (i <= segmentacion)
-			//	//{
-			//	//	sitemaps.Add("https://" + dominio + "/sitemap-news-es-" + i.ToString() + ".xml");
+				//i = 0;
+				//while (i <= segmentacion)
+				//{
+				//	sitemaps.Add("https://" + dominio + "/sitemap-news-es-" + i.ToString() + ".xml");
 
-			//	//	i += 1;
-			//	//}
-			//}
+				//	i += 1;
+				//}
+			}
 
-			//int cantidadCurators = await global::BaseDatos.Sitemaps.Buscar.Cantidad("curators");
+			int cantidadCurators = await global::BaseDatos.Sitemaps.Buscar.Cantidad("curators");
 
-			//if (cantidadCurators > 0)
-			//{
-			//	int segmentacion = cantidadCurators / 1000;
+			if (cantidadCurators > 0)
+			{
+				int segmentacion = cantidadCurators / 1000;
 
-			//	int i = 0;
-			//	while (i <= segmentacion)
-			//	{
-			//		sitemaps.Add("https://" + dominio + "/sitemap-curators-" + i.ToString() + ".xml");
+				int i = 0;
+				while (i <= segmentacion)
+				{
+					sitemaps.Add("https://" + dominio + "/sitemap-curators-" + i.ToString() + ".xml");
 
-			//		i += 1;
-			//	}
-			//}
+					i += 1;
+				}
+			}
 
 			StringBuilder sb = new StringBuilder();
 			sb.Append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");

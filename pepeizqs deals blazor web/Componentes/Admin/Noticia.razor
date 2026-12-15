@@ -18,186 +18,232 @@
 			</div>
 		</div>
 
-		<div style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
-			<div style="display: flex; align-items: start; gap: 20px;">
-				<div style="width: 15%; text-align: right; margin-top: 5px;">
-					Titulo EN
-				</div>
+		<div style="display: flex; flex-direction: column; gap: 20px; padding: 20px;">
+			<div style="display: flex; align-items: start; gap: 15px; flex-wrap: wrap;">
+				<button @onclick="(e => MostrarPestaña(e, 1))" class="boton-pequeño" style="@(pestañaMostrar == 1 ? "" : "background: transparent;") padding: 10px 15px; box-shadow: none; width: fit-content;">
+					Título
+				</button>
 
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaTituloEn(e))" class="entrada-texto" rows="1">@textoTituloEn</textarea>
-				</div>
-			</div>
+				<button @onclick="(e => MostrarPestaña(e, 2))" class="boton-pequeño" style="@(pestañaMostrar == 2 ? "" : "background: transparent;") padding: 10px 15px; box-shadow: none; width: fit-content;">
+					Contenido
+				</button>
 
-			<div style="display: flex; align-items: start; gap: 20px;">
-				<div style="width: 15%; text-align: right; margin-top: 5px;">
-					Titulo ES
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaTituloEs(e))" class="entrada-texto" rows="1">@textoTituloEs</textarea>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: start; gap: 20px;">
-				<div style="width: 15%;text-align: right; margin-top: 5px;">
-					Imagen
-				</div>
-
-				<div style="width: 85%; display: flex; flex-direction: column; gap: 10px;">
-					<textarea @onchange="(e => TextoCambiaImagen(e))" class="entrada-texto" rows="1">@textoImagen</textarea>
-					<img src="@textoImagen" style="max-height: 200px; width: fit-content;" />
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: start; gap: 20px;">
-				<div style="width: 15%; text-align: right; margin-top: 5px;">
-					Tipo
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaTipo(e))" class="entrada-texto" rows="1">@textoTipo</textarea>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: center; gap: 20px;">
-				<div style="width: 15%; text-align: right;">
-					Enlace
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaEnlace(e))" class="entrada-texto" rows="1">@textoEnlace</textarea>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: center; gap: 20px;">
-				<div style="width: 15%; text-align: right;">
-					Fecha Termina
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaFechaTermina(e))" class="entrada-texto" rows="1">@textoFechaTermina</textarea>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: center; gap: 20px;">
-				<div style="width: 15%; text-align: right;">
-					Contenido EN
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaContenidoEn(e))" class="entrada-texto" rows="10">@textoContenidoEn</textarea>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: center; gap: 20px;">
-				<div style="width: 15%; text-align: right;">
-					Contenido ES
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaContenidoEs(e))" class="entrada-texto" rows="10">@textoContenidoEs</textarea>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: center; gap: 20px;">
-				<div style="width: 15%; text-align: right;">
-					Bundle Id
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaBundleId(e))" class="entrada-texto" rows="1">@textoBundleId</textarea>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: center; gap: 20px;">
-				<div style="width: 15%; text-align: right;">
-					Gratis Ids
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaGratisIds(e))" class="entrada-texto" rows="1">@textoGratisIds</textarea>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: center; gap: 20px;">
-				<div style="width: 15%; text-align: right;">
-					Suscripciones Ids
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaSuscripcionesIds(e))" class="entrada-texto" rows="1">@textoSuscripcionesIds</textarea>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: center; gap: 20px;">
-				<div style="width: 15%; text-align: right;">
-					Correo de Prueba
-				</div>
-
-				<div style="width: 85%; display: flex; align-items: center; gap: 20px;">
-					<button @onclick="(e => EnviarCorreoPruebaMsn(e))" class="boton-pequeño" style="width: fit-content; padding: 10px 20px;">
-						Enviar (Msn)
-					</button>
-
-					<button @onclick="(e => EnviarCorreoPruebaGmail(e))" class="boton-pequeño" style="width: fit-content; padding: 10px 20px;">
-						Enviar (Gmail)
-					</button>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: center; gap: 20px;">
-				<div style="width: 15%; text-align: right;">
-					Redes Sociales
-				</div>
-
-				<div style="width: 85%; display: flex; align-items: center; gap: 20px;">
-					<button @onclick="(e => EnviarBlueSky(e))" class="boton-pequeño" style="width: auto; padding: 10px 20px;">
-						BlueSky
-					</button>
-
-					<button @onclick="(e => EnviarTelegram(e))" class="boton-pequeño" style="width: auto; padding: 10px 20px;">
-						Telegram
-					</button>
-
-					<button @onclick="(e => EnviarReddit(e))" class="boton-pequeño" style="width: auto; padding: 10px 20px;">
-						Reddit
-					</button>
-
-					<button @onclick="(e => EnviarNotificacionesPush(e))" class="boton-pequeño" style="width: auto; padding: 10px 20px;">
-						Notificaciones Push
-					</button>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: center; gap: 20px;">
-				<div style="width: 15%; text-align: right;">
-					Steam
-				</div>
-
-				<div style="width: 85%; display: flex; align-items: center; gap: 20px;">
-					<button @onclick="ActualizarSteam" class="boton-pequeño" style="width: fit-content; padding: 10px 20px;">
-						Actualizar
-					</button>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: center; gap: 20px;">
-				<div style="width: 15%; text-align: right;">
-					PostImage
-				</div>
-
-				<div style="width: 85%; display: flex; align-items: center; gap: 20px;">
-					<button @onclick="SubirImagenPostimage" class="boton-pequeño" style="width: fit-content; padding: 10px 20px;">
-						Subir Imagen
-					</button>
-
-					<div>
-						@imagenPostimage
-					</div>
-				</div>
+				<button @onclick="(e => MostrarPestaña(e, 3))" class="boton-pequeño" style="@(pestañaMostrar == 3 ? "" : "background: transparent;") padding: 10px 15px; box-shadow: none; width: fit-content;">
+					Datos
+				</button>
 			</div>
 		</div>
+
+		@if (pestañaMostrar > 0)
+		{
+			if (pestañaMostrar == 1)
+			{
+				<div style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
+					<div style="display: flex; align-items: start; gap: 20px;">
+						<div style="display: flex; align-items: center; gap: 15px; width: 15%; justify-content: right; margin-top: 5px;">
+							<div>
+								Título
+							</div>
+						
+							<img src="/imagenes/banderas/english.svg" style="max-width: 24px; max-height: 24px;" />
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaTituloEn(e))" class="entrada-texto" rows="1">@textoTituloEn</textarea>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: start; gap: 20px;">
+						<div style="display: flex; align-items: center; gap: 15px; width: 15%; justify-content: right; margin-top: 5px;">
+							<div>
+								Título
+							</div>
+						
+							<img src="/imagenes/banderas/spanish.svg" style="max-width: 24px; max-height: 24px;" />
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaTituloEs(e))" class="entrada-texto" rows="1">@textoTituloEs</textarea>
+						</div>
+					</div>
+				</div>
+			}
+			else if (pestañaMostrar == 2)
+			{
+				<div style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
+					<div style="display: flex; align-items: start; gap: 20px;">
+						<div style="display: flex; align-items: center; gap: 15px; width: 15%; justify-content: right; margin-top: 5px;">
+							<div>
+								Contenido
+							</div>
+						
+							<img src="/imagenes/banderas/english.svg" style="max-width: 24px; max-height: 24px;" />
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaContenidoEn(e))" class="entrada-texto" rows="10">@textoContenidoEn</textarea>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: start; gap: 20px;">
+						<div style="display: flex; align-items: center; gap: 15px; width: 15%; justify-content: right; margin-top: 5px;">
+							<div>
+								Contenido
+							</div>
+						
+							<img src="/imagenes/banderas/spanish.svg" style="max-width: 24px; max-height: 24px;" />
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaContenidoEs(e))" class="entrada-texto" rows="10">@textoContenidoEs</textarea>
+						</div>
+					</div>
+				</div>
+			}
+			else if (pestañaMostrar == 3)
+			{
+				<div style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
+					<div style="display: flex; align-items: start; gap: 20px;">
+						<div style="width: 15%;text-align: right; margin-top: 5px;">
+							Imagen
+						</div>
+
+						<div style="width: 85%; display: flex; flex-direction: column; gap: 10px;">
+							<textarea @onchange="(e => TextoCambiaImagen(e))" class="entrada-texto" rows="1">@textoImagen</textarea>
+							<img src="@textoImagen" style="max-height: 200px; width: fit-content;" />
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: start; gap: 20px;">
+						<div style="width: 15%; text-align: right; margin-top: 5px;">
+							Tipo
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaTipo(e))" class="entrada-texto" rows="1">@textoTipo</textarea>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: center; gap: 20px;">
+						<div style="width: 15%; text-align: right;">
+							Enlace
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaEnlace(e))" class="entrada-texto" rows="1">@textoEnlace</textarea>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: center; gap: 20px;">
+						<div style="width: 15%; text-align: right;">
+							Fecha Termina
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaFechaTermina(e))" class="entrada-texto" rows="1">@textoFechaTermina</textarea>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: center; gap: 20px;">
+						<div style="width: 15%; text-align: right;">
+							Bundle Id
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaBundleId(e))" class="entrada-texto" rows="1">@textoBundleId</textarea>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: center; gap: 20px;">
+						<div style="width: 15%; text-align: right;">
+							Gratis Ids
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaGratisIds(e))" class="entrada-texto" rows="1">@textoGratisIds</textarea>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: center; gap: 20px;">
+						<div style="width: 15%; text-align: right;">
+							Suscripciones Ids
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaSuscripcionesIds(e))" class="entrada-texto" rows="1">@textoSuscripcionesIds</textarea>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: center; gap: 20px;">
+						<div style="width: 15%; text-align: right;">
+							Correo de Prueba
+						</div>
+
+						<div style="width: 85%; display: flex; align-items: center; gap: 20px;">
+							<button @onclick="(e => EnviarCorreoPruebaMsn(e))" class="boton-pequeño" style="width: fit-content; padding: 10px 20px;">
+								Enviar (Msn)
+							</button>
+
+							<button @onclick="(e => EnviarCorreoPruebaGmail(e))" class="boton-pequeño" style="width: fit-content; padding: 10px 20px;">
+								Enviar (Gmail)
+							</button>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: center; gap: 20px;">
+						<div style="width: 15%; text-align: right;">
+							Redes Sociales
+						</div>
+
+						<div style="width: 85%; display: flex; align-items: center; gap: 20px;">
+							<button @onclick="(e => EnviarBlueSky(e))" class="boton-pequeño" style="width: auto; padding: 10px 20px;">
+								BlueSky
+							</button>
+
+							<button @onclick="(e => EnviarTelegram(e))" class="boton-pequeño" style="width: auto; padding: 10px 20px;">
+								Telegram
+							</button>
+
+							<button @onclick="(e => EnviarReddit(e))" class="boton-pequeño" style="width: auto; padding: 10px 20px;">
+								Reddit
+							</button>
+
+							<button @onclick="(e => EnviarNotificacionesPush(e))" class="boton-pequeño" style="width: auto; padding: 10px 20px;">
+								Notificaciones Push
+							</button>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: center; gap: 20px;">
+						<div style="width: 15%; text-align: right;">
+							Steam
+						</div>
+
+						<div style="width: 85%; display: flex; align-items: center; gap: 20px;">
+							<button @onclick="ActualizarSteam" class="boton-pequeño" style="width: fit-content; padding: 10px 20px;">
+								Actualizar
+							</button>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: center; gap: 20px;">
+						<div style="width: 15%; text-align: right;">
+							PostImage
+						</div>
+
+						<div style="width: 85%; display: flex; align-items: center; gap: 20px;">
+							<button @onclick="SubirImagenPostimage" class="boton-pequeño" style="width: fit-content; padding: 10px 20px;">
+								Subir Imagen
+							</button>
+
+							<div>
+								@imagenPostimage
+							</div>
+						</div>
+					</div>
+				</div>
+			}
+		}
 	</div>
 }
 
@@ -214,25 +260,52 @@
 	[Parameter]
 	public int noticiaId { get; set; }
 
-	public global::Noticias.Noticia noticia = new global::Noticias.Noticia();
+	[PersistentState] public global::Noticias.Noticia noticia { get; set; }
 
 	protected override async Task OnParametersSetAsync()
 	{
-		noticia = await BaseDatos.Noticias.Buscar.UnaNoticia(noticiaId);
+		if (noticia == null)
+		{
+			noticia = await BaseDatos.Noticias.Buscar.UnaNoticia(noticiaId);
+		}
+	}
+
+	private int pestañaMostrar = 0;
+
+	private async Task MostrarPestaña(MouseEventArgs e, int nuevaPestaña)
+	{
+		if (nuevaPestaña == pestañaMostrar)
+		{
+			pestañaMostrar = 0;
+		}
+		else
+		{
+			pestañaMostrar = nuevaPestaña;
+		}
 
 		if (noticia != null)
 		{
-			textoTituloEn = noticia.TituloEn;
-			textoTituloEs = noticia.TituloEs;
-			textoImagen = noticia.Imagen;
-			textoTipo = (int)noticia.NoticiaTipo;
-			textoEnlace = noticia.Enlace;
-			textoFechaTermina = noticia.FechaTermina.ToString();
-			textoContenidoEn = noticia.ContenidoEn;
-			textoContenidoEs = noticia.ContenidoEs;
-			textoBundleId = noticia.BundleId.ToString();
-			textoGratisIds = noticia.GratisIds;
-			textoSuscripcionesIds = noticia.SuscripcionesIds;
+			if (pestañaMostrar == 1)
+			{
+				textoTituloEn = noticia.TituloEn;
+				textoTituloEs = noticia.TituloEs;
+			}
+			else if (pestañaMostrar == 2)
+			{
+				textoContenidoEn = noticia.ContenidoEn;
+				textoContenidoEs = noticia.ContenidoEs;
+			}
+			else if (pestañaMostrar == 3)
+			{
+				textoImagen = noticia.Imagen;
+				textoTipo = (int)noticia.NoticiaTipo;
+				textoEnlace = noticia.Enlace;
+				textoFechaTermina = noticia.FechaTermina.ToString();
+
+				textoBundleId = noticia.BundleId.ToString();
+				textoGratisIds = noticia.GratisIds;
+				textoSuscripcionesIds = noticia.SuscripcionesIds;
+			}
 		}
 	}
 

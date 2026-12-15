@@ -12,42 +12,10 @@
 {
     string titulo = Herramientas.Idiomas.BuscarTexto(idioma, "Title", "Free");
 
-    string keywords = "free";
-
     if (juegosActuales?.Count > 0)
     {
         int juegos = 0;
         int dlcs = 0;
-
-        foreach (var juego in juegosActuales)
-        {
-            if (juego != null)
-            {
-                if (juego.Juego != null)
-                {
-                    if (juego.Juego.Tipo == Juegos.JuegoTipo.Game)
-                    {
-                        juegos += 1;
-                    }
-                    else if (juego.Juego.Tipo == Juegos.JuegoTipo.DLC)
-                    {
-                        dlcs += 1;
-                    }
-                }
-
-                string[] keywordsEnBruto = Herramientas.Buscador.LimpiarNombre(juego.Nombre + " " + Gratis2.GratisCargar.DevolverGratis(juego.Tipo).Nombre, false).Split(' ');
-                List<string> keywordsLista = new List<string>();
-                keywordsLista.AddRange(keywordsEnBruto);
-
-                foreach (var keyword in keywordsLista)
-                {
-                    if (keywords.Contains(keyword) == false && keyword.Length > 3)
-                    {
-                        keywords = keywords + ", " + keyword;
-                    }
-                }
-            }
-        }
 
         if (juegos == 0)
         {
@@ -145,7 +113,7 @@
 
     contenidoJson = contenidoJson + "] }";
 
-    <Titulo tipo="@Titulo.Tipo.Gratis" idioma="@idioma" dominio="@dominio" keywords="@keywords" tituloGratis="@titulo" contenidoJsonGratis="@contenidoJson" />
+    <TituloySEO tipo="@TituloySEO.Tipo.Gratis" idioma="@idioma" dominio="@dominio" tituloGratis="@titulo" contenidoJsonGratis="@contenidoJson" />
 }
 
 <div style="display: flex; align-items: center; justify-content: center; margin-top: 40px; transition: transform 0.3s ease, opacity 0.3s ease; flex-wrap: wrap;">

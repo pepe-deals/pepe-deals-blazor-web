@@ -45,23 +45,6 @@
 		imagen = curator.Imagen;
 	}
 
-	string keywords = "curator";
-
-	if (curator.Nombre != null)
-	{
-		string[] keywordsEnBruto = Herramientas.Buscador.LimpiarNombre(curator.Nombre, false).Split(' ');
-		List<string> keywordsLista = new List<string>();
-		keywordsLista.AddRange(keywordsEnBruto);
-
-		foreach (string keyword in keywordsLista)
-		{
-			if (keyword.Length > 3 && keywords.Contains(keyword) == false)
-			{
-				keywords = keywords + ", " + keyword;
-			}
-		}
-	}
-
 	string contenidoJson = @"{
         ""@context"": ""https://schema.org"",
 		""@type"": ""ProfilePage"",
@@ -87,8 +70,8 @@
 
 	contenidoJson = contenidoJson + "}" + Environment.NewLine + "}";
 
-	<Titulo tipo="@Titulo.Tipo.Curator" idioma="@idioma" dominio="@dominio" tituloCurator="@titulo" descripcionCurator="@descripcion" enlaceCurator="@enlace"
-			imagenCurator="@imagen" keywords="@keywords" contenidoJsonCurator="@contenidoJson"/>
+	<TituloySEO tipo="@TituloySEO.Tipo.Curator" idioma="@idioma" dominio="@dominio" tituloCurator="@titulo" descripcionCurator="@descripcion" enlaceCurator="@enlace"
+			imagenCurator="@imagen" contenidoJsonCurator="@contenidoJson"/>
 
 	<div class="subcabecera" style="position: relative; overflow: hidden; backdrop-filter: blur(10px);">
 		@if (string.IsNullOrEmpty(curator.ImagenFondo) == false)

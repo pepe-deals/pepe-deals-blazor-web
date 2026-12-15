@@ -15,95 +15,125 @@
 			</div>
 		</div>
 
-		<div style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
-			<div style="display: flex; align-items: center;">
-				<div style="width: 15%; padding-right: 20px; text-align: right;">
-					Nombre
-				</div>
+		<div style="display: flex; flex-direction: column; gap: 20px; padding: 20px;">
+			<div style="display: flex; align-items: start; gap: 15px; flex-wrap: wrap;">
+				<button @onclick="(e => MostrarPestaña(e, 1))" class="boton-pequeño" style="@(pestañaMostrar == 1 ? "" : "background: transparent;") padding: 10px 15px; box-shadow: none; width: fit-content;">
+					Título
+				</button>
 
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaNombre(e))" class="entrada-texto" rows="1">@textoNombre</textarea>
-				</div>
-			</div>
+				<button @onclick="(e => MostrarPestaña(e, 2))" class="boton-pequeño" style="@(pestañaMostrar == 2 ? "" : "background: transparent;") padding: 10px 15px; box-shadow: none; width: fit-content;">
+					Imágenes
+				</button>
 
-			<div style="display: flex; align-items: start;">
-				<div style="width: 15%; padding-right: 20px; text-align: right; margin-top: 5px;">
-					Imagen Bundle
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaImagenBundle(e))" class="entrada-texto" rows="1">@textoImagenBundle</textarea>
-					<img src="@textoImagenBundle" style="max-width: 250px; max-height: 250px; margin-top: 5px;" />
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: start;">
-				<div style="width: 15%; padding-right: 20px; text-align: right; margin-top: 5px;">
-					Imagen Noticia
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaImagenNoticia(e))" class="entrada-texto" rows="1">@textoImagenNoticia</textarea>
-					<img src="@textoImagenNoticia" style="max-width: 250px; max-height: 250px; margin-top: 5px;" />
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: center;">
-				<div style="width: 15%; padding-right: 20px; text-align: right;">
-					Fecha Empieza
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaFechaEmpieza(e))" class="entrada-texto" rows="1">@textoFechaEmpieza</textarea>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: center;">
-				<div style="width: 15%; padding-right: 20px; text-align: right;">
-					Fecha Termina
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaFechaTermina(e))" class="entrada-texto" rows="1">@textoFechaTermina</textarea>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: start;">
-				<div style="width: 15%; padding-right: 20px; text-align: right; margin-top: 5px;">
-					Juegos
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaJuegos(e))" class="entrada-texto" rows="5">@textoJuegos</textarea>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: start;">
-				<div style="width: 15%; padding-right: 20px; text-align: right; margin-top: 5px;">
-					Añadir Juego
-				</div>
-
-				<div style="width: 85%; display: flex; align-items: start; gap: 15px;">
-					<input type="text" @onchange="(e => TextoCambiaAñadirJuegoID(e))" class="entrada-texto" placeholder="ID Juego" style="width: fit-content; min-width: 50px;" />
-
-					<input type="text" @onchange="(e => TextoCambiaAñadirJuegoTier(e))" class="entrada-texto" placeholder="Tier" style="width: fit-content; min-width: 50px;" />
-
-					<button class="boton-pequeño" @onclick="(e => ClickAñadirJuego(e))" style="width: fit-content; padding: 10px 15px;">
-						Añadir para Steam
-					</button>
-				</div>
-			</div>
-
-			<div style="display: flex; align-items: start;">
-				<div style="width: 15%; padding-right: 20px; text-align: right; margin-top: 5px;">
-					Tiers
-				</div>
-
-				<div style="width: 85%;">
-					<textarea @onchange="(e => TextoCambiaTiers(e))" class="entrada-texto" rows="2">@textoTiers</textarea>
-				</div>
+				<button @onclick="(e => MostrarPestaña(e, 3))" class="boton-pequeño" style="@(pestañaMostrar == 3 ? "" : "background: transparent;") padding: 10px 15px; box-shadow: none; width: fit-content;">
+					Datos
+				</button>
 			</div>
 		</div>
+
+		@if (pestañaMostrar > 0)
+		{
+			if (pestañaMostrar == 1)
+			{
+				<div style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
+					<div style="display: flex; align-items: center;">
+						<div style="width: 15%; padding-right: 20px; text-align: right;">
+							Nombre
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaNombre(e))" class="entrada-texto" rows="1">@textoNombre</textarea>
+						</div>
+					</div>
+				</div>
+			}
+			else if (pestañaMostrar == 2)
+			{
+				<div style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
+					<div style="display: flex; align-items: start;">
+						<div style="width: 15%; padding-right: 20px; text-align: right; margin-top: 5px;">
+							Imagen Bundle
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaImagenBundle(e))" class="entrada-texto" rows="1">@textoImagenBundle</textarea>
+							<img src="@textoImagenBundle" style="max-width: 250px; max-height: 250px; margin-top: 5px;" />
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: start;">
+						<div style="width: 15%; padding-right: 20px; text-align: right; margin-top: 5px;">
+							Imagen Noticia
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaImagenNoticia(e))" class="entrada-texto" rows="1">@textoImagenNoticia</textarea>
+							<img src="@textoImagenNoticia" style="max-width: 250px; max-height: 250px; margin-top: 5px;" />
+						</div>
+					</div>
+				</div>
+			}
+			else if (pestañaMostrar == 3)
+			{
+				<div style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
+					<div style="display: flex; align-items: center;">
+						<div style="width: 15%; padding-right: 20px; text-align: right;">
+							Fecha Empieza
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaFechaEmpieza(e))" class="entrada-texto" rows="1">@textoFechaEmpieza</textarea>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: center;">
+						<div style="width: 15%; padding-right: 20px; text-align: right;">
+							Fecha Termina
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaFechaTermina(e))" class="entrada-texto" rows="1">@textoFechaTermina</textarea>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: start;">
+						<div style="width: 15%; padding-right: 20px; text-align: right; margin-top: 5px;">
+							Juegos
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaJuegos(e))" class="entrada-texto" rows="5">@textoJuegos</textarea>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: start;">
+						<div style="width: 15%; padding-right: 20px; text-align: right; margin-top: 5px;">
+							Añadir Juego
+						</div>
+
+						<div style="width: 85%; display: flex; align-items: start; gap: 15px;">
+							<input type="text" @onchange="(e => TextoCambiaAñadirJuegoID(e))" class="entrada-texto" placeholder="ID Juego" style="width: fit-content; min-width: 50px;" />
+
+							<input type="text" @onchange="(e => TextoCambiaAñadirJuegoTier(e))" class="entrada-texto" placeholder="Tier" style="width: fit-content; min-width: 50px;" />
+
+							<button class="boton-pequeño" @onclick="(e => ClickAñadirJuego(e))" style="width: fit-content; padding: 10px 15px;">
+								Añadir para Steam
+							</button>
+						</div>
+					</div>
+
+					<div style="display: flex; align-items: start;">
+						<div style="width: 15%; padding-right: 20px; text-align: right; margin-top: 5px;">
+							Tiers
+						</div>
+
+						<div style="width: 85%;">
+							<textarea @onchange="(e => TextoCambiaTiers(e))" class="entrada-texto" rows="2">@textoTiers</textarea>
+						</div>
+					</div>
+				</div>
+			}
+		}
 	</div>
 }
 
@@ -117,21 +147,47 @@
 	[Parameter]
 	public int bundleId { get; set; }
 
-	public Bundles2.Bundle bundle = new Bundles2.Bundle();
+	[PersistentState] public Bundles2.Bundle bundle { get; set; }
 
 	protected override async Task OnParametersSetAsync()
 	{
-		bundle = await BaseDatos.Bundles.Buscar.UnBundle(bundleId);
+		if (bundle == null)
+		{
+			bundle = await BaseDatos.Bundles.Buscar.UnBundle(bundleId);
+		}
+	}
+
+	private int pestañaMostrar = 0;
+
+	private async Task MostrarPestaña(MouseEventArgs e, int nuevaPestaña)
+	{
+		if (nuevaPestaña == pestañaMostrar)
+		{
+			pestañaMostrar = 0;
+		}
+		else
+		{
+			pestañaMostrar = nuevaPestaña;
+		}
 
 		if (bundle != null)
 		{
-			textoNombre = bundle.Nombre;
-			textoImagenBundle = bundle.Imagen;
-			textoImagenNoticia = bundle.ImagenNoticia;
-			textoFechaEmpieza = bundle.FechaEmpieza.ToString();
-			textoFechaTermina = bundle.FechaTermina.ToString();
-			textoJuegos = Newtonsoft.Json.JsonConvert.SerializeObject(bundle.Juegos);
-			textoTiers = Newtonsoft.Json.JsonConvert.SerializeObject(bundle.Tiers);
+			if (pestañaMostrar == 1)
+			{
+				textoNombre = bundle.Nombre;
+			}
+			else if (pestañaMostrar == 2)
+			{
+				textoImagenBundle = bundle.Imagen;
+				textoImagenNoticia = bundle.ImagenNoticia;
+			}
+			else if (pestañaMostrar == 3)
+			{
+				textoFechaEmpieza = bundle.FechaEmpieza.ToString();
+				textoFechaTermina = bundle.FechaTermina.ToString();
+				textoJuegos = Newtonsoft.Json.JsonConvert.SerializeObject(bundle.Juegos);
+				textoTiers = Newtonsoft.Json.JsonConvert.SerializeObject(bundle.Tiers);
+			}
 		}
 	}
 

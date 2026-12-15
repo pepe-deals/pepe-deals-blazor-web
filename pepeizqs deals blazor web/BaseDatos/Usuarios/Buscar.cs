@@ -625,6 +625,31 @@ namespace BaseDatos.Usuarios
 			return null;
 		}
 
+		public static async Task<Usuario> OpcionesBattlenet(string usuarioId)
+		{
+			if (string.IsNullOrEmpty(usuarioId) == true)
+			{
+				return null;
+			}
+
+			string busqueda = @"SELECT BattlenetGames, BattlenetLastImport
+								FROM AspNetUsers WHERE Id=@Id";
+
+			try
+			{
+				return await Herramientas.Conexiones.Pepedeals.Select(async conexion =>
+				{
+					return await conexion.QueryFirstOrDefaultAsync<Usuario>(busqueda, new { Id = usuarioId });
+				});
+			}
+			catch (Exception ex)
+			{
+				BaseDatos.Errores.Insertar.Mensaje("Usuario Opciones Battle.net", ex);
+			}
+
+			return null;
+		}
+
 		public static async Task<Usuario> OpcionesGOGGalaxy(string usuarioId)
 		{
 			if (string.IsNullOrEmpty(usuarioId) == true)

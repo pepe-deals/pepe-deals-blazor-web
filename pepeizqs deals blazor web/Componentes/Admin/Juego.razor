@@ -1,9 +1,9 @@
-﻿@using System.Text.Json
-@using System.Threading.Tasks
-@using BaseDatos.Usuarios
+﻿@using BaseDatos.Usuarios
 @using Microsoft.AspNetCore.Components.Web
-@using Tiendas2
 @using global::Juegos
+@using System.Text.Json
+@using System.Threading.Tasks
+@using Tiendas2
 
 @inject IConfiguration Configuracion
 
@@ -59,6 +59,10 @@
 
 			<button @onclick="(e => MostrarPestaña(e, 7))" class="boton-pequeño" style="@(pestañaMostrar == 7 ? "" : "background: transparent;") padding: 10px 15px; box-shadow: none; width: fit-content;">
 				Históricos
+			</button>
+
+			<button @onclick="(e => MostrarPestaña(e, 8))" class="boton-pequeño" style="@(pestañaMostrar == 8 ? "" : "background: transparent;") padding: 10px 15px; box-shadow: none; width: fit-content;">
+				Plataformas
 			</button>
 		</div>
 
@@ -310,7 +314,144 @@
 							Comprobar Envio Notificaciones Minimo (Steam)
 						</button>
 					</div>
+				</div>
+			}
+			else if (pestañaMostrar == 7)
+			{
+				<div style="display: flex; align-items: start; gap: 30px;">
+					<div style="display: flex; flex-direction: column; gap: 10px; width: 20%;">
+						<button @onclick="() => pestañaMostrarHistoricos = 1" class="boton-pequeño" style="@(pestañaMostrarHistoricos == 1 ? "" : "background: transparent;") display: flex; align-items: center; gap: 15px; padding: 10px 15px; box-shadow: none;">
+							<img src="/imagenes/banderas/europe.svg" style="width: 20px; height: 20px;" />
 
+							<div>
+								Oficiales EU
+							</div>
+						</button>
+
+						<button @onclick="() => pestañaMostrarHistoricos = 2" class="boton-pequeño" style="@(pestañaMostrarHistoricos == 2 ? "" : "background: transparent;") display: flex; align-items: center; gap: 15px; padding: 10px 15px; box-shadow: none;">
+							<img src="/imagenes/banderas/english.svg" style="width: 20px; height: 20px;" />
+
+							<div>
+								Oficiales US
+							</div>
+						</button>
+
+						<button @onclick="() => pestañaMostrarHistoricos = 3" class="boton-pequeño" style="@(pestañaMostrarHistoricos == 3 ? "" : "background: transparent;") display: flex; align-items: center; gap: 15px; padding: 10px 15px; box-shadow: none;">
+							<img src="/imagenes/banderas/europe.svg" style="width: 20px; height: 20px;" />
+
+							<div>
+								No Oficiales EU
+							</div>
+						</button>
+
+						<button @onclick="() => pestañaMostrarHistoricos = 4" class="boton-pequeño" style="@(pestañaMostrarHistoricos == 4 ? "" : "background: transparent;") display: flex; align-items: center; gap: 15px; padding: 10px 15px; box-shadow: none;">
+							<img src="/imagenes/banderas/english.svg" style="width: 20px; height: 20px;" />
+
+							<div>
+								No Oficiales US
+							</div>
+						</button>
+
+						<button @onclick="() => pestañaMostrarHistoricos = 5" class="boton-pequeño" style="@(pestañaMostrarHistoricos == 5 ? "" : "background: transparent;") display: flex; align-items: center; gap: 15px; padding: 10px 15px; box-shadow: none;">
+							<img src="/imagenes/banderas/europe.svg" style="width: 20px; height: 20px;" />
+
+							<div>
+								Marketplaces EU
+							</div>
+						</button>
+
+						<button @onclick="() => pestañaMostrarHistoricos = 6" class="boton-pequeño" style="@(pestañaMostrarHistoricos == 6 ? "" : "background: transparent;") display: flex; align-items: center; gap: 15px; padding: 10px 15px; box-shadow: none;">
+							<img src="/imagenes/banderas/english.svg" style="width: 20px; height: 20px;" />
+
+							<div>
+								Marketplaces US
+							</div>
+						</button>
+					</div>
+
+					<div style="width: 80%;">
+						@if (pestañaMostrarHistoricos > 0)
+						{
+							List<JuegoHistorico> historicosMostrar = new List<JuegoHistorico>();
+							TiendaTipo historicosTipo = TiendaTipo.Oficial;
+							TiendaRegion historicosRegion = TiendaRegion.Europa;
+
+							if (pestañaMostrarHistoricos == 1)
+							{
+								historicosMostrar = juego.Historicos;
+								historicosTipo = TiendaTipo.Oficial;
+								historicosRegion = TiendaRegion.Europa;
+							}
+							else if (pestañaMostrarHistoricos == 2)
+							{
+								historicosMostrar = juego.HistoricosUS;
+								historicosTipo = TiendaTipo.Oficial;
+								historicosRegion = TiendaRegion.EstadosUnidos;
+							}
+							else if (pestañaMostrarHistoricos == 3)
+							{
+								historicosMostrar = juego.HistoricosNoOficialesEU;
+								historicosTipo = TiendaTipo.NoOficial;
+								historicosRegion = TiendaRegion.Europa;
+							}
+							else if (pestañaMostrarHistoricos == 4)
+							{
+								historicosMostrar = juego.HistoricosNoOficialesUS;
+								historicosTipo = TiendaTipo.NoOficial;
+								historicosRegion = TiendaRegion.EstadosUnidos;
+							}
+							else if (pestañaMostrarHistoricos == 5)
+							{
+								historicosMostrar = juego.HistoricosMarketplacesEU;
+								historicosTipo = TiendaTipo.Marketplace;
+								historicosRegion = TiendaRegion.Europa;
+							}
+							else if (pestañaMostrarHistoricos == 6)
+							{
+								historicosMostrar = juego.HistoricosMarketplacesUS;
+								historicosTipo = TiendaTipo.Marketplace;
+								historicosRegion = TiendaRegion.EstadosUnidos;
+							}
+						
+							if (historicosMostrar?.Count > 0)
+							{
+								foreach (var historico in historicosMostrar)
+								{
+									string simboloMoneda = "€";
+
+									if (pestañaMostrarHistoricos == 2 || pestañaMostrarHistoricos == 4 || pestañaMostrarHistoricos == 6)
+									{
+										simboloMoneda = "$";
+									}
+
+									string imagenTienda = Tiendas2.TiendasCargar.DevolverTienda(historico.Tienda).ImagenIcono;
+									string imagenDRM = global::Juegos.JuegoDRM2.SacarImagen(historico.DRM);
+
+									<div style="margin-bottom: 10px; padding: 10px; background: var(--fondoBotonPequeño); border: 1px solid var(--fondoBotonPequeño); display: flex; align-items: center; gap: 10px;">
+										<div>
+											Fecha: @historico.Fecha.ToString("dd/MM/yyyy HH:mm")
+										</div>
+										<div>
+											Precio: @historico.Precio @simboloMoneda
+										</div>
+										<div>
+											<img src="@imagenTienda" style="width: 20px; height: 20px;" />
+										</div>
+										<div>
+											<img src="@imagenDRM" style="width: 20px; height: 20px;" />
+										</div>
+
+										<button @onclick="(e => BorrarRegistroHistorico(e, historico, historicosRegion, historicosTipo))" class="boton-pequeño-peligro" style="background-color: var(--fondoPeligro); width: fit-content; padding: 5px 15px; margin-left: auto;">Borrar</button>
+									</div>
+								}
+							}
+						}
+					</div>
+				</div>
+			}
+			else if (pestañaMostrar == 8)
+			{
+				<div style="display: flex; flex-direction: column; gap: 20px;">
 					<div style="background-color: rgba(0,0,0,.3); border: 1px solid rgba(0,0,0,.4); display: flex; flex-direction: column; gap: 20px; padding: 20px 40px;">
 						<div style="display: flex; align-items: center; gap: 30px;">
 							<div style="display: flex; align-items: center; gap: 10px;">
@@ -511,143 +652,52 @@
 									Exe
 								</div>
 								<div style="width: fit-content;">
-									<input type="text" @oninput="TextoCambiaIdAmazon" class="entrada-texto" value="@idAmazon" />
+									<input type="text" @oninput="TextoCambiaExeUbisoft" class="entrada-texto" value="@exeUbisoft" />
 								</div>
 							</div>
 						</div>
 					</div>
-				</div>
-			}
-			else if (pestañaMostrar == 7)
-			{
-				<div style="display: flex; align-items: start; gap: 30px;">
-					<div style="display: flex; flex-direction: column; gap: 10px; width: 20%;">
-						<button @onclick="() => pestañaMostrarHistoricos = 1" class="boton-pequeño" style="@(pestañaMostrarHistoricos == 1 ? "" : "background: transparent;") display: flex; align-items: center; gap: 15px; padding: 10px 15px; box-shadow: none;">
-							<img src="/imagenes/banderas/europe.svg" style="width: 20px; height: 20px;" />
 
-							<div>
-								Oficiales EU
+					<div style="background-color: rgba(0,0,0,.3); border: 1px solid rgba(0,0,0,.4); display: flex; flex-direction: column; gap: 20px; padding: 20px 40px;">
+						<div style="display: flex; align-items: center; gap: 30px;">
+							<div style="display: flex; align-items: center; gap: 10px;">
+								<img src="@APIs.EA.Tienda.Generar().ImagenIcono" style="width: 24px; height: 24px;" />
+
+								<div>
+									EA
+								</div>
 							</div>
-						</button>
 
-						<button @onclick="() => pestañaMostrarHistoricos = 2" class="boton-pequeño" style="@(pestañaMostrarHistoricos == 2 ? "" : "background: transparent;") display: flex; align-items: center; gap: 15px; padding: 10px 15px; box-shadow: none;">
-							<img src="/imagenes/banderas/english.svg" style="width: 20px; height: 20px;" />
-
-							<div>
-								Oficiales US
+							<div style="display: flex; align-items: center; gap: 20px;">
+								<div>
+									Exe
+								</div>
+								<div style="width: fit-content;">
+									<input type="text" @oninput="TextoCambiaExeEA" class="entrada-texto" value="@exeEA" />
+								</div>
 							</div>
-						</button>
-
-						<button @onclick="() => pestañaMostrarHistoricos = 3" class="boton-pequeño" style="@(pestañaMostrarHistoricos == 3 ? "" : "background: transparent;") display: flex; align-items: center; gap: 15px; padding: 10px 15px; box-shadow: none;">
-							<img src="/imagenes/banderas/europe.svg" style="width: 20px; height: 20px;" />
-
-							<div>
-								No Oficiales EU
-							</div>
-						</button>
-
-						<button @onclick="() => pestañaMostrarHistoricos = 4" class="boton-pequeño" style="@(pestañaMostrarHistoricos == 4 ? "" : "background: transparent;") display: flex; align-items: center; gap: 15px; padding: 10px 15px; box-shadow: none;">
-							<img src="/imagenes/banderas/english.svg" style="width: 20px; height: 20px;" />
-
-							<div>
-								No Oficiales US
-							</div>
-						</button>
-
-						<button @onclick="() => pestañaMostrarHistoricos = 5" class="boton-pequeño" style="@(pestañaMostrarHistoricos == 5 ? "" : "background: transparent;") display: flex; align-items: center; gap: 15px; padding: 10px 15px; box-shadow: none;">
-							<img src="/imagenes/banderas/europe.svg" style="width: 20px; height: 20px;" />
-
-							<div>
-								Marketplaces EU
-							</div>
-						</button>
-
-						<button @onclick="() => pestañaMostrarHistoricos = 6" class="boton-pequeño" style="@(pestañaMostrarHistoricos == 6 ? "" : "background: transparent;") display: flex; align-items: center; gap: 15px; padding: 10px 15px; box-shadow: none;">
-							<img src="/imagenes/banderas/english.svg" style="width: 20px; height: 20px;" />
-
-							<div>
-								Marketplaces US
-							</div>
-						</button>
+						</div>
 					</div>
 
-					<div style="width: 80%;">
-						@if (pestañaMostrarHistoricos > 0)
-						{
-							List<JuegoHistorico> historicosMostrar = new List<JuegoHistorico>();
-							TiendaTipo historicosTipo = TiendaTipo.Oficial;
-							TiendaRegion historicosRegion = TiendaRegion.Europa;
+					<div style="background-color: rgba(0,0,0,.3); border: 1px solid rgba(0,0,0,.4); display: flex; flex-direction: column; gap: 20px; padding: 20px 40px;">
+						<div style="display: flex; align-items: center; gap: 30px;">
+							<div style="display: flex; align-items: center; gap: 10px;">
+								<img src="@APIs.Battlenet.Tienda.Generar().ImagenIcono" style="width: 24px; height: 24px;" />
 
-							if (pestañaMostrarHistoricos == 1)
-							{
-								historicosMostrar = juego.Historicos;
-								historicosTipo = TiendaTipo.Oficial;
-								historicosRegion = TiendaRegion.Europa;
-							}
-							else if (pestañaMostrarHistoricos == 2)
-							{
-								historicosMostrar = juego.HistoricosUS;
-								historicosTipo = TiendaTipo.Oficial;
-								historicosRegion = TiendaRegion.EstadosUnidos;
-							}
-							else if (pestañaMostrarHistoricos == 3)
-							{
-								historicosMostrar = juego.HistoricosNoOficialesEU;
-								historicosTipo = TiendaTipo.NoOficial;
-								historicosRegion = TiendaRegion.Europa;
-							}
-							else if (pestañaMostrarHistoricos == 4)
-							{
-								historicosMostrar = juego.HistoricosNoOficialesUS;
-								historicosTipo = TiendaTipo.NoOficial;
-								historicosRegion = TiendaRegion.EstadosUnidos;
-							}
-							else if (pestañaMostrarHistoricos == 5)
-							{
-								historicosMostrar = juego.HistoricosMarketplacesEU;
-								historicosTipo = TiendaTipo.Marketplace;
-								historicosRegion = TiendaRegion.Europa;
-							}
-							else if (pestañaMostrarHistoricos == 6)
-							{
-								historicosMostrar = juego.HistoricosMarketplacesUS;
-								historicosTipo = TiendaTipo.Marketplace;
-								historicosRegion = TiendaRegion.EstadosUnidos;
-							}
-						
-							if (historicosMostrar?.Count > 0)
-							{
-								foreach (var historico in historicosMostrar)
-								{
-									string simboloMoneda = "€";
+								<div>
+									Battle.net
+								</div>
+							</div>
 
-									if (pestañaMostrarHistoricos == 2 || pestañaMostrarHistoricos == 4 || pestañaMostrarHistoricos == 6)
-									{
-										simboloMoneda = "$";
-									}
-
-									string imagenTienda = Tiendas2.TiendasCargar.DevolverTienda(historico.Tienda).ImagenIcono;
-									string imagenDRM = global::Juegos.JuegoDRM2.SacarImagen(historico.DRM);
-
-									<div style="margin-bottom: 10px; padding: 10px; background: var(--fondoBotonPequeño); border: 1px solid var(--fondoBotonPequeño); display: flex; align-items: center; gap: 10px;">
-										<div>
-											Fecha: @historico.Fecha.ToString("dd/MM/yyyy HH:mm")
-										</div>
-										<div>
-											Precio: @historico.Precio @simboloMoneda
-										</div>
-										<div>
-											<img src="@imagenTienda" style="width: 20px; height: 20px;" />
-										</div>
-										<div>
-											<img src="@imagenDRM" style="width: 20px; height: 20px;" />
-										</div>
-
-										<button @onclick="(e => BorrarRegistroHistorico(e, historico, historicosRegion, historicosTipo))" class="boton-pequeño-peligro" style="background-color: var(--fondoPeligro); width: fit-content; padding: 5px 15px; margin-left: auto;">Borrar</button>
-									</div>
-								}
-							}
-						}
+							<div style="display: flex; align-items: center; gap: 20px;">
+								<div>
+									Id
+								</div>
+								<div style="width: fit-content;">
+									<input type="text" @oninput="TextoCambiaIdBattlenet" class="entrada-texto" value="@idBattlenet" />
+								</div>
+							</div>
+						</div>
 					</div>
 				</div>
 			}
@@ -676,6 +726,8 @@
 	private string idXbox = string.Empty;
 	private string idAmazon = string.Empty;
 	private string exeUbisoft = string.Empty;
+	private string exeEA = string.Empty;
+	private string idBattlenet = string.Empty;
 
 	protected override async Task OnInitializedAsync()
 	{
@@ -738,6 +790,39 @@
 				textoDlcMaestro = juego.Maestro;
 			}
 
+			if (string.IsNullOrEmpty(juego.FreeToPlay) == false)
+			{
+				textoF2P = Convert.ToBoolean(juego.FreeToPlay);
+			}
+
+			if (string.IsNullOrEmpty(juego.MayorEdad) == false)
+			{
+				textoEdad = Convert.ToBoolean(juego.MayorEdad);
+			}
+
+			textoOcultarPortada = juego.OcultarPortada;
+
+			tipo = juego.Tipo.ToString();
+
+			var tipos = global::Juegos.JuegoTipos.CargarListado();
+
+			int i = 0;
+			foreach (var tipo2 in tipos)
+			{
+				if (tipo2.ToString() == tipo)
+				{
+					tipo = i.ToString();
+					break;
+				}
+				i += 1;
+			}
+		}
+		else if (pestañaMostrar == 7)
+		{
+			pestañaMostrarHistoricos = 1;
+		}
+		else if (pestañaMostrar == 8)
+		{
 			if (juego.IdSteam > 0)
 			{
 				idSteam = juego.IdSteam.ToString();
@@ -778,36 +863,15 @@
 				exeUbisoft = juego.ExeUbisoft;
 			}
 
-			if (string.IsNullOrEmpty(juego.FreeToPlay) == false)
+			if (string.IsNullOrEmpty(juego.ExeEA) == false)
 			{
-				textoF2P = Convert.ToBoolean(juego.FreeToPlay);
+				exeEA = juego.ExeEA;
 			}
 
-			if (string.IsNullOrEmpty(juego.MayorEdad) == false)
+			if (string.IsNullOrEmpty(juego.IdBattlenet) == false)
 			{
-				textoEdad = Convert.ToBoolean(juego.MayorEdad);
+				idBattlenet = juego.IdBattlenet;
 			}
-
-			textoOcultarPortada = juego.OcultarPortada;
-
-			tipo = juego.Tipo.ToString();
-
-			var tipos = global::Juegos.JuegoTipos.CargarListado();
-
-			int i = 0;
-			foreach (var tipo2 in tipos)
-			{
-				if (tipo2.ToString() == tipo)
-				{
-					tipo = i.ToString();
-					break;
-				}
-				i += 1;
-			}
-		}
-		else if (pestañaMostrar == 7)
-		{
-			pestañaMostrarHistoricos = 1;
 		}
 	}
 
@@ -1205,6 +1269,32 @@
 
 			juego.ExeUbisoft = exeUbisoft;
 			await BaseDatos.Juegos.Actualizar.ExeUbisoft(juego);
+		}
+	}
+
+	private async void TextoCambiaExeEA(ChangeEventArgs texto)
+	{
+		if (string.IsNullOrEmpty(texto.Value.ToString()) == false)
+		{
+			string nuevoTexto = texto.Value.ToString().Trim();
+
+			exeEA = nuevoTexto;
+
+			juego.ExeEA = exeEA;
+			await BaseDatos.Juegos.Actualizar.ExeEA(juego);
+		}
+	}
+
+	private async void TextoCambiaIdBattlenet(ChangeEventArgs texto)
+	{
+		if (string.IsNullOrEmpty(texto.Value.ToString()) == false)
+		{
+			string nuevoTexto = texto.Value.ToString().Trim();
+
+			idBattlenet = nuevoTexto;
+
+			juego.IdBattlenet = idBattlenet;
+			await BaseDatos.Juegos.Actualizar.IdBattlenet(juego);
 		}
 	}
 

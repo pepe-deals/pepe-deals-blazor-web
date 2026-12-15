@@ -347,6 +347,14 @@ public class Usuario : IdentityUser
 	public DateTime? EaLastImport { get; set; }
 
 	[PersonalData]
+	[Column(TypeName = "nvarchar(max)")]
+	public string? BattlenetGames { get; set; }
+
+	[PersonalData]
+	[Column(TypeName = "datetime(8)")]
+	public DateTime? BattlenetLastImport { get; set; }
+
+	[PersonalData]
 	[Column(TypeName = "int(4)")]
 	public int? ForumRank { get; set; }
 

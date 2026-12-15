@@ -15,23 +15,23 @@
 {
     if (suscripcionSeleccionada != Suscripciones2.SuscripcionTipo.Desconocido)
     {
-        <Titulo tipo="@Titulo.Tipo.Suscripciones" idioma="@idioma" dominio="@dominio" tituloSuscripciones="@Suscripciones2.SuscripcionesCargar.DevolverSuscripcion(suscripcionSeleccionada).Nombre" enlaceSuscripciones="@Herramientas.EnlaceAdaptador.Nombre(suscripcionSeleccionada.ToString().ToLower())" />
+        <TituloySEO tipo="@TituloySEO.Tipo.Suscripciones" idioma="@idioma" dominio="@dominio" tituloSuscripciones="@Suscripciones2.SuscripcionesCargar.DevolverSuscripcion(suscripcionSeleccionada).Nombre" enlaceSuscripciones="@Herramientas.EnlaceAdaptador.Nombre(suscripcionSeleccionada.ToString().ToLower())" />
     }
     else
     {
-        <Titulo tipo="@Titulo.Tipo.Suscripciones" idioma="@idioma" dominio="@dominio" />
+        <TituloySEO tipo="@TituloySEO.Tipo.Suscripciones" idioma="@idioma" dominio="@dominio" />
     }
 }
 else
 {
     if (mostrarArchivo == true)
     {
-        <Titulo tipo="@Titulo.Tipo.Suscripciones" idioma="@idioma" dominio="@dominio" tituloSuscripciones="@(Herramientas.Idiomas.BuscarTexto(idioma, "String1", "Subscriptions") + " (" + Herramientas.Idiomas.BuscarTexto(idioma, "Title", "Subscriptions") + ")")" enlaceSuscripciones="archive" />
+        <TituloySEO tipo="@TituloySEO.Tipo.Suscripciones" idioma="@idioma" dominio="@dominio" tituloSuscripciones="@(Herramientas.Idiomas.BuscarTexto(idioma, "String1", "Subscriptions") + " (" + Herramientas.Idiomas.BuscarTexto(idioma, "Title", "Subscriptions") + ")")" enlaceSuscripciones="archive" />
     }
 
     if (mostrarUltimas == true)
     {
-        <Titulo tipo="@Titulo.Tipo.Suscripciones" idioma="@idioma" dominio="@dominio" tituloSuscripciones="@(Herramientas.Idiomas.BuscarTexto(idioma, "String11", "Subscriptions") + " (" + Herramientas.Idiomas.BuscarTexto(idioma, "Title", "Subscriptions") + ")")" enlaceSuscripciones="last-added" />
+        <TituloySEO tipo="@TituloySEO.Tipo.Suscripciones" idioma="@idioma" dominio="@dominio" tituloSuscripciones="@(Herramientas.Idiomas.BuscarTexto(idioma, "String11", "Subscriptions") + " (" + Herramientas.Idiomas.BuscarTexto(idioma, "Title", "Subscriptions") + ")")" enlaceSuscripciones="last-added" />
     }
 }
 

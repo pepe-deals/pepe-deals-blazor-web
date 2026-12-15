@@ -605,6 +605,50 @@ namespace BaseDatos.Juegos
 			}
 		}
 
+		public static async Task ExeEA(Juego juego)
+		{
+			string sqlActualizar = "UPDATE juegos " +
+					"SET exeEA=@exeEA WHERE id=@id";
+
+			try
+			{
+				await Herramientas.Conexiones.Pepedeals.RestoOperaciones(async (conexion, sentencia) =>
+				{
+					return await conexion.ExecuteAsync(sqlActualizar, new
+					{
+						id = juego.Id,
+						exeEA = juego.ExeEA
+					}, transaction: sentencia);
+				});
+			}
+			catch (Exception ex)
+			{
+				BaseDatos.Errores.Insertar.Mensaje("Actualizar Exe EA " + juego.Id.ToString(), ex);
+			}
+		}
+
+		public static async Task IdBattlenet(Juego juego)
+		{
+			string sqlActualizar = "UPDATE juegos " +
+					"SET idBattlenet=@idBattlenet WHERE id=@id";
+
+			try
+			{
+				await Herramientas.Conexiones.Pepedeals.RestoOperaciones(async (conexion, sentencia) =>
+				{
+					return await conexion.ExecuteAsync(sqlActualizar, new
+					{
+						id = juego.Id,
+						idBattlenet = juego.IdBattlenet
+					}, transaction: sentencia);
+				});
+			}
+			catch (Exception ex)
+			{
+				BaseDatos.Errores.Insertar.Mensaje("Actualizar ID Battlenet " + juego.Id.ToString(), ex);
+			}
+		}
+
 		public static async Task Deck(Juego juego)
 		{
 			string sqlActualizar = "UPDATE juegos " +

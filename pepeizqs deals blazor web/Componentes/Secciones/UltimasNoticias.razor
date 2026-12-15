@@ -6,7 +6,6 @@
 @using Tiendas2
 
 @{
-	string keywords = "news";
 	string jsonContenido = string.Empty;
 
 	if (noticiasMostrar?.Count > 0)
@@ -14,21 +13,6 @@
 		int i = 0;
 		foreach (var noticiaMostrar in noticiasMostrar)
 		{
-			if (i < 3)
-			{
-				string[] keywordsEnBruto = Herramientas.Buscador.LimpiarNombre(noticiaMostrar.TituloEn, false).Split(' ');
-				List<string> keywordsLista = new List<string>();
-				keywordsLista.AddRange(keywordsEnBruto);
-
-				foreach (var keyword in keywordsLista)
-				{
-					if (keywords.Contains(keyword) == false && keyword.Length > 3)
-					{
-						keywords = keywords + ", " + keyword;
-					}
-				}
-			}
-
 			string jsonAñadir = @"{
 				""@type"": ""ListItem"",
 				""position"": @posicion,
@@ -51,7 +35,7 @@
 		}
 	}
 
-	<Titulo tipo="@Titulo.Tipo.UltimasNoticias" idioma="@idioma" dominio="@dominio" keywords="@keywords" contenidoJsonUltimasNoticias="@jsonContenido"/>
+	<TituloySEO tipo="@TituloySEO.Tipo.UltimasNoticias" idioma="@idioma" dominio="@dominio" contenidoJsonUltimasNoticias="@jsonContenido"/>
 }
 
 @if (noticiasMostrar?.Count > 0)

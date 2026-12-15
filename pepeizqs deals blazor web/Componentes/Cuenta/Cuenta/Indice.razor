@@ -126,6 +126,13 @@
                     </div>
                     <span>@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String47", "Account"), "Amazon")</span>
                 </button>
+
+                <button @onclick="MostrarSincronizarEA" class="sidebar-item @(seccion == "sync-ea" ? "sidebar-item-activo" : "")">
+                    <div class="sidebar-item-icono">
+                        <img src="@JuegoDRM2.SacarImagen(JuegoDRM.EA)" />
+                    </div>
+                    <span>@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String47", "Account"), "EA")</span>
+                </button>
             </div>
 
             <div class="sidebar-separador"/>
@@ -169,6 +176,7 @@
                 <option value="sync-gog" selected="@(seccion == "sync-gog")">@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String47", "Account"), "GOG")</option>
                 <option value="sync-epic" selected="@(seccion == "sync-epic")">@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String47", "Account"), "Epic Games")</option>
                 <option value="sync-amazon" selected="@(seccion == "sync-amazon")">@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String47", "Account"), "Amazon")</option>
+                <option value="sync-ea" selected="@(seccion == "sync-ea")">@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String47", "Account"), "EA")</option>
             </optgroup>
 
             <optgroup label="@Herramientas.Idiomas.BuscarTexto(idioma, "SidebarJuegos", "Account")">
@@ -270,6 +278,11 @@
             {
                 <Amazon idioma="@idioma" usuarioId="@usuarioId" />
             }
+
+            @if (mostrarSincronizarEA == true)
+            {
+                <Ea idioma="@idioma" usuarioId="@usuarioId" />
+            }
         </div>
 
     </div>
@@ -335,6 +348,7 @@
                     case "sync-gog": MostrarSincronizarGOG(); break;
                     case "sync-epic": MostrarSincronizarEpicGames(); break;
                     case "sync-amazon": MostrarSincronizarAmazon(); break;
+                    case "sync-ea": MostrarSincronizarEA(); break;
                 }
             }
         }
@@ -455,6 +469,7 @@
         mostrarSincronizarGOG = false;
         mostrarSincronizarEpicGames = false;
         mostrarSincronizarAmazon = false;
+        mostrarSincronizarEA = false;
     }
 
     private async Task CambiarSeccionMovil(ChangeEventArgs e)
@@ -481,6 +496,7 @@
             case "sync-gog": MostrarSincronizarGOG(); break;
             case "sync-epic": MostrarSincronizarEpicGames(); break;
             case "sync-amazon": MostrarSincronizarAmazon(); break;
+            case "sync-ea": MostrarSincronizarEA(); break;
         }
     }
 
@@ -665,6 +681,17 @@
         tituloNavegador = tituloOpcion + " • pepe's deals";
         mostrarSincronizarAmazon = true;
         seccion = "sync-amazon";
+    }
+
+    private bool mostrarSincronizarEA = false;
+
+    private async void MostrarSincronizarEA()
+    {
+        CerrarPestañas();
+        tituloOpcion = string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String47", "Account"), "EA");
+        tituloNavegador = tituloOpcion + " • pepe's deals";
+        mostrarSincronizarEA = true;
+        seccion = "sync-ea";
     }
 
     #endregion

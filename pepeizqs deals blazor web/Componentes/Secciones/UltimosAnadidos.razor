@@ -5,39 +5,7 @@
 @using pepeizqs_deals_blazor_web.Componentes.Interfaz
 @using pepeizqs_deals_web.Data
 
-@{
-	string keywords = "last, added";
-
-	if (juegosMostrar?.Count > 0)
-	{
-		int i = 0;
-		foreach (var juego in juegosMostrar)
-		{
-			if (i < 10)
-			{
-				string[] keywordsEnBruto = Herramientas.Buscador.LimpiarNombre(juego.Nombre, false).Split(' ');
-				List<string> keywordsLista = new List<string>();
-				keywordsLista.AddRange(keywordsEnBruto);
-
-				foreach (var keyword in keywordsLista)
-				{
-					if (keywords.Contains(keyword) == false && keyword.Length > 3)
-					{
-						keywords = keywords + ", " + keyword;
-					}
-				}
-			}
-			else
-			{
-				break;
-			}
-
-			i += 1;
-		}
-	}
-
-	<Titulo tipo="@Titulo.Tipo.UltimosAñadidos" idioma="@idioma" dominio="@dominio" keywords="@keywords"/>
-}
+<TituloySEO tipo="@TituloySEO.Tipo.UltimosAñadidos" idioma="@idioma" dominio="@dominio" />
 
 <div style="background-color: rgba(0,0,0,.5); border-bottom: 1px rgba(0,0,0,.9);">
 	<div class="cuerpo-ancho sub-subcabecera">

@@ -130,6 +130,7 @@ namespace APIs.Loaded
 								"PC (EMEA)",
 								"PC (US/ROW)",
 								"PC (NA)",
+								"PC (US)",
 								"PC-DLC",
 								"(PC)",
 								"PC",

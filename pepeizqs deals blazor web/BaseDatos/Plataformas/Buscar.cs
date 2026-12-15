@@ -138,5 +138,59 @@ namespace BaseDatos.Plataformas
 				tablaDescartes: "eaDescartes"
 			);
 		}
+
+		public static async Task EA(List<Herramientas.Extension.AmazonLibreriaJuego> juegos)
+		{
+			try
+			{
+				string json = System.Text.Json.JsonSerializer.Serialize(juegos);
+
+				string sql = @"
+					INSERT INTO temporaleajuegos (id, nombre)
+					SELECT n.id, MAX(n.nombre)
+					FROM OPENJSON(@json) WITH (id nvarchar(256) '$.id', nombre nvarchar(max) '$.title') AS n
+					WHERE n.id IS NOT NULL
+						AND NOT EXISTS (SELECT 1 FROM juegos j WHERE j.exeEA = n.id)
+						AND NOT EXISTS (SELECT 1 FROM temporaleajuegos t WHERE t.id = n.id)
+						AND NOT EXISTS (SELECT 1 FROM eaDescartes d WHERE d.id = n.id)
+					GROUP BY n.id";
+
+				await Herramientas.Conexiones.Pepedeals.RestoOperaciones(async (conexion, sentencia) =>
+				{
+					return await conexion.ExecuteAsync(sql, new { json }, transaction: sentencia);
+				});
+			}
+			catch (Exception ex)
+			{
+				BaseDatos.Errores.Insertar.Mensaje("Insertar Plataforma EA", ex);
+			}
+		}
+
+		public static async Task Battlenet(List<Herramientas.Extension.AmazonLibreriaJuego> juegos)
+		{
+			try
+			{
+				string json = System.Text.Json.JsonSerializer.Serialize(juegos);
+
+				string sql = @"
+					INSERT INTO temporalbattlenetjuegos (id, nombre)
+					SELECT n.id, MAX(n.nombre)
+					FROM OPENJSON(@json) WITH (id nvarchar(256) '$.id', nombre nvarchar(max) '$.title') AS n
+					WHERE n.id IS NOT NULL
+						AND NOT EXISTS (SELECT 1 FROM juegos j WHERE j.idBattlenet = n.id)
+						AND NOT EXISTS (SELECT 1 FROM temporalbattlenetjuegos t WHERE t.id = n.id)
+						AND NOT EXISTS (SELECT 1 FROM battlenetDescartes d WHERE d.id = n.id)
+					GROUP BY n.id";
+
+				await Herramientas.Conexiones.Pepedeals.RestoOperaciones(async (conexion, sentencia) =>
+				{
+					return await conexion.ExecuteAsync(sql, new { json }, transaction: sentencia);
+				});
+			}
+			catch (Exception ex)
+			{
+				BaseDatos.Errores.Insertar.Mensaje("Insertar Plataforma Battle.net", ex);
+			}
+		}
 	}
 }

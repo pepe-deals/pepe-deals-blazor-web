@@ -334,6 +334,29 @@ namespace BaseDatos.Usuarios
 				BaseDatos.Errores.Insertar.Mensaje("Usuario Actualiza Datos Ubisoft", ex, false);
 			}
 		}
+
+		public static async Task Battlenet(Usuario usuario)
+		{
+			try
+			{
+				await Herramientas.Conexiones.Pepedeals.RestoOperaciones(async (conexion, sentencia) =>
+				{
+					return await conexion.ExecuteAsync(@"UPDATE AspNetUsers 
+														SET BattlenetGames = @BattlenetGames, 
+															BattlenetLastImport = @BattlenetLastImport
+														WHERE Id = @Id", new
+					{
+						Id = usuario.Id,
+						BattlenetGames = usuario.BattlenetGames,
+						BattlenetLastImport = usuario.BattlenetLastImport
+					}, transaction: sentencia);
+				});
+			}
+			catch (Exception ex)
+			{
+				BaseDatos.Errores.Insertar.Mensaje("Usuario Actualiza Datos EA", ex, false);
+			}
+		}
 	}
 
     public class Clave

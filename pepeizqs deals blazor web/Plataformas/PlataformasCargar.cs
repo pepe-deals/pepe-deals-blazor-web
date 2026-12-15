@@ -7,7 +7,8 @@ namespace Plataformas2
 		Amazon,
 		Epic,
 		Ubisoft,
-		EA
+		EA,
+		Battlenet
 	}
 
 	public class PlataformasCargar
@@ -55,6 +56,16 @@ namespace Plataformas2
 			};
 
 			listado.Add(ea);
+
+			Plataforma battlenet = new Plataforma
+			{
+				Id = PlataformaTipo.Battlenet,
+				Nombre = "Battle.net",
+				ImagenIcono = "/imagenes/drm/battlenet.webp",
+				ImagenLogo = "/imagenes/drm/battlenet.webp"
+			};
+
+			listado.Add(battlenet);
 
 			return listado;
 		}

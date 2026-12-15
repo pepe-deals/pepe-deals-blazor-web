@@ -42,44 +42,6 @@
 			}
 		}
 
-		string[] keywordsEnBruto = Herramientas.Buscador.LimpiarNombre(bundle.Nombre, false).Split(' ');
-		List<string> keywordsLista = new List<string>();
-		keywordsLista.AddRange(keywordsEnBruto);
-
-		string keywords = "bundle";
-
-		foreach (string keyword in keywordsLista)
-		{
-			if (keyword.Length > 3)
-			{
-				keywords = keywords + ", " + keyword;
-			}
-		}
-
-		if (bundle.Juegos?.Count > 0)
-		{
-			foreach (var juego in bundle.Juegos)
-			{
-				if (juego != null)
-				{
-					if (string.IsNullOrEmpty(juego.Nombre) == false)
-					{
-						string[] keywordsEnBrutoJuego = Herramientas.Buscador.LimpiarNombre(juego.Nombre, false).Split(' ');
-						List<string> keywordsListaJuego = new List<string>();
-						keywordsListaJuego.AddRange(keywordsEnBrutoJuego);
-
-						foreach (string keyword in keywordsListaJuego)
-						{
-							if (keywords.Contains(keyword) == false && keyword.Length > 3)
-							{
-								keywords = keywords + ", " + keyword;
-							}
-						}
-					}
-				}
-			}
-		}
-
 		string nombreJson = bundle.Nombre.Replace(Strings.ChrW(34).ToString(), null) + " " + bundle.Tienda.Replace(Strings.ChrW(34).ToString(), null);
 		string descripcionJson = descripcion.Replace(Strings.ChrW(34).ToString(), null);
 		string fechaJson = bundle.FechaEmpieza.ToString("yyyy-MM-dd");
@@ -172,8 +134,8 @@
 		contenidoJson = contenidoJson.Replace("@reseñasMediaJson", reseñasMediaJson.ToString());
 		contenidoJson = contenidoJson.Replace("@reseñasCantidadJson", reseñasCantidadJson.ToString());
 
-		<Titulo tipo="@Titulo.Tipo.Bundle" idioma="@idioma" dominio="@dominio" tituloBundle="@titulo" descripcionBundle="@descripcion" enlaceBundle="@enlace"
-				imagenBundle="@imagen" keywords="@keywords" contenidoJsonBundle="@contenidoJson"/>
+		<TituloySEO tipo="@TituloySEO.Tipo.Bundle" idioma="@idioma" dominio="@dominio" tituloBundle="@titulo" descripcionBundle="@descripcion" enlaceBundle="@enlace"
+				imagenBundle="@imagen" contenidoJsonBundle="@contenidoJson"/>
 	}
 }
 

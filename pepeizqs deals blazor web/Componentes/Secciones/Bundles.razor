@@ -16,7 +16,6 @@
 {
 	string titulo = Herramientas.Idiomas.BuscarTexto(idioma, "Title", "Bundle");
 	string descripcion = Herramientas.Idiomas.BuscarTexto(idioma, "Subtitle", "Bundle");
-	string keywords = "bundles";
 
 	if (mostrarArchivo == false)
 	{
@@ -29,17 +28,6 @@
 			else if (bundlesActuales.Count > 1)
 			{
 				titulo = string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String17", "Bundle"), bundlesActuales.Count.ToString());
-			}
-
-			foreach (var bundleActual in bundlesActuales)
-			{
-				if (string.IsNullOrEmpty(bundleActual.Tienda) == false)
-				{
-					if (keywords.Contains(bundleActual.Tienda.ToLower()) == false)
-					{
-						keywords = keywords + ", " + bundleActual.Tienda.ToLower();
-					}
-				}
 			}
 		}
 		else
@@ -98,8 +86,8 @@
 	contenidoJson = contenidoJson + @"
 			}";
 
-	<Titulo tipo="@Titulo.Tipo.Bundles" idioma="@idioma" dominio="@dominio" tituloBundles="@titulo" descripcionBundles="@descripcion"
-			keywords="@keywords" contenidoJsonBundles="@contenidoJson" />
+	<TituloySEO tipo="@TituloySEO.Tipo.Bundles" idioma="@idioma" dominio="@dominio" tituloBundles="@titulo" descripcionBundles="@descripcion"
+			contenidoJsonBundles="@contenidoJson" />
 }
 
 @if (mostrarBundleSeleccionado == false)

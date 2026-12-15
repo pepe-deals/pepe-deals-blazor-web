@@ -1,101 +1,103 @@
-﻿@using Microsoft.VisualBasic
+﻿@using System.Globalization
+@using System.Text.Encodings.Web
+@using Microsoft.VisualBasic
 
 <HeadContent>
-	<PageTitle>@titulo</PageTitle>
+	@if (!string.IsNullOrEmpty(titulo))
+	{
+		<PageTitle>@titulo</PageTitle>
+		<meta property="og:title" content="@titulo" />
+	}
 
-	<meta name="og:title" Content="@titulo" />
-	<meta name="description" content="@descripcion" />
-	<meta name="og:description" content="@descripcion" />
-	<meta name="og:image" content="@imagen" />
-	<meta name="keywords" content="@keywords2" />
+	@if (!string.IsNullOrEmpty(descripcion))
+	{
+		<meta name="description" content="@descripcion" />
+		<meta property="og:description" content="@descripcion" />
+	}
 
-	@if (tipo == Tipo.Bundles)
+	@if (!string.IsNullOrEmpty(imagen))
 	{
-		if (string.IsNullOrEmpty(contenidoJsonBundles) == false)
-		{
-			<script type="application/ld+json">
-				@((MarkupString)contenidoJsonBundles)
-			</script>
-		}
+		<meta property="og:image" content="@imagen" />
+		<meta name="twitter:card" content="summary_large_image" />
 	}
-	else if (tipo == Tipo.Bundle)
+
+	@if (!string.IsNullOrEmpty(enlace))
 	{
-		if (string.IsNullOrEmpty(contenidoJsonBundle) == false)
-		{
-			<script type="application/ld+json">
-				@((MarkupString)contenidoJsonBundle)
-			</script>
-		}
+		<link rel="canonical" href="@enlace" />
+		<meta property="og:url" content="@enlace" />
+		<meta property="og:type" content="website" />
 	}
-	else if (tipo == Tipo.Curator)
+
+	@if (tipo == Tipo.Bundles && !string.IsNullOrEmpty(contenidoJsonBundles))
 	{
-		if (string.IsNullOrEmpty(contenidoJsonCurator) == false)
-		{
-			<script type="application/ld+json">
-				@((MarkupString)contenidoJsonCurator)
-			</script>
-		}
+		<script type="application/ld+json">
+			@((MarkupString)contenidoJsonBundles)
+		</script>
 	}
-	else if (tipo == Tipo.Gratis)
+	else if (tipo == Tipo.Bundle && !string.IsNullOrEmpty(contenidoJsonBundle))
 	{
-		if (string.IsNullOrEmpty(contenidoJsonGratis) == false)
-		{
-			<script type="application/ld+json">
-				@((MarkupString)contenidoJsonGratis)
-			</script>
-		}
+		<script type="application/ld+json">
+			@((MarkupString)contenidoJsonBundle)
+		</script>
+	}
+	else if (tipo == Tipo.Curator && !string.IsNullOrEmpty(contenidoJsonCurator))
+	{
+		<script type="application/ld+json">
+			@((MarkupString)contenidoJsonCurator)
+		</script>
+	}
+	else if (tipo == Tipo.Gratis && !string.IsNullOrEmpty(contenidoJsonGratis))
+	{
+		<script type="application/ld+json">
+			@((MarkupString)contenidoJsonGratis)
+		</script>
 	}
 	else if (tipo == Tipo.Juego)
 	{
-		if (string.IsNullOrEmpty(mayorEdadJuego) == false)
+		if (!string.IsNullOrEmpty(mayorEdadJuego) && mayorEdadJuego.Equals("true", StringComparison.OrdinalIgnoreCase))
 		{
-			if (mayorEdadJuego.ToLower() == "true")
-			{
-				<meta name="rating" content="adult">
-			}
+			<meta name="rating" content="adult" />
 		}
 
-		string nombreJson = nombreJuego.Replace(Strings.ChrW(34).ToString(), null);
-		string descripcionJson = string.Empty;
+		string nombreJson = LimpiarParaJson(nombreJuego);
+		string descripcionJson = LimpiarParaJson(descripcionJuego ?? descripcion);
+		string ratingStr = estrellasJsonJuego.ToString("0.##", CultureInfo.InvariantCulture);
+		string lowPriceStr = NormalizarDecimalJson(precioBajoJsonJuego);
+		string highPriceStr = NormalizarDecimalJson(precioAltoJsonJuego);
 
-		if (string.IsNullOrEmpty(descripcion) == false)
+		if (!string.IsNullOrEmpty(imagen) && estrellasJsonJuego > 0 && !string.IsNullOrEmpty(cantidadJsonJuego))
 		{
-			descripcionJson = descripcion.Replace(Strings.ChrW(34).ToString(), null);
-		}
-
-		if (string.IsNullOrEmpty(imagen) == false && estrellasJsonJuego > 0 && string.IsNullOrEmpty(cantidadJsonJuego) == false)
-		{
-			if (string.IsNullOrEmpty(precioBajoJsonJuego) == false && string.IsNullOrEmpty(precioAltoJsonJuego) == false)
+			if (!string.IsNullOrEmpty(lowPriceStr) && !string.IsNullOrEmpty(highPriceStr))
 			{
 				<script type="application/ld+json">
 					{
-						"@@context": "https://schema.org/",
+						"@@context": "https://schema.org",
 						"@@type": "Product",
 						"name": "@nombreJson",
 						"description": "@descripcionJson",
 						"url": "@enlace",
-						"sku": "@idJuego.ToString()",
-						"image": {
-							"@@type": "ImageObject",
-							"url": "@imagen",
-							"contentUrl": "@imagen",
-							"name": "@nombreJson",
-							"caption": "@nombreJson"
-						},
-						"productionDate": "@fechaJsonJuego",
+						"sku": "@idJuego",
+						"image": [
+							"@imagen"
+						],
+						@if (!string.IsNullOrEmpty(fechaJsonJuego))
+						{
+							<text>"releaseDate": "@fechaJsonJuego",</text>
+						}
 						"offers": {
 							"@@type": "AggregateOffer",
-							"availability": "InStock",
+							"availability": "@(preciosCantidadJsonJuego > 0 ? "https://schema.org" : "https://schema.org")",
 							"priceCurrency": "EUR",
-							"price": @precioBajoJsonJuego,
 							"url": "@enlace",
-							"offerCount": @preciosCantidadJsonJuego,
-							"lowPrice": @precioBajoJsonJuego,
-							"highPrice": @precioAltoJsonJuego
+							"offerCount": @(preciosCantidadJsonJuego ?? 0),
+							"lowPrice": @lowPriceStr,
+							"highPrice": @highPriceStr
 						},
 						"aggregateRating": {
 							"@@type": "AggregateRating",
-							"ratingValue": @estrellasJsonJuego.ToString(),
+							"ratingValue": @ratingStr,
+							"bestRating": 5,
+							"worstRating": 1,
 							"ratingCount": @cantidadJsonJuego
 						}
 					}
@@ -105,38 +107,32 @@
 			{
 				<script type="application/ld+json">
 					{
-						"@@context": "https://schema.org/",
+						"@@context": "https://schema.org",
 						"@@type": "Product",
 						"name": "@nombreJson",
 						"description": "@descripcionJson",
 						"url": "@enlace",
-						"sku": "@idJuego.ToString()",
-						"image": {
-							"@@type": "ImageObject",
-							"url": "@imagen",
-							"contentUrl": "@imagen",
-							"name": "@nombreJson",
-							"caption": "@nombreJson"
-						},
+						"sku": "@idJuego",
+						"image": [
+							"@imagen"
+						],
 						"aggregateRating": {
 							"@@type": "AggregateRating",
-							"ratingValue": @estrellasJsonJuego.ToString(),
+							"ratingValue": @ratingStr,
+							"bestRating": 5,
+							"worstRating": 1,
 							"ratingCount": @cantidadJsonJuego
 						}
 					}
 				</script>
 			}
 		}
-
 	}
-	else if (tipo == Tipo.Noticia)
+	else if (tipo == Tipo.Noticia && !string.IsNullOrEmpty(contenidoJsonNoticia))
 	{
-		if (string.IsNullOrEmpty(contenidoJsonNoticia) == false)
-		{
-			<script type="application/ld+json">
-				@((MarkupString)contenidoJsonNoticia)
-			</script>
-		}
+		<script type="application/ld+json">
+			@((MarkupString)contenidoJsonNoticia)
+		</script>
 	}
 	else if (tipo == Tipo.Portada)
 	{
@@ -152,7 +148,7 @@
 			  },{
 				"@@type": "ListItem",
 				"position": 2,
-				"name": "Historial Lows",
+				"name": "Historical Lows",
 				"item": "https://@dominio/historical-lows"
 			  },{
 				"@@type": "ListItem",
@@ -188,14 +184,14 @@
 			}
 		</script>
 
-		if (string.IsNullOrEmpty(contenidoJsonPortada) == false)
+		if (!string.IsNullOrEmpty(contenidoJsonPortada))
 		{
 			<script type="application/ld+json">
 				@((MarkupString)contenidoJsonPortada)
 			</script>
 		}
 	}
-	else if (tipo == Tipo.UltimasNoticias)
+	else if (tipo == Tipo.UltimasNoticias && !string.IsNullOrEmpty(contenidoJsonUltimasNoticias))
 	{
 		<script type="application/ld+json">
 			{
@@ -224,9 +220,6 @@
 
 	[Parameter]
 	public string enlace { get; set; }
-
-	[Parameter]
-	public string keywords { get; set; }
 
 	#region Parametros Bundles
 
@@ -308,9 +301,6 @@
 
 	[Parameter]
 	public string mayorEdadJuego { get; set; }
-
-	[Parameter]
-	public List<string> categoriasJuego { get; set; }
 
 	[Parameter]
 	public decimal estrellasJsonJuego { get; set; }
@@ -418,10 +408,6 @@
 	public string titulo { get; set; }
 	public string descripcion { get; set; }
 	public string imagen { get; set; }
-	public string keywords2 { get; set; }
-	public TituloKeywords tituloKeywords { get; set; }
-
-	public string keywordsVacias = "game deals, digital distribution, Steam, pc game, price tracker, price comparison, Epic Games, PC Game Pass, bundles, free";
 
 	public enum Tipo
 	{
@@ -464,7 +450,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String8", "AmazonLuna");
 			enlace ??= "https://" + dominio + "/luna/";
 			imagen ??= "https://" + dominio + "/streaming/amazonluna_logo.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.Api)
 		{
@@ -472,7 +457,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "Subtitle", "Api");
 			enlace ??= "https://" + dominio + "/api";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.Boosteroid)
 		{
@@ -480,7 +464,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String8", "Boosteroid");
 			enlace ??= "https://" + dominio + "/boosteroid/";
 			imagen ??= "https://" + dominio + "/streaming/boosteroid_logo.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.Bundle)
 		{
@@ -488,7 +471,6 @@
 			descripcion ??= descripcionBundle;
 			enlace ??= enlaceBundle;
 			imagen ??= imagenBundle;
-			keywords2 ??= keywords;
 		}
 		else if (tipo == Tipo.Bundles)
 		{
@@ -496,7 +478,6 @@
 			descripcion ??= descripcionBundles;
 			enlace ??= "https://" + dominio + "/bundles/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywords;
 		}
 		else if (tipo == Tipo.Comparador)
 		{
@@ -504,7 +485,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String20", "Compare");
 			enlace ??= "https://" + dominio + "/compare/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywords;
 		}
 		else if (tipo == Tipo.Contacto)
 		{
@@ -512,7 +492,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "Subtitle", "Contact");
 			enlace ??= "https://" + dominio + "/contact/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.Curator)
 		{
@@ -520,7 +499,6 @@
 			descripcion ??= descripcionCurator;
 			enlace ??= enlaceCurator;
 			imagen ??= imagenCurator;
-			keywords2 ??= keywords;
 		}
 		else if (tipo == Tipo.Deseados)
 		{
@@ -528,17 +506,13 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "Subtitle", "Wishlist");
 			enlace ??= "https://" + dominio + "/wishlist/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.Filtro)
 		{
-			tituloKeywords ??= FiltroTituloKeywords(idsFiltro);
-
-			titulo ??= tituloKeywords.Titulo;
+			titulo ??= ConstruirTituloFiltro(idsFiltro);
 			descripcion ??= descripcionFiltro;
 			enlace ??= "https://" + dominio + "/filter/" + idsFiltro + "/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= tituloKeywords.Keywords;
 		}
 		else if (tipo == Tipo.GeforceNOW)
 		{
@@ -546,7 +520,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String8", "GeforceNOW");
 			enlace ??= "https://" + dominio + "/geforcenow/";
 			imagen ??= "https://" + dominio + "/streaming/geforcenow_logo.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.Gratis)
 		{
@@ -554,15 +527,13 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String11", "Free");
 			enlace ??= "https://" + dominio + "/free/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywords;
 		}
 		else if (tipo == Tipo.Juego)
 		{
-			titulo ??= JuegoTitulo(nombreJuego, drmsEnseñarJuego, gamePassJuego);
-			descripcion ??= descripcionJuego;
+			titulo ??= ConstruirTituloJuego(nombreJuego, drmsEnseñarJuego, gamePassJuego, precioBajoJsonJuego);
+			descripcion ??= ConstruirDescripcionJuego(nombreJuego, precioBajoJsonJuego, drmsEnseñarJuego);
 			enlace ??= "https://" + dominio + "/game/" + idJuego.ToString() + "/" + Herramientas.EnlaceAdaptador.Nombre(nombreJuego) + "/";
 			imagen ??= imagenJuego;
-			keywords2 ??= JuegoKeywords(categoriasJuego);
 		}
 		else if (tipo == Tipo.Minimos)
 		{
@@ -570,7 +541,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String22", "HistoricalLows");
 			enlace ??= "https://" + dominio + "/historical-lows/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.Noticia)
 		{
@@ -587,7 +557,6 @@
 			}
 
 			imagen ??= imagenNoticia;
-			keywords2 ??= keywords;
 		}
 		else if (tipo == Tipo.Patreon)
 		{
@@ -595,7 +564,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "Subtitle", "Patreon");
 			enlace ??= "https://" + dominio + "/patreon";
 			imagen ??= "https://" + dominio + "/logo/logoentradapatreon.webp";
-			keywords ??= "patreon, " + keywordsVacias;
 		}
 		else if (tipo == Tipo.Portada)
 		{
@@ -603,7 +571,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String15", "Index");
 			enlace ??= "https://" + dominio + "/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.Privacidad)
 		{
@@ -611,7 +578,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "Subtitle", "Privacy");
 			enlace ??= "https://" + dominio + "/privacy/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.Regiones)
 		{
@@ -619,7 +585,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String2", "Regions");
 			enlace ??= "https://" + dominio + "/regions/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.RSS)
 		{
@@ -627,7 +592,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "Subtitle", "RSS");
 			enlace ??= "https://" + dominio + "/rss/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.SteamDeck)
 		{
@@ -635,7 +599,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String8", "SteamDeck");
 			enlace ??= "https://" + dominio + "/steamdeck/";
 			imagen ??= "https://" + dominio + "/otros/steamdeck_logo.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.SteamMachine)
 		{
@@ -643,7 +606,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String8", "SteamMachine");
 			enlace ??= "https://" + dominio + "/steammachine/";
 			imagen ??= "https://" + dominio + "/otros/steammachine_logo.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.SteamFrame)
 		{
@@ -651,7 +613,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String8", "SteamFrame");
 			enlace ??= "https://" + dominio + "/steamframe/";
 			imagen ??= "https://" + dominio + "/otros/steamframe_logo.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.SteamOS)
 		{
@@ -659,7 +620,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String8", "SteamOS");
 			enlace ??= "https://" + dominio + "/steamos/";
 			imagen ??= "https://" + dominio + "/otros/steamos_logo.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.Streaming)
 		{
@@ -684,7 +644,6 @@
 			}
 
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywordsVacias;
 		}
 		else if (tipo == Tipo.Suscripciones)
 		{
@@ -709,7 +668,6 @@
 			}
 
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywords;
 		}
 		else if (tipo == Tipo.UltimasNoticias)
 		{
@@ -717,7 +675,6 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String4", "LastNews");
 			enlace ??= "https://" + dominio + "/last-news/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywords;
 		}
 		else if (tipo == Tipo.UltimosAñadidos)
 		{
@@ -725,48 +682,86 @@
 			descripcion ??= Herramientas.Idiomas.BuscarTexto(idioma, "String1", "LastAdded");
 			enlace ??= "https://" + dominio + "/last-added/";
 			imagen ??= "https://" + dominio + "/logo/logoentrada.webp";
-			keywords2 ??= keywords;
 		}
 
 		#region Encajar Titulo y Descripcion
 
+		// Limpieza segura de Título (sin amputar palabras clave)
 		if (string.IsNullOrEmpty(titulo) == false)
 		{
-			titulo = titulo.Replace(Strings.ChrW(34).ToString(), null);
-		}
+			titulo = JavaScriptEncoder.UnsafeRelaxedJsonEscaping.Encode(titulo);
 
-		if (titulo.Length > 56)
-		{
-			titulo = titulo.Substring(0, 56) + " ...";
-		}
-		else
-		{
-			if (titulo.Length < 39 && tipo != Tipo.Portada)
+			if (titulo.Length <= 43 && tipo != Tipo.Portada && titulo.Contains(" • pepe's deals") == false)
 			{
-				if (titulo.Contains(" • pepe's deals") == false)
-				{
-					titulo = titulo + " • pepe's deals";
-				}
+				titulo += " • pepe's deals";
 			}
 		}
-
+		// Limpieza y ajuste seguro de Meta Description (máx 155-160 caracteres)
 		if (string.IsNullOrEmpty(descripcion) == false)
 		{
-			descripcion = descripcion.Replace(Strings.ChrW(34).ToString(), null);
+			descripcion = JavaScriptEncoder.UnsafeRelaxedJsonEscaping.Encode(descripcion);
 
-			if (descripcion.Length > 156)
+			if (descripcion.Length > 155)
 			{
-				descripcion = descripcion.Substring(0, 156) + " ...";
+				int ultimoEspacio = descripcion.LastIndexOf(' ', 152);
+				descripcion = (ultimoEspacio > 0 ? descripcion.Substring(0, ultimoEspacio) : descripcion.Substring(0, 152)) + "...";
 			}
 		}
 
 		#endregion
 	}
 
-	private string JuegoTitulo(string nombre, List<Secciones.Juego.DRMEnseñar> drmsEnseñar, bool gamePass)
+	private string ConstruirTituloJuego(string nombre, List<Secciones.Juego.DRMEnseñar> drmsEnseñar, bool gamePass, string precioBajo)
 	{
-		string tituloJuego = nombre;
-		string tituloDRMs = string.Empty;
+		if (string.IsNullOrEmpty(nombre) == true)
+		{
+			return "Game Deals";
+		}
+		
+		var plataformas = new List<string>();
+
+		if (drmsEnseñar?.Count > 0)
+		{
+			foreach (var drm in drmsEnseñar)
+			{
+				if (!string.IsNullOrEmpty(drm.Mensaje) && (drm.DRM == Juegos.JuegoDRM.Steam || drm.DRM == Juegos.JuegoDRM.GOG))
+				{
+					string nombreDrm = Juegos.JuegoDRM2.DevolverDRM(drm.DRM);
+
+					if (plataformas.Contains(nombreDrm) == false)
+					{
+						plataformas.Add(nombreDrm);
+					}
+				}
+			}
+		}
+
+		if (gamePass == true)
+		{
+			plataformas.Add("PC Game Pass");
+		}
+
+		string bloquePlataformas = plataformas.Count > 0 ? $" ({string.Join(", ", plataformas)})" : "";
+		string bloquePrecio = !string.IsNullOrEmpty(precioBajo) ? $" - {precioBajo}€" : " Deals";
+
+		// Si el nombre + plataformas + precio es razonable, se incluye todo; si el nombre es eterno, se prioriza el precio
+		string candidato = $"{nombre}{bloquePlataformas}{bloquePrecio}";
+
+		if (candidato.Length > 62)
+		{
+			candidato = $"{nombre}{bloquePrecio}";
+		}
+		return candidato;
+	}
+
+	private string ConstruirDescripcionJuego(string nombre, string precioBajo, List<Secciones.Juego.DRMEnseñar> drmsEnseñar)
+	{
+		if (string.IsNullOrEmpty(nombre) == true)
+		{
+			return descripcionJuego;
+		}
+
+		var tiendas = new List<string>();
 
 		if (drmsEnseñar?.Count > 0)
 		{
@@ -774,189 +769,85 @@
 			{
 				if (string.IsNullOrEmpty(drm.Mensaje) == false)
 				{
-					if (drm.DRM == Juegos.JuegoDRM.Steam || drm.DRM == Juegos.JuegoDRM.GOG)
+					string nombreDrm = Juegos.JuegoDRM2.DevolverDRM(drm.DRM);
+
+					if (tiendas.Contains(nombreDrm) == false)
 					{
-						bool añadir = true;
-
-						if (string.IsNullOrEmpty(tituloDRMs) == false)
-						{
-							if (tituloDRMs.Contains(Juegos.JuegoDRM2.DevolverDRM(drm.DRM)) == true)
-							{
-								añadir = false;
-							}
-						}
-
-						if (añadir == true)
-						{
-							if (string.IsNullOrEmpty(tituloDRMs) == false)
-							{
-								tituloDRMs = tituloDRMs + ", ";
-							}
-
-							tituloDRMs = tituloDRMs + Juegos.JuegoDRM2.DevolverDRM(drm.DRM);
-						}
-					}
-				}
-			}
-		}
-		
-		if (gamePass == true)
-		{
-			if (string.IsNullOrEmpty(tituloDRMs) == false)
-			{
-				tituloDRMs = tituloDRMs + ", ";
-			}
-
-			tituloDRMs = tituloDRMs + "PC Game Pass";
-		}
-
-		if (string.IsNullOrEmpty(tituloDRMs) == false)
-		{
-			tituloDRMs = " (" + tituloDRMs + ")";
-			tituloJuego = tituloJuego + tituloDRMs;
-		}
-
-		return tituloJuego;
-	}
-
-	private string JuegoKeywords(List<string> categorias)
-	{
-		string keywords = null;
-
-		if (categorias?.Count > 0)
-		{
-			foreach (var categoria in categorias)
-			{
-				string cadenaCategoria = Herramientas.Idiomas.BuscarTexto("en", categoria, "Categories");
-
-				if (string.IsNullOrEmpty(keywords) == true)
-				{
-					keywords = cadenaCategoria;
-				}
-				else
-				{
-					keywords = keywords + ", " + cadenaCategoria;
-				}
-			}
-		}
-
-		if (string.IsNullOrEmpty(keywords) == false)
-		{
-			keywords = keywords + ", ";
-		}
-
-		keywords = keywords + keywordsVacias;
-
-		return keywords;
-	}
-
-	public class TituloKeywords
-	{
-		public string Titulo { get; set; }
-		public string Keywords { get; set; }
-	}
-
-	private TituloKeywords FiltroTituloKeywords(string idsFiltro)
-	{
-		TituloKeywords tituloKeywords = new TituloKeywords();
-		tituloKeywords.Titulo = Herramientas.Idiomas.BuscarTexto(idioma, "Title", "Filter");
-		tituloKeywords.Keywords = "Filter";
-
-		if (string.IsNullOrEmpty(idsFiltro) == false)
-		{
-			string[] ids2 = idsFiltro.Split(',');
-
-			if (ids2.Length > 0)
-			{
-				foreach (string id in ids2)
-				{
-					if (string.IsNullOrEmpty(id) == false)
-					{
-						if (id.ToLower().Contains("t") == true)
-						{
-							string cadena = id.Replace("t", null);
-
-							if (tituloKeywords.Titulo.Contains("•") == false)
-							{
-								tituloKeywords.Titulo = tituloKeywords.Titulo + " • " + Herramientas.Idiomas.BuscarTexto(idioma, cadena, "Tags");
-							}
-							else
-							{
-								tituloKeywords.Titulo = tituloKeywords.Titulo + ", " + Herramientas.Idiomas.BuscarTexto(idioma, cadena, "Tags");
-							}
-
-							tituloKeywords.Keywords = tituloKeywords.Keywords + ", " + Herramientas.Idiomas.BuscarTexto(idioma, cadena, "Tags");
-						}
-
-						if (id.ToLower().Contains("c") == true)
-						{
-							string cadena = id.Replace("c", null);
-
-							if (tituloKeywords.Titulo.Contains("•") == false)
-							{
-								tituloKeywords.Titulo = tituloKeywords.Titulo + " • " + Herramientas.Idiomas.BuscarTexto(idioma, cadena, "Categories");
-							}
-							else
-							{
-								tituloKeywords.Titulo = tituloKeywords.Titulo + ", " + Herramientas.Idiomas.BuscarTexto(idioma, cadena, "Categories");
-							}
-
-							tituloKeywords.Keywords = tituloKeywords.Keywords + ", " + Herramientas.Idiomas.BuscarTexto(idioma, cadena, "Categories");
-						}
-
-						if (id.ToLower().Contains("s") == true)
-						{
-							string cadena = id.Replace("s", null);
-
-							if (tituloKeywords.Titulo.Contains("•") == false)
-							{
-								tituloKeywords.Titulo = tituloKeywords.Titulo + " • " + Herramientas.Idiomas.BuscarTexto(idioma, "System" + cadena, "Filter");
-							}
-							else
-							{
-								tituloKeywords.Titulo = tituloKeywords.Titulo + ", " + Herramientas.Idiomas.BuscarTexto(idioma, "System" + cadena, "Filter");
-							}
-
-							tituloKeywords.Keywords = tituloKeywords.Keywords + ", " + Herramientas.Idiomas.BuscarTexto(idioma, "System" + cadena, "Filter");
-						}
-
-						if (id.ToLower().Contains("i") == true)
-						{
-							string cadena = id.Replace("i", null);
-
-							if (tituloKeywords.Titulo.Contains("•") == false)
-							{
-								tituloKeywords.Titulo = tituloKeywords.Titulo + " • " + Herramientas.Idiomas.BuscarTexto(idioma, "Type" + cadena, "Filter");
-							}
-							else
-							{
-								tituloKeywords.Titulo = tituloKeywords.Titulo + ", " + Herramientas.Idiomas.BuscarTexto(idioma, "Type" + cadena, "Filter");
-							}
-
-							tituloKeywords.Keywords = tituloKeywords.Keywords + ", " + Herramientas.Idiomas.BuscarTexto(idioma, "Type" + cadena, "Filter");
-						}
-
-						if (id.ToLower().Contains("d") == true)
-						{
-							string cadena = id.Replace("d", null);
-
-							if (tituloKeywords.Titulo.Contains("•") == false)
-							{
-								tituloKeywords.Titulo = tituloKeywords.Titulo + " • " + Herramientas.Idiomas.BuscarTexto(idioma, "Deck" + cadena, "Filter");
-							}
-							else
-							{
-								tituloKeywords.Titulo = tituloKeywords.Titulo + ", " + Herramientas.Idiomas.BuscarTexto(idioma, "Deck" + cadena, "Filter");
-							}
-
-							tituloKeywords.Keywords = tituloKeywords.Keywords + ", " + Herramientas.Idiomas.BuscarTexto(idioma, "Deck" + cadena, "Filter");
-						}
+						tiendas.Add(nombreDrm);
 					}
 				}
 			}
 		}
 
-		return tituloKeywords;
+		string textoTiendas = tiendas.Count > 0 ? string.Join(", ", tiendas) : "official stores";
+		string textoPrecio = !string.IsNullOrEmpty(precioBajo) ? $" Lowest price: {precioBajo}€." : "";
+
+		return $"Compare {nombre} prices across {textoTiendas}.{textoPrecio} Track historical lows, bundles, and deals on pepe's deals.";
 	}
 
+	private string ConstruirTituloFiltro(string idsFiltro)
+	{
+		string tituloBase = Herramientas.Idiomas.BuscarTexto(idioma, "Title", "Filter");
+
+		if (string.IsNullOrEmpty(idsFiltro) == true)
+		{
+			return tituloBase;
+		}
+
+		var partes = new List<string>();
+
+		foreach (string id in idsFiltro.Split(',', StringSplitOptions.RemoveEmptyEntries))
+		{
+			string idLower = id.ToLower();
+			string texto = null;
+
+			if (idLower.Contains('t') == true)
+			{
+				texto = Herramientas.Idiomas.BuscarTexto(idioma, idLower.Replace("t", ""), "Tags");
+			}
+			else if (idLower.Contains('c') == true)
+			{
+				texto = Herramientas.Idiomas.BuscarTexto(idioma, idLower.Replace("c", ""), "Categories");
+			}
+			else if (idLower.Contains('s') == true)
+			{
+				texto = Herramientas.Idiomas.BuscarTexto(idioma, "System" + idLower.Replace("s", ""), "Filter");
+			}
+			else if (idLower.Contains('i') == true)
+			{
+				texto = Herramientas.Idiomas.BuscarTexto(idioma, "Type" + idLower.Replace("i", ""), "Filter");
+			}
+			else if (idLower.Contains('d') == true)
+			{
+				texto = Herramientas.Idiomas.BuscarTexto(idioma, "Deck" + idLower.Replace("d", ""), "Filter");
+			}
+
+			if (string.IsNullOrEmpty(texto) == false)
+			{
+				partes.Add(texto);
+			}
+		}
+
+		return partes.Count > 0 ? $"{tituloBase} • {string.Join(", ", partes)}" : tituloBase;
+	}
+
+	private static string LimpiarParaJson(string texto)
+	{
+		if (string.IsNullOrEmpty(texto) == true)
+		{
+			return string.Empty;
+		}
+	
+		return JavaScriptEncoder.UnsafeRelaxedJsonEscaping.Encode(texto.Trim());
+	}
+
+	private static string NormalizarDecimalJson(string valor)
+	{
+		if (string.IsNullOrEmpty(valor) == true)
+		{
+			return string.Empty;
+		}
+
+		return valor.Replace(",", ".").Trim();
+	}
 }

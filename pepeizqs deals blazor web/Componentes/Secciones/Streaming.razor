@@ -12,11 +12,11 @@
 
 @if (streamingSeleccionado != Streaming2.StreamingTipo.Desconocido)
 {
-    <Titulo tipo="@Titulo.Tipo.Streaming" idioma="@idioma" dominio="@dominio" tituloStreaming="@Streaming2.StreamingCargar.DevolverStreaming(streamingSeleccionado).Nombre" enlaceStreaming="@Herramientas.EnlaceAdaptador.Nombre(streamingSeleccionado.ToString().ToLower())" />
+    <TituloySEO tipo="@TituloySEO.Tipo.Streaming" idioma="@idioma" dominio="@dominio" tituloStreaming="@Streaming2.StreamingCargar.DevolverStreaming(streamingSeleccionado).Nombre" enlaceStreaming="@Herramientas.EnlaceAdaptador.Nombre(streamingSeleccionado.ToString().ToLower())" />
 }
 else
 {
-    <Titulo tipo="@Titulo.Tipo.Streaming" idioma="@idioma" dominio="@dominio" />
+    <TituloySEO tipo="@TituloySEO.Tipo.Streaming" idioma="@idioma" dominio="@dominio" />
 }
 
 <div style="display: flex; align-items: center; justify-content: center; margin-top: 40px; transition: transform 0.3s ease, opacity 0.3s ease; flex-wrap: wrap;">

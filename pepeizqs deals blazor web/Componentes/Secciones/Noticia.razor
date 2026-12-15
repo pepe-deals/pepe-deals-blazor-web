@@ -63,23 +63,6 @@
 		descripcion = Herramientas.Idiomas.BuscarTexto(idioma, "String13", "News");
 	}
 
-	string keywords = "news";
-
-	if (string.IsNullOrEmpty(titulo) == false)
-	{
-		string[] keywordsEnBruto = Herramientas.Buscador.LimpiarNombre(titulo, false).Split(' ');
-		List<string> keywordsLista = new List<string>();
-		keywordsLista.AddRange(keywordsEnBruto);
-
-		foreach (string keyword in keywordsLista)
-		{
-			if (keyword.Length > 3)
-			{
-				keywords = keywords + ", " + keyword;
-			}
-		}
-	}
-
 	string contenidoJson = @"{
         ""@context"": ""https://schema.org"",
 		""@type"": ""NewsArticle"",
@@ -99,8 +82,8 @@
 	contenidoJson = contenidoJson.Replace("@fecha", noticia.FechaEmpieza.ToString("yyyy-MM-ddTHH:mm:ss"));
 	contenidoJson = contenidoJson.Replace("@descripcion", descripcionJson);
 
-	<Titulo @key="@noticia.Id" tipo="@Titulo.Tipo.Noticia" idioma="@idioma" dominio="@dominio" tituloNoticia="@titulo" descripcionNoticia="@descripcion"
-			enlaceEnNoticia="@enlaceIngles" enlaceEsNoticia="@enlaceEspañol" keywords="@keywords" contenidoJsonNoticia="@contenidoJson"/>
+	<TituloySEO @key="@noticia.Id" tipo="@TituloySEO.Tipo.Noticia" idioma="@idioma" dominio="@dominio" tituloNoticia="@titulo" descripcionNoticia="@descripcion"
+			enlaceEnNoticia="@enlaceIngles" enlaceEsNoticia="@enlaceEspañol" contenidoJsonNoticia="@contenidoJson"/>
 }
 
 @if (enseñarAlerta == true)
