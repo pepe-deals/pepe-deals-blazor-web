@@ -166,7 +166,7 @@ namespace BaseDatos.Plataformas
 			}
 		}
 
-		public static async Task Battlenet(List<Herramientas.Extension.AmazonLibreriaJuego> juegos)
+		public static async Task Battlenet(List<Herramientas.Extension.BattlenetLibreriaJuego> juegos)
 		{
 			try
 			{

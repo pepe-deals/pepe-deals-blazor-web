@@ -15,7 +15,7 @@ namespace APIs.GreenManGaming
                 Tienda = "Green Man Gaming",
                 ImagenTienda = "/imagenes/bundles/gmg_300x80.webp",
                 ImagenIcono = "/imagenes/bundles/gmg_icono.webp",
-                EnlaceBase = "greenmangamingbundles.com",
+                EnlaceBase = "bundles.greenmangaming.com",
                 Pick = false,
                 Twitter = "GreenManGaming"
             };
@@ -60,7 +60,7 @@ namespace APIs.GreenManGaming
 
 		public static async Task<Bundles2.Bundle> ExtraerDatos(Bundles2.Bundle bundle)
         {
-            if (bundle.Enlace != "https://www.greenmangamingbundles.com/")
+            if (bundle.Enlace != "https://bundles.greenmangaming.com/")
             {
 				string html = await Decompiladores.Estandar(bundle.Enlace);
 
@@ -73,6 +73,7 @@ namespace APIs.GreenManGaming
 
                         string titulo = temp1.Substring(0, temp1.IndexOf("</title>")).Trim();
                         titulo = titulo.Replace("| Green Man Gaming Bundles", null);
+                        titulo = titulo.Replace("| Green Man Gaming", null);
                         titulo = titulo.Trim();
 
 						bundle.Nombre = WebUtility.HtmlDecode(titulo);

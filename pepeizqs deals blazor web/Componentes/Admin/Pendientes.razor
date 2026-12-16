@@ -1039,6 +1039,11 @@
                 await BaseDatos.Pendientes.Actualizar.PlataformaEA(enlace, int.Parse(idsPendiente));
             }
 
+            if (idPlataformaPendiente.ToLower() == "battlenet")
+            {
+                await BaseDatos.Pendientes.Actualizar.PlataformaBattlenet(enlace, int.Parse(idsPendiente));
+            }
+
             foreach (var pendiente in pendientesPlataformas)
             {
                 if (pendiente.Plataforma.Id.ToString() == idPlataformaPendiente)

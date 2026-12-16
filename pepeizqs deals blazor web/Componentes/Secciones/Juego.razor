@@ -734,7 +734,7 @@
                                         {
                                             string mensaje = string.Empty;
 
-                                            if (drm.Id == JuegoDRM.Steam || drm.Id == JuegoDRM.GOG || drm.Id == JuegoDRM.Amazon || drm.Id == JuegoDRM.Epic || drm.Id == JuegoDRM.Ubisoft || drm.Id == JuegoDRM.EA)
+                                            if (drm.Id == JuegoDRM.Steam || drm.Id == JuegoDRM.GOG || drm.Id == JuegoDRM.Amazon || drm.Id == JuegoDRM.Epic || drm.Id == JuegoDRM.Ubisoft || drm.Id == JuegoDRM.EA || drm.Id == JuegoDRM.BattleNet)
                                             {
                                                 if (juego.Tipo == Juegos.JuegoTipo.Game)
                                                 {
@@ -4741,6 +4741,23 @@
                             juegosEa.ForEach(x => {if (x == juego.ExeEA) {
                                     JuegoTieneDesea nuevoJuegoUsuario = new JuegoTieneDesea();
                                     nuevoJuegoUsuario.DRM = JuegoDRM.EA;
+                                    nuevoJuegoUsuario.Tiene = true;
+
+                                    usuarioTieneDesea2.Add(nuevoJuegoUsuario);
+                                    usuarioTieneDRM = true;
+                                }});
+                        }
+                    }
+
+                    if (drm.Id == JuegoDRM.BattleNet && string.IsNullOrEmpty(juego.IdBattlenet) == false && juego.Tipo == JuegoTipo.Game)
+                    {
+                        List<string> juegosBattlenet = juegosUsuario.Battlenet;
+
+                        if (juegosBattlenet?.Count > 0)
+                        {
+                            juegosBattlenet.ForEach(x => {if (x == juego.IdBattlenet) {
+                                    JuegoTieneDesea nuevoJuegoUsuario = new JuegoTieneDesea();
+                                    nuevoJuegoUsuario.DRM = JuegoDRM.BattleNet;
                                     nuevoJuegoUsuario.Tiene = true;
 
                                     usuarioTieneDesea2.Add(nuevoJuegoUsuario);

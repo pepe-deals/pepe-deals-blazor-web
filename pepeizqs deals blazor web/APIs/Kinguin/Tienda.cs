@@ -128,7 +128,9 @@ namespace APIs.Kinguin
 							resultado.Nombre.ToLower().Contains("eu (without ch) steam cd key") == true ||
 							resultado.Nombre.ToLower().Contains("eu v2 pc steam cd key") == true ||
 							resultado.Nombre.ToLower().Contains("eu v2 steam cd key") == true ||
-							resultado.Nombre.ToLower().Contains("emea/us pc steam cd key") == true))
+							resultado.Nombre.ToLower().Contains("emea/us pc steam cd key") == true ||
+							resultado.Nombre.ToLower().Contains("european union + uk pc steam cd key") == true ||
+							resultado.Nombre.ToLower().Contains("european union + uk steam cd key") == true))
 						{
 							drmJuego = JuegoDRM.Steam;
 						}
@@ -334,7 +336,9 @@ namespace APIs.Kinguin
 							"ncsa pc steam cd key",
 							"ncsa steam cd key",
 							"ua pc steam cd key",
-							"ua steam cd key"
+							"ua steam cd key",
+							"oceania pc steam cd key",
+							"oceania steam cd key"
 						};
 
 						string nombreMinusculas = resultado.Nombre.ToLower();
@@ -383,6 +387,8 @@ namespace APIs.Kinguin
 								nombre = nombre.Replace("NA/ANZ PC Steam CD Key", null);
 								nombre = nombre.Replace("RoW Steam CD Key", null);
 								nombre = nombre.Replace("RoW PC Steam CD Key", null);
+								nombre = nombre.Replace("RoW v2 Steam CD Key", null);
+								nombre = nombre.Replace("RoW v2 PC Steam CD Key", null);
 								nombre = nombre.Replace("PC Steam CD Key", null);
 								nombre = nombre.Replace("Steam CD Key", null);
 								nombre = nombre.Replace("Steam CD key", null);
@@ -390,6 +396,7 @@ namespace APIs.Kinguin
 								nombre = nombre.Replace("Pre-Order Bonus", null);
 								nombre = nombre.Replace("PRE-ORDER", null);
 								nombre = nombre.Replace("Day One Edition", null);
+								nombre = nombre.Replace("+ Pre-order Bonus", null);
 								nombre = nombre.Trim();
 
 								string enlaceJuego = LimpiarEnlace(resultado.Url);

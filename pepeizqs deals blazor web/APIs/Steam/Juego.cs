@@ -4,6 +4,8 @@
 #nullable disable
 
 using Herramientas;
+using Juegos;
+using System.Reactive;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -53,20 +55,24 @@ namespace APIs.Steam
 						if (juegoApi.Visible == true)
 						{
 							string nombre = string.Empty;
-							Juegos.JuegoTipo tipo = Juegos.JuegoTipo.Game;
-							Juegos.JuegoCaracteristicas caracteristicas = new Juegos.JuegoCaracteristicas();
-							Juegos.JuegoImagenes imagenes = new Juegos.JuegoImagenes();
-							Juegos.JuegoMedia media = new Juegos.JuegoMedia();
-							Juegos.JuegoAnalisis reseñas = new Juegos.JuegoAnalisis();
+							JuegoTipo tipo = JuegoTipo.Game;
+							JuegoCaracteristicas caracteristicas = new JuegoCaracteristicas();
+							JuegoImagenes imagenes = new JuegoImagenes();
+							JuegoMedia media = new JuegoMedia();
+							JuegoAnalisis reseñas = new JuegoAnalisis();
 							List<string> categorias = new List<string>();
 							List<string> etiquetas = new List<string>();
-							Juegos.JuegoDeck deck = Juegos.JuegoDeck.Desconocido;
-							Juegos.JuegoSteamOS steamOS = Juegos.JuegoSteamOS.Desconocido;
-							Juegos.JuegoSteamFrame steamFrame = Juegos.JuegoSteamFrame.Desconocido;
-							Juegos.JuegoSteamMachine steamMachine = Juegos.JuegoSteamMachine.Desconocido;
+							JuegoDeck deck = JuegoDeck.Desconocido;
+							List<JuegoDeckToken> steamDeckTokens = new List<JuegoDeckToken>();
+							JuegoSteamOS steamOS = JuegoSteamOS.Desconocido;
+							List<JuegoDeckToken> steamosTokens = new List<JuegoDeckToken>();
+							JuegoSteamFrame steamFrame = JuegoSteamFrame.Desconocido;
+							List<JuegoDeckToken> steamFrameTokens = new List<JuegoDeckToken>();
+							JuegoSteamMachine steamMachine = JuegoSteamMachine.Desconocido;
+							List<JuegoDeckToken> steamMachineTokens = new List<JuegoDeckToken>();
 							bool freeToPlay = false;
-							List<Juegos.JuegoIdioma> idiomas = new List<Juegos.JuegoIdioma>();
-							Juegos.JuegoPrecio precio = null;
+							List<JuegoIdioma> idiomas = new List<JuegoIdioma>();
+							JuegoPrecio precio = null;
 							int idMaestro = 0;
 							bool delistado = false;
 
@@ -340,22 +346,98 @@ namespace APIs.Steam
 
 								if (juegoApi.Plataformas.Deck > 0)
 								{
-									deck = (Juegos.JuegoDeck)juegoApi.Plataformas.Deck;
+									deck = (JuegoDeck)juegoApi.Plataformas.Deck;
+
+									if (juegoApi?.Extra?.HardwareCompatibilidad?.SteamDeck?.Count > 0)
+									{
+										List<JuegoDeckToken> tokens = new List<JuegoDeckToken>();
+
+										foreach (var token in juegoApi?.Extra?.HardwareCompatibilidad?.SteamDeck)
+										{
+											if (string.IsNullOrEmpty(token.Token) == false)
+											{
+												JuegoDeckToken nuevoToken = new JuegoDeckToken();
+												nuevoToken.Tipo = int.Parse(token.Tipo.ToString());
+												nuevoToken.Mensaje = token.Token;
+
+												tokens.Add(nuevoToken);
+											}
+										}
+
+										steamDeckTokens = tokens;
+									}
 								}
 
 								if (juegoApi.Plataformas.SteamOS > 0)
 								{
-									steamOS = (Juegos.JuegoSteamOS)juegoApi.Plataformas.SteamOS;
+									steamOS = (JuegoSteamOS)juegoApi.Plataformas.SteamOS;
+
+									if (juegoApi?.Extra?.HardwareCompatibilidad?.SteamOS?.Count > 0)
+									{
+										List<JuegoDeckToken> tokens = new List<JuegoDeckToken>();
+
+										foreach (var token in juegoApi?.Extra?.HardwareCompatibilidad?.SteamOS)
+										{
+											if (string.IsNullOrEmpty(token.Token) == false)
+											{
+												JuegoDeckToken nuevoToken = new JuegoDeckToken();
+												nuevoToken.Tipo = int.Parse(token.Tipo.ToString());
+												nuevoToken.Mensaje = token.Token;
+
+												tokens.Add(nuevoToken);
+											}
+										}
+
+										steamosTokens = tokens;
+									}
 								}
 
 								if (juegoApi.Plataformas.SteamFrame > 0)
 								{
-									steamFrame = (Juegos.JuegoSteamFrame)juegoApi.Plataformas.SteamFrame;
+									steamFrame = (JuegoSteamFrame)juegoApi.Plataformas.SteamFrame;
+
+									if (juegoApi?.Extra?.HardwareCompatibilidad?.SteamFrame?.Count > 0)
+									{
+										List<JuegoDeckToken> tokens = new List<JuegoDeckToken>();
+
+										foreach (var token in juegoApi?.Extra?.HardwareCompatibilidad?.SteamFrame)
+										{
+											if (string.IsNullOrEmpty(token.Token) == false)
+											{
+												JuegoDeckToken nuevoToken = new JuegoDeckToken();
+												nuevoToken.Tipo = int.Parse(token.Tipo.ToString());
+												nuevoToken.Mensaje = token.Token;
+
+												tokens.Add(nuevoToken);
+											}
+										}
+
+										steamFrameTokens = tokens;
+									}
 								}
 
 								if (juegoApi.Plataformas.SteamMachine > 0)
 								{
-									steamMachine = (Juegos.JuegoSteamMachine)juegoApi.Plataformas.SteamMachine;
+									steamMachine = (JuegoSteamMachine)juegoApi.Plataformas.SteamMachine;
+
+									if (juegoApi?.Extra?.HardwareCompatibilidad?.SteamMachine?.Count > 0)
+									{
+										List<JuegoDeckToken> tokens = new List<JuegoDeckToken>();
+
+										foreach (var token in juegoApi?.Extra?.HardwareCompatibilidad?.SteamMachine)
+										{
+											if (string.IsNullOrEmpty(token.Token) == false)
+											{
+												JuegoDeckToken nuevoToken = new JuegoDeckToken();
+												nuevoToken.Tipo = int.Parse(token.Tipo.ToString());
+												nuevoToken.Mensaje = token.Token;
+
+												tokens.Add(nuevoToken);
+											}
+										}
+
+										steamMachineTokens = tokens;
+									}
 								}
 
 								if (juegoApi.Plataformas.RV != null)
@@ -704,9 +786,21 @@ namespace APIs.Steam
 							else
 							{
 								juego.Deck = deck;
+								juego.DeckTokens = steamDeckTokens;
+
 								juego.SteamOS = steamOS;
+								juego.SteamOSTokens = steamosTokens;
+
 								juego.SteamFrame = steamFrame;
+								juego.SteamFrameTokens = steamFrameTokens;
+
 								juego.SteamMachine = steamMachine;
+								juego.SteamMachineTokens = steamMachineTokens;
+
+								if (juegoApi?.Extra?.UltimaActualizacion > 0)
+								{
+									juego.UltimaActualizacionSteam = DateTimeOffset.FromUnixTimeSeconds(juegoApi.Extra.UltimaActualizacion).UtcDateTime;
+								}
 							}
 
 							if (categorias.Count > 0)
@@ -736,54 +830,6 @@ namespace APIs.Steam
 				}
 			}
 
-			return null;
-		}
-
-        public static async Task<SteamDeckAPI> CargarDatosDeck(int juegoId, int steamId)
-		{
-			bool sePuedeBuscar = true;
-
-			DateTime? fecha = await BaseDatos.Admin.Buscar.Fecha("steamapi");
-
-			if (fecha != null)
-			{
-				if (fecha.Value.AddDays(3) > DateTime.Now)
-				{
-					sePuedeBuscar = false;
-				}
-			}
-
-			if (sePuedeBuscar == false)
-			{
-				return null;
-			}
-
-			string id = steamId.ToString();
-
-			if (string.IsNullOrEmpty(id) == false)
-			{
-				string html = await Decompiladores.Estandar("https://store.steampowered.com/saleaction/ajaxgetdeckappcompatibilityreport?nAppID=" + id + "&l=english&cc=en");
-			
-				if (string.IsNullOrEmpty(html) == false)
-				{
-					SteamDeckAPI api = null;
-						
-					try
-					{
-						api = JsonSerializer.Deserialize<SteamDeckAPI>(html);
-					}
-					catch (Exception ex)
-					{
-						BaseDatos.Errores.Insertar.Mensaje("Deck API " + juegoId.ToString(), ex);
-					}
-					
-					if (api != null)
-					{
-						return api;
-					}
-				}
-			}	
-				
 			return null;
 		}
 
@@ -1431,6 +1477,12 @@ namespace APIs.Steam
 
 		[JsonPropertyName("content_survey_ai_notes")]
 		public string IA { get; set; }
+
+		[JsonPropertyName("hardware_compatibility")]
+		public SteamJuegoAPI2Hardware HardwareCompatibilidad { get; set; }
+
+		[JsonPropertyName("public_branch_time_updated")]
+		public int UltimaActualizacion { get; set; }
 	}
 
 	public class SteamJuegoAPI2JuegoExtraAntichetos
@@ -1442,47 +1494,22 @@ namespace APIs.Steam
 		public string Nombre { get; set; }
 	}
 
-	#endregion
-
-	#region Clases Deck
-
-	public class SteamDeckAPI
+	public class SteamJuegoAPI2Hardware
 	{
-		[JsonPropertyName("results")]
-		public SteamDeckAPIResultado Datos { get; set; }
+		[JsonPropertyName("steam_deck_tests")]
+		public List<SteamJuegoAPI2HardwareToken> SteamDeck { get; set; }
+
+		[JsonPropertyName("steam_os_tests")]
+		public List<SteamJuegoAPI2HardwareToken> SteamOS { get; set; }
+
+		[JsonPropertyName("steam_machine_tests")]
+		public List<SteamJuegoAPI2HardwareToken> SteamMachine { get; set; }
+
+		[JsonPropertyName("steam_frame_tests")]
+		public List<SteamJuegoAPI2HardwareToken> SteamFrame { get; set; }
 	}
 
-	public class SteamDeckAPIResultado
-	{
-		[JsonPropertyName("appid")]
-		public object Id { get; set; }
-
-		[JsonPropertyName("resolved_category")]
-		public object Resultado { get; set; }
-
-		[JsonPropertyName("resolved_items")]
-		public List<SteamDeckAPIToken> Tokens { get; set; }
-
-		[JsonPropertyName("steamos_resolved_category")]
-		public object SteamOSResultado { get; set; }
-
-		[JsonPropertyName("steamos_resolved_items")]
-		public List<SteamDeckAPIToken> SteamOSTokens { get; set; }
-
-		[JsonPropertyName("machine_resolved_category")]
-		public object SteamMachineResultado { get; set; }
-
-		[JsonPropertyName("machine_resolved_items")]
-		public List<SteamDeckAPIToken> SteamMachineTokens { get; set; }
-
-		[JsonPropertyName("frame_resolved_category")]
-		public object SteamFrameResultado { get; set; }
-
-		[JsonPropertyName("frame_resolved_items")]
-		public List<SteamDeckAPIToken> SteamFrameTokens { get; set; }
-	}
-
-	public class SteamDeckAPIToken
+	public class SteamJuegoAPI2HardwareToken
 	{
 		[JsonPropertyName("display_type")]
 		public object Tipo { get; set; }

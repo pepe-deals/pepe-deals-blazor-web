@@ -480,15 +480,6 @@
 								</button>
 
 								<label>@Herramientas.Calculadora.DiferenciaTiempo(juego.FechaSteamAPIComprobacion, "es")</label>
-
-								@if (juego.Tipo == JuegoTipo.Game)
-								{
-									<button @onclick="(async () => await ActualizarDeckSteamApi())" class="boton-pequeño" style="padding: 10px 15px; width: fit-content;">
-										Actualizar Deck
-									</button>
-
-									<label>@Herramientas.Calculadora.DiferenciaTiempo(juego.DeckComprobacion, "es")</label>
-								}
 							</div>
 						}
 					</div>
@@ -1316,6 +1307,8 @@
 			try
 			{
 				await BaseDatos.Juegos.Actualizar.Media(nuevoJuego, juego);
+
+				juego.FechaSteamAPIComprobacion = DateTime.Now;
 			}
 			catch (Exception ex)
 			{
@@ -1323,113 +1316,6 @@
 			}
 
 			await InvokeAsync(StateHasChanged);
-		}
-	}
-
-	private async Task ActualizarDeckSteamApi()
-	{
-		APIs.Steam.SteamDeckAPI deckAPI = await APIs.Steam.Juego.CargarDatosDeck(juego.Id, juego.IdSteam);
-		bool vacio = true;
-
-		if (deckAPI?.Datos?.Resultado != null)
-		{
-			juego.Deck = (JuegoDeck)int.Parse(deckAPI.Datos.Resultado.ToString());
-			juego.DeckComprobacion = DateTime.Now;
-
-			if (deckAPI?.Datos?.Tokens?.Count > 0)
-			{
-				List<JuegoDeckToken> tokens = new List<JuegoDeckToken>();
-
-				foreach (var token in deckAPI.Datos.Tokens)
-				{
-					if (string.IsNullOrEmpty(token.Token) == false)
-					{
-						JuegoDeckToken nuevoToken = new JuegoDeckToken();
-						nuevoToken.Tipo = int.Parse(token.Tipo.ToString());
-						nuevoToken.Mensaje = token.Token;
-
-						tokens.Add(nuevoToken);
-					}
-				}
-
-				juego.DeckTokens = tokens;
-			}
-
-			juego.SteamOS = (JuegoSteamOS)int.Parse(deckAPI.Datos.SteamOSResultado.ToString());
-
-			if (deckAPI.Datos.SteamOSTokens?.Count > 0)
-			{
-				List<JuegoDeckToken> tokens = new List<JuegoDeckToken>();
-
-				foreach (var token in deckAPI.Datos.SteamOSTokens)
-				{
-					if (string.IsNullOrEmpty(token.Token) == false)
-					{
-						JuegoDeckToken nuevoToken = new JuegoDeckToken();
-						nuevoToken.Tipo = int.Parse(token.Tipo.ToString());
-						nuevoToken.Mensaje = token.Token;
-
-						tokens.Add(nuevoToken);
-					}
-				}
-
-				juego.SteamOSTokens = tokens;
-			}
-
-			if (deckAPI.Datos.SteamFrameResultado != null)
-			{
-				juego.SteamFrame = (JuegoSteamFrame)int.Parse(deckAPI.Datos.SteamFrameResultado?.ToString());
-
-				if (deckAPI.Datos.SteamFrameTokens?.Count > 0)
-				{
-					List<JuegoDeckToken> tokens = new List<JuegoDeckToken>();
-
-					foreach (var token in deckAPI.Datos.SteamFrameTokens)
-					{
-						if (string.IsNullOrEmpty(token.Token) == false)
-						{
-							JuegoDeckToken nuevoToken = new JuegoDeckToken();
-							nuevoToken.Tipo = int.Parse(token.Tipo.ToString());
-							nuevoToken.Mensaje = token.Token;
-							tokens.Add(nuevoToken);
-						}
-					}
-
-					juego.SteamFrameTokens = tokens;
-				}
-			}
-
-			if (deckAPI.Datos.SteamMachineResultado != null)
-			{
-				juego.SteamMachine = (JuegoSteamMachine)int.Parse(deckAPI.Datos.SteamMachineResultado?.ToString());
-
-				if (deckAPI.Datos.SteamMachineTokens?.Count > 0)
-				{
-					List<JuegoDeckToken> tokens = new List<JuegoDeckToken>();
-
-					foreach (var token in deckAPI.Datos.SteamMachineTokens)
-					{
-						if (string.IsNullOrEmpty(token.Token) == false)
-						{
-							JuegoDeckToken nuevoToken = new JuegoDeckToken();
-							nuevoToken.Tipo = int.Parse(token.Tipo.ToString());
-							nuevoToken.Mensaje = token.Token;
-							tokens.Add(nuevoToken);
-						}
-					}
-
-					juego.SteamMachineTokens = tokens;
-				}
-			}
-			
-			vacio = false;
-			await global::BaseDatos.Juegos.Actualizar.Deck(juego);
-		}
-
-		if (vacio == true)
-		{
-			juego.DeckComprobacion = DateTime.Now;
-			await global::BaseDatos.Juegos.Actualizar.DeckVacio(juego);
 		}
 	}
 

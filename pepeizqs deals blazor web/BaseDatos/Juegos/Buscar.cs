@@ -1217,6 +1217,10 @@ END DESC";
 			{
 				campo = "exeEA";
 			}
+			else if (drm == JuegoDRM.BattleNet)
+			{
+				campo = "idBattlenet";
+			}
 
 			if (string.IsNullOrEmpty(campo) == false)
 			{
@@ -1561,7 +1565,7 @@ END DESC";
 			string busquedaJuegos = $@"SELECT TOP (@cantidadJuegos) 
 				j.id, j.nombre, j.imagenes, j.{precioMinimosHistoricos}, j.{precioActualesTiendas}, {noOficialesSelect} {marketplacesSelect}
 				j.tipo, j.analisis, j.idSteam, j.idGog, j.idAmazon,
-				j.exeEpic, j.exeUbisoft, j.freeToPlay,
+				j.exeEpic, j.exeUbisoft, j.exeEA, j.idBattlenet, j.freeToPlay,
 				(
 					SELECT b.id, b.bundleTipo
 					FROM bundles b
@@ -1598,7 +1602,7 @@ END DESC";
 									{noOficialesSelectNull} {marketplacesSelectNull}
                                     5 AS tipo, NULL AS analisis, 
                                     NULL AS idSteam, NULL AS idGog, NULL AS idAmazon,
-                                    c.slug AS exeEpic, NULL AS exeUbisoft, NULL AS freeToPlay,
+                                    c.slug AS exeEpic, NULL AS exeUbisoft, NULL as exeEA, NULL AS idBattlenet, NULL AS freeToPlay,
                                     NULL AS BundlesActuales,
                                     NULL AS GratisActuales,
                                     NULL AS SuscripcionesActuales
@@ -1613,7 +1617,7 @@ END DESC";
 									{noOficialesSelectNull} {marketplacesSelectNull}
                                     2 AS tipo, NULL AS analisis, 
                                     b.bundleTipo AS idSteam, NULL AS idGog, NULL AS idAmazon,
-                                    NULL AS exeEpic, NULL AS exeUbisoft, NULL AS freeToPlay,
+                                    NULL AS exeEpic, NULL AS exeUbisoft, NULL as exeEA, NULL AS idBattlenet, NULL AS freeToPlay,
                                     NULL AS BundlesActuales,
                                     NULL AS GratisActuales,
                                     NULL AS SuscripcionesActuales
@@ -2847,7 +2851,7 @@ END DESC";
 			return 0;
 		}
 
-		public static async Task<List<Juego>> Filtro(bool noOficial, TiendaRegion region, List<string> ids, int posicion = 0)
+		public static async Task<List<Juego>> Filtro(bool noOficial, bool marketplace, TiendaRegion region, List<string> ids, int posicion = 0)
 		{
 			List<string> etiquetas = new List<string>();
 			List<string> categorias = new List<string>();
@@ -3047,6 +3051,11 @@ END DESC";
 				{
 					columnasPrecio += ", j.preciosHistoricosNoOficialesEU, j.preciosActualesNoOficialesEU";
 				}
+
+				if (marketplace == true)
+				{
+					columnasPrecio += ", j.preciosHistoricosMarketplacesEU, j.preciosActualesMarketplacesEU";
+				}
 			}
 			else if (region == TiendaRegion.EstadosUnidos)
 			{
@@ -3056,6 +3065,11 @@ END DESC";
 				{
 					columnasPrecio += ", j.preciosHistoricosNoOficialesUS, j.preciosActualesNoOficialesUS";
 				}
+
+				if (marketplace == true)
+				{
+					columnasPrecio += ", j.preciosHistoricosMarketplacesUS, j.preciosActualesMarketplacesUS";
+				}
 			}
 			else
 			{
@@ -3063,7 +3077,8 @@ END DESC";
 			}
 
 			string busqueda = $@"SELECT j.id, j.nombre, j.imagenes, {columnasPrecio},
-				j.tipo, j.analisis, j.idSteam, j.idGog, j.media, j.freeToPlay,
+				j.tipo, j.analisis, j.idSteam, j.idGog, j.idAmazon,
+				j.exeEpic, j.exeUbisoft, j.exeEA, j.idBattlenet, j.media, j.freeToPlay,
 				(
 					SELECT b.id, b.bundleTipo
 					FROM bundles b
@@ -3131,6 +3146,7 @@ END DESC";
 
 			return null;
 		}
+
 		public static async Task<List<Juego>> Duplicados()
 		{
 			string busqueda = @"SELECT * FROM juegos

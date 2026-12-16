@@ -87,7 +87,8 @@ namespace BaseDatos.Usuarios
 					AmazonGames, 
 					EpicGames, 
 					UbisoftGames, 
-					EaGames
+					EaGames,
+					BattlenetGames
 				FROM AspNetUsers 
 				WHERE Id = @Id";
 
@@ -844,30 +845,6 @@ namespace BaseDatos.Usuarios
 			return null;
 		}
 
-		public static async Task<Usuario> OpcionesAmazonLuna(string usuarioId)
-		{
-			if (string.IsNullOrEmpty(usuarioId) == true)
-			{
-				return null;
-			}
-
-			string busqueda = "SELECT Currency, AmazonLunaOption1, AmazonLunaOption2, AmazonLunaOption3, AmazonLunaOption4 FROM AspNetUsers WHERE Id=@Id";
-
-			try
-			{
-				return await Herramientas.Conexiones.Pepedeals.Select(async conexion =>
-				{
-					return await conexion.QueryFirstOrDefaultAsync<Usuario>(busqueda, new { Id = usuarioId });
-				});
-			}
-			catch (Exception ex)
-			{
-				BaseDatos.Errores.Insertar.Mensaje("Usuario Opciones Amazon Luna", ex);
-			}
-
-			return null;
-		}
-
 		public static async Task<Usuario> OpcionesFiltro(string usuarioId)
 		{
 			if (string.IsNullOrEmpty(usuarioId) == true)
@@ -875,7 +852,7 @@ namespace BaseDatos.Usuarios
 				return null;
 			}
 
-			string busqueda = "SELECT Currency, NoOfficial FROM AspNetUsers WHERE Id=@Id";
+			string busqueda = "SELECT Currency, NoOfficial, Marketplace FROM AspNetUsers WHERE Id=@Id";
 
 			try
 			{
@@ -1034,6 +1011,11 @@ namespace BaseDatos.Usuarios
 			if (drm == JuegoDRM.EA)
 			{
 				busqueda = "SELECT id FROM AspNetUsers WHERE EXISTS(SELECT * FROM STRING_SPLIT(EaGames, ',') WHERE VALUE IN ((SELECT exeEa FROM juegos WHERE id=@juegoId))) AND id=@id";
+			}
+
+			if (drm == JuegoDRM.BattleNet)
+			{
+				busqueda = "SELECT id FROM AspNetUsers WHERE EXISTS(SELECT * FROM STRING_SPLIT(BattlenetGames, ',') WHERE VALUE IN ((SELECT idBattlenet FROM juegos WHERE id=@juegoId))) AND id=@id";
 			}
 
 			if (string.IsNullOrEmpty(busqueda) == false)

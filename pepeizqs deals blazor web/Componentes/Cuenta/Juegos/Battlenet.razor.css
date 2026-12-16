@@ -1,0 +1,16 @@
+.caja-cuenta-bloque {
+    background-color: rgba(0,0,0,.2);
+    border-radius: 5px;
+    border: 1px solid rgba(0,0,0,.5);
+}
+
+.juego-imagen {
+    display: block;
+    max-width: 231px;
+}
+
+@media(max-width: 800px) {
+    .juego-imagen {
+        display: none;
+    }
+}

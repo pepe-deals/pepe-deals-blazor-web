@@ -329,6 +329,49 @@ namespace BaseDatos.Pendientes
 			}
 		}
 
+		public static async Task PlataformaBattlenet(string idBattlenet, int idJuego)
+		{
+			if (idJuego > 0)
+			{
+				string busqueda = "SELECT idBattlenet FROM juegos WHERE id=@id";
+
+				try
+				{
+					string idExistente = await Herramientas.Conexiones.Pepedeals.Select(async conexion =>
+					{
+						return await conexion.QueryFirstOrDefaultAsync<string>(busqueda, new { id = idJuego });
+					});
+
+					bool yaPuesto = !string.IsNullOrEmpty(idExistente);
+
+					if (yaPuesto == false)
+					{
+						string actualizar = "UPDATE juegos " +
+							"SET idBattlenet=@idBattlenet WHERE id=@id";
+
+						await Herramientas.Conexiones.Pepedeals.RestoOperaciones(async (conexion, sentencia) =>
+						{
+							return await conexion.ExecuteAsync(actualizar, new { id = idJuego, idBattlenet }, transaction: sentencia);
+						});
+
+						yaPuesto = true;
+					}
+
+					if (yaPuesto == true)
+					{
+						await Herramientas.Conexiones.Pepedeals.RestoOperaciones(async (conexion, sentencia) =>
+						{
+							return await conexion.ExecuteAsync("DELETE FROM temporalBattlenetJuegos WHERE id=@id", new { id = idBattlenet }, transaction: sentencia);
+						});
+					}
+				}
+				catch (Exception ex)
+				{
+					BaseDatos.Errores.Insertar.Mensaje("Plataforma Battle.net", ex);
+				}
+			}
+		}
+
 		public static async Task DescartarTienda(string idTienda, string enlace)
 		{
 			string sqlActualizar = "UPDATE tienda" + idTienda + " " +

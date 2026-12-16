@@ -726,7 +726,7 @@ else
 			descripcion = Herramientas.Idiomas.BuscarTexto("en", "seo-Filter", "Filter");
 		}
 
-		Task<List<Juegos.Juego>> tareaResultadosGestor = resultadosGestor != null ? Task.FromResult(resultadosGestor) : BaseDatos.Juegos.Buscar.Filtro(usuarioTiendasNoOficial, usuarioRegion, idsLista, posicion);
+		Task<List<Juegos.Juego>> tareaResultadosGestor = resultadosGestor != null ? Task.FromResult(resultadosGestor) : BaseDatos.Juegos.Buscar.Filtro(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, idsLista, posicion);
 		resultadosGestor = await tareaResultadosGestor;
 
 		cargado = true;
@@ -892,7 +892,7 @@ else
 			ids = ids.Remove(0, 1);
 		}
 
-		resultadosGestor = await BaseDatos.Juegos.Buscar.Filtro(usuarioTiendasNoOficial, usuarioRegion, idsLista, 250);
+		resultadosGestor = await BaseDatos.Juegos.Buscar.Filtro(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, idsLista, 250);
 
 		if (moduloJs != null)
 		{
@@ -1160,7 +1160,7 @@ else
 
 		cargandoMas = true;
 
-		resultadosGestor.AddRange(await BaseDatos.Juegos.Buscar.Filtro(usuarioTiendasNoOficial, usuarioRegion, idsLista, posicion));
+		resultadosGestor.AddRange(await BaseDatos.Juegos.Buscar.Filtro(usuarioTiendasNoOficial, usuarioTiendasMarketplace, usuarioRegion, idsLista, posicion));
 
 		cargandoMas = false;
 	}

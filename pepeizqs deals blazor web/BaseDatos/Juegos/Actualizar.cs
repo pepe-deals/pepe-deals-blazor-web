@@ -310,13 +310,18 @@ namespace BaseDatos.Juegos
 			juego.Nombre = nuevoJuego.Nombre;
 			juego.Caracteristicas = nuevoJuego.Caracteristicas ?? new JuegoCaracteristicas();
 			juego.Deck = nuevoJuego.Deck;
+			juego.DeckTokens = nuevoJuego.DeckTokens;
 			juego.SteamOS = nuevoJuego.SteamOS;
+			juego.SteamOSTokens = nuevoJuego.SteamOSTokens;
 			juego.SteamMachine = nuevoJuego.SteamMachine;
+			juego.SteamMachineTokens = nuevoJuego.SteamMachineTokens;
 			juego.SteamFrame = nuevoJuego.SteamFrame;
+			juego.SteamFrameTokens = nuevoJuego.SteamFrameTokens;
 			juego.Media = nuevoJuego.Media;
 			juego.Categorias = nuevoJuego.Categorias;
 			juego.Etiquetas = nuevoJuego.Etiquetas;
 			juego.Delistado = nuevoJuego.Delistado;
+			juego.UltimaActualizacionSteam = nuevoJuego.UltimaActualizacionSteam;
 
 			if (juego.Idiomas == null)
 			{
@@ -363,10 +368,15 @@ namespace BaseDatos.Juegos
 					fechaSteamAPIComprobacion=@fechaSteamAPIComprobacion,
 					idiomas=@idiomas,
 					deck=@deck,
+					deckTokens=@deckTokens,
 					steamOS=@steamOS,
+					steamOSTokens=@steamOSTokens,
 					steamMachine=@steamMachine,
+					steamMachineTokens=@steamMachineTokens,
 					steamFrame=@steamFrame,
-					delistado=@delistado
+					steamFrameTokens=@steamFrameTokens,
+					delistado=@delistado,
+					ultimaActualizacionSteam=@ultimaActualizacionSteam
 					{columnasAnalisis}
 				WHERE id=@id;";
 
@@ -387,11 +397,16 @@ namespace BaseDatos.Juegos
 						fechaSteamAPIComprobacion = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss.fffffff"),
 						idiomas = JsonSerializer.Serialize(juego.Idiomas),
 						deck = juego.Deck,
+						deckTokens = JsonSerializer.Serialize(juego.DeckTokens),
 						steamOS = juego.SteamOS,
+						steamOSTokens = JsonSerializer.Serialize(juego.SteamOSTokens),
 						steamMachine = juego.SteamMachine,
+						steamMachineTokens = JsonSerializer.Serialize(juego.SteamMachineTokens),
 						steamFrame = juego.SteamFrame,
+						steamFrameTokens = JsonSerializer.Serialize(juego.SteamFrameTokens),
 						delistado = juego.Delistado,
-						analisis = paramReseñas
+						analisis = paramReseñas,
+						ultimaActualizacionSteam = juego.UltimaActualizacionSteam
 					}, transaction: sentencia);
 				});
 			}
@@ -646,60 +661,6 @@ namespace BaseDatos.Juegos
 			catch (Exception ex)
 			{
 				BaseDatos.Errores.Insertar.Mensaje("Actualizar ID Battlenet " + juego.Id.ToString(), ex);
-			}
-		}
-
-		public static async Task Deck(Juego juego)
-		{
-			string sqlActualizar = "UPDATE juegos " +
-					"SET deck=@deck, deckTokens=@deckTokens, deckComprobacion=@deckComprobacion, steamOS=@steamOS, steamOSTokens=@steamOSTokens, steamMachine=@steamMachine, steamMachineTokens=@steamMachineTokens, steamFrame=@steamFrame, steamFrameTokens=@steamFrameTokens WHERE id=@id";
-
-			try
-			{
-				await Herramientas.Conexiones.Pepedeals.RestoOperaciones(async (conexion, sentencia) =>
-				{
-					return await conexion.ExecuteAsync(sqlActualizar, new
-					{
-						id = juego.Id,
-						deck = juego.Deck,
-						deckTokens = JsonSerializer.Serialize(juego.DeckTokens),
-						deckComprobacion = juego.DeckComprobacion,
-						steamOS = juego.SteamOS,
-						steamOSTokens = JsonSerializer.Serialize(juego.SteamOSTokens),
-						steamMachine = juego.SteamMachine,
-						steamMachineTokens = JsonSerializer.Serialize(juego.SteamMachineTokens),
-						steamFrame = juego.SteamFrame,
-						steamFrameTokens = JsonSerializer.Serialize(juego.SteamFrameTokens)
-					}, transaction: sentencia);
-				});
-			}
-			catch (Exception ex)
-			{
-				BaseDatos.Errores.Insertar.Mensaje("Actualizar Deck " + juego.Id.ToString(), ex);
-			}
-		}
-
-		public static async Task DeckVacio(Juego juego)
-		{
-			string sqlActualizar = "UPDATE juegos " +
-					"SET deckComprobacion=@deckComprobacion WHERE id=@id";
-
-			var parametros = new
-			{
-				id = juego.Id,
-				deckComprobacion = juego.DeckComprobacion
-			};
-
-			try
-			{
-				await Herramientas.Conexiones.Pepedeals.RestoOperaciones(async (conexion, sentencia) =>
-				{
-					return await conexion.ExecuteAsync(sqlActualizar, parametros, transaction: sentencia);
-				});
-			}
-			catch (Exception ex)
-			{
-				BaseDatos.Errores.Insertar.Mensaje("Actualizar Deck Comprobacion " + juego.Id.ToString(), ex);
 			}
 		}
 

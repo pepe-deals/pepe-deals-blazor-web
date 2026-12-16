@@ -12,7 +12,7 @@ namespace Herramientas
 	{
 		public static async Task<UsuarioListadosJuegos> Cargar(string usuarioId)
 		{
-			Usuario usuario = await global::BaseDatos.Usuarios.Buscar.JuegosTiene(usuarioId);
+			Usuario usuario = await BaseDatos.Usuarios.Buscar.JuegosTiene(usuarioId);
 
 			if (usuario == null)
 			{
@@ -78,6 +78,11 @@ namespace Herramientas
 				listados.Ea = Herramientas.Listados.Generar(usuario.EaGames);
 			}
 
+			if (string.IsNullOrEmpty(usuario.BattlenetGames) == false)
+			{
+				listados.Battlenet = Herramientas.Listados.Generar(usuario.BattlenetGames);
+			}
+
 			return listados;
 		}
 
@@ -133,6 +138,11 @@ namespace Herramientas
 				index.Ea = listados.Ea.ToHashSet();
 			}
 
+			if (listados?.Battlenet != null)
+			{
+				index.Battlenet = listados.Battlenet.ToHashSet();
+			}
+
 			return index;
 		}
 
@@ -173,6 +183,11 @@ namespace Herramientas
 				return true;
 			}
 
+			if ((drm == JuegoDRM.NoEspecificado || drm == JuegoDRM.BattleNet) && string.IsNullOrEmpty(juego.IdBattlenet) == false && index.Battlenet.Contains(juego.IdBattlenet) == true)
+			{
+				return true;
+			}
+
 			return false;
 		}
 	}
@@ -186,6 +201,7 @@ namespace Herramientas
 		public HashSet<string> Epic = new();
 		public HashSet<string> Ubisoft = new();
 		public HashSet<string> Ea = new();
+		public HashSet<string> Battlenet = new();
 
 		public bool EstaVacia =>
 			Steam.Count == 0 &&
@@ -193,7 +209,8 @@ namespace Herramientas
 			Amazon.Count == 0 &&
 			Epic.Count == 0 &&
 			Ubisoft.Count == 0 &&
-			Ea.Count == 0;
+			Ea.Count == 0 &&
+			Battlenet.Count == 0;
 	}
 
 	public class UsuarioListadosJuegos
@@ -205,5 +222,6 @@ namespace Herramientas
 		public List<string> Epic { get; set; }
 		public List<string> Ubisoft { get; set; }
 		public List<string> Ea { get; set; }
+		public List<string> Battlenet { get; set; }
 	}
 }
