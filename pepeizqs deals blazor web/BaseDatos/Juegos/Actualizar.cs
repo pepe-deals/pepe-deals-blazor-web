@@ -322,6 +322,7 @@ namespace BaseDatos.Juegos
 			juego.Etiquetas = nuevoJuego.Etiquetas;
 			juego.Delistado = nuevoJuego.Delistado;
 			juego.UltimaActualizacionSteam = nuevoJuego.UltimaActualizacionSteam;
+			juego.MayorEdad = nuevoJuego.MayorEdad;
 
 			if (juego.Idiomas == null)
 			{
@@ -376,7 +377,8 @@ namespace BaseDatos.Juegos
 					steamFrame=@steamFrame,
 					steamFrameTokens=@steamFrameTokens,
 					delistado=@delistado,
-					ultimaActualizacionSteam=@ultimaActualizacionSteam
+					ultimaActualizacionSteam=@ultimaActualizacionSteam,
+					mayorEdad=@mayorEdad
 					{columnasAnalisis}
 				WHERE id=@id;";
 
@@ -406,7 +408,8 @@ namespace BaseDatos.Juegos
 						steamFrameTokens = JsonSerializer.Serialize(juego.SteamFrameTokens),
 						delistado = juego.Delistado,
 						analisis = paramReseñas,
-						ultimaActualizacionSteam = juego.UltimaActualizacionSteam
+						ultimaActualizacionSteam = juego.UltimaActualizacionSteam,
+						mayorEdad = juego.MayorEdad
 					}, transaction: sentencia);
 				});
 			}

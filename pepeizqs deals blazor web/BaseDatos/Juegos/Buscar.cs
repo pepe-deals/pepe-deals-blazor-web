@@ -923,7 +923,7 @@ namespace BaseDatos.Juegos
 			}
 
 			string sqlBuscar = $@"SELECT j.id, j.nombre, j.imagenes, {columnasPrecio}, j.media, j.etiquetas,
-				j.tipo, j.analisis, j.idSteam, j.idGog, j.idAmazon, j.exeEpic, j.exeUbisoft, j.freeToPlay,
+				j.tipo, j.analisis, j.idSteam, j.idGog, j.idAmazon, j.exeEpic, j.exeUbisoft, j.exeEA, j.idBattlenet, j.freeToPlay,
 				(
 					SELECT b.id, b.bundleTipo
 					FROM bundles b

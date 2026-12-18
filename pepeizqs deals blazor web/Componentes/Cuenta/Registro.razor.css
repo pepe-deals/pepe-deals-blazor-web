@@ -1,16 +1,12 @@
 .caja-registro-contenido {
-    background-color: var(--fondoSubsubcabecera);
-    border: 2px solid var(--fondoSubcabecera);
-    border-radius: 20px;
-    box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);
+    background-color: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
     max-width: 600px;
 }
 
 .caja-registro-titulo {
-    background: color-mix(in srgb, var(--fondoSubcabecera) 45%, var(--fondoBotonPequeño));
+    background-color: rgba(0,0,0,.5);
     padding: 20px 50px;
-    border-top-left-radius: inherit;
-    border-top-right-radius: inherit;
     font-size: 20px;
     text-align: center;
 }

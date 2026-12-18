@@ -149,12 +149,29 @@ else
 	private string fechaEmpieza = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss");
 	private string fechaCaduca = null;
 
-	private List<RecompensaHistorial> entradas = new List<RecompensaHistorial>();
+	[PersistentState] public List<RecompensaHistorial> entradas { get; set; }
 
 	protected override async Task OnInitializedAsync()
 	{
-		entradas = await BaseDatos.Recompensas.Historial.Leer();
+		Task tareaRecompensas = (cargadoRecompensas == false) ? CargarRecompensas() : Task.CompletedTask;
+
+		await Task.WhenAll(tareaRecompensas);
 	}
+
+	#region Inicio Tareas
+
+	[PersistentState] public bool cargadoRecompensas { get; set; }
+
+	public async Task CargarRecompensas()
+	{
+		cargadoRecompensas = false;
+
+		entradas = await BaseDatos.Recompensas.Historial.Leer();
+
+		cargadoRecompensas = true;
+	}
+
+	#endregion
 
 	private async Task TextoCambiaBuscador()
 	{

@@ -382,7 +382,7 @@ namespace Tareas
 							}
 							else if (tienda.Id == APIs.Loaded.Tienda.Generar().Id)
 							{
-								siguienteComprobacion = TimeSpan.FromHours(4);
+								siguienteComprobacion = TimeSpan.FromHours(5);
 							}
 							else if (tienda.Id == APIs.Yuplay.Tienda.Generar().Id)
 							{
@@ -394,7 +394,7 @@ namespace Tareas
 							}
 							else if (tienda.Id == APIs.Kinguin.Tienda.Generar().Id)
 							{
-								siguienteComprobacion = TimeSpan.FromHours(6);
+								siguienteComprobacion = TimeSpan.FromHours(7);
 							}
 							else if (tienda.Id == APIs.Driffle.Tienda.Generar().Id)
 							{
@@ -642,7 +642,7 @@ namespace Tareas
 							}
 							else if (tienda.Id == APIs.Loaded.Tienda.Generar().Id)
 							{
-								siguienteComprobacion = TimeSpan.FromHours(6);
+								siguienteComprobacion = TimeSpan.FromHours(7);
 							}
 							else if (tienda.Id == APIs.Gameseal.Tienda.Generar().Id)
 							{
@@ -650,7 +650,7 @@ namespace Tareas
 							}
 							else if (tienda.Id == APIs.Kinguin.Tienda.Generar().Id)
 							{
-								siguienteComprobacion = TimeSpan.FromHours(7);
+								siguienteComprobacion = TimeSpan.FromHours(8);
 							}
 							else if (tienda.Id == APIs.Eneba.Tienda.Generar().Id)
 							{

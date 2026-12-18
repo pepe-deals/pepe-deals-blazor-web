@@ -26,12 +26,12 @@
             <div style="margin-bottom: 30px; display: flex; align-items: center; gap: 20px; justify-content: center;">
                 @if (correosEnCola > 0)
                 {
-                    <div style="padding: 10px 15px; background-color: var(--fondoSubsubcabecera);">
+                    <div style="padding: 10px 15px; background-color: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);">
                         Correos en cola: @correosEnCola
                     </div>
                 }
 
-                <div style="padding: 10px 15px; @(porcentajeRAM > 70 ? "background-color: var(--fondoPeligro);" : porcentajeRAM > 50 ? "background-color: var(--fondoAlerta);" : "background-color: var(--fondoBien);")">
+                <div style="padding: 10px 15px; border: 1px solid rgba(255,255,255,.2); @(porcentajeRAM > 70 ? "background-color: var(--fondoPeligro);" : porcentajeRAM > 50 ? "background-color: var(--fondoAlerta);" : "background-color: var(--fondoBien);")">
                     @porcentajeRAM.ToString("F2")% RAM
                 </div>
             </div>
@@ -76,7 +76,7 @@
                 <div class="caja-admin-indice">
                     <button class="boton-pestañas" @onclick="MostrarRecompensas" style="@estiloRecompensas;">Recompensas</button>
                     <button class="boton-pestañas" @onclick="MostrarCupones" style="@estiloCupones;">Cupones</button>
-                    <button class="boton-pestañas" @onclick="MostrarPepeizqapps" style="@estiloPepeizqapps;">pepeizqapps</button>
+                    <button class="boton-pestañas" @onclick="MostrarPepeizqapps" style="@estiloPepeizqapps;">pepeizq's apps</button>
                 </div>
             </div>
 

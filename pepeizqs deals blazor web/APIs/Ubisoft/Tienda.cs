@@ -117,17 +117,33 @@ namespace APIs.Ubisoft
 													if (oferta.Precio > cupon.PrecioMinimo)
 													{
 														oferta.CodigoTexto = cupon.Codigo;
-														oferta.CodigoDescuento = cupon.Porcentaje.Value;
-														oferta.Precio = oferta.Precio - (oferta.Precio * ((decimal)cupon.Porcentaje / 100));
-														oferta.Precio = Math.Floor(oferta.Precio * 100) / 100;
+
+														if (cupon.Porcentaje.HasValue == true)
+														{
+															oferta.CodigoDescuento = cupon.Porcentaje.Value;
+															oferta.Precio = oferta.Precio - (oferta.Precio * ((decimal)cupon.Porcentaje / 100));
+															oferta.Precio = Math.Floor(oferta.Precio * 100) / 100;
+														}
+														else if (cupon.PrecioRebaja.HasValue == true)
+														{
+															oferta.Precio = oferta.Precio - cupon.PrecioRebaja.Value;
+														}
 													}
 												}
 												else if (cupon.Porcentaje > 0)
 												{
 													oferta.CodigoTexto = cupon.Codigo;
-													oferta.CodigoDescuento = cupon.Porcentaje.Value;
-													oferta.Precio = oferta.Precio - (oferta.Precio * ((decimal)cupon.Porcentaje / 100));
-													oferta.Precio = Math.Floor(oferta.Precio * 100) / 100;
+
+													if (cupon.Porcentaje.HasValue == true)
+													{
+														oferta.CodigoDescuento = cupon.Porcentaje.Value;
+														oferta.Precio = oferta.Precio - (oferta.Precio * ((decimal)cupon.Porcentaje / 100));
+														oferta.Precio = Math.Floor(oferta.Precio * 100) / 100;
+													}
+													else if (cupon.PrecioRebaja.HasValue == true)
+													{
+														oferta.Precio = oferta.Precio - cupon.PrecioRebaja.Value;
+													}
 												}
 											}
 

@@ -3148,8 +3148,8 @@
 @if (enseñarLogear == true)
 {
     <div class="opciones-panel">
-        <div style="max-width: 600px; width: 100%; background-color: var(--fondoSubcabecera); border: 2px solid var(--fondoSubcabecera); margin: 20px auto; overflow-y: scroll; border-radius: 20px; box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);">
-            <div style="display: flex; align-items: center; gap: 30px; padding: 20px 30px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño));">
+        <div style="max-width: 700px; width: 100%; background-color: var(--fondoSubcabecera); border: 2px solid var(--fondoSubcabecera); margin: 20px auto; overflow-y: scroll;">
+            <div style="display: flex; align-items: center; gap: 30px; padding: 20px 30px; background-color: rgba(0,0,0.25);">
                 <button @onclick="@(e => LogearEnseñar(e))" @onmouseenter="_ => usuarioEncimaLogear = true" @onmouseleave="_ => usuarioEncimaLogear = false" style="@(usuarioEncimaLogear == true ? "background: var(--fondoBotonPequeñoHover);" : "background: var(--fondoBotonPequeño);") padding: 8px 10px; border: 0px;">
                     <div style="width: 24px; height: 24px;">
 						<svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="fill: var(--colorTexto); transform: rotate(@(usuarioEncimaLogear == true ? "180deg" : "0deg")); transition: transform 0.2s;">
@@ -3179,8 +3179,8 @@
 @if (juego != null && enseñarIdiomas == true)
 {
     <div class="opciones-panel">
-        <div style="max-width: 600px; width: 100%; background-color: var(--fondoSubcabecera); border: 2px solid var(--fondoSubcabecera); margin: 20px auto; overflow-y: scroll; scrollbar-color: var(--fondoCodigo) var(--fondoOscuro); border-radius: 20px; box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);">
-            <div style="display: flex; align-items: center; gap: 30px; padding: 20px 30px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño));">
+        <div style="max-width: 600px; width: 100%; background-color: var(--fondoSubcabecera); border: 2px solid var(--fondoSubcabecera); margin: 20px auto; overflow-y: scroll; scrollbar-color: var(--fondoCodigo) var(--fondoOscuro);">
+            <div style="display: flex; align-items: center; gap: 30px; padding: 20px 30px; background-color: rgba(0,0,0,.25);">
                 <button @onclick="@(e => IdiomasCerrar(e))" @onmouseenter="_ => usuarioEncimaIdiomas = true" @onmouseleave="_ => usuarioEncimaIdiomas = false" style="@(usuarioEncimaIdiomas == true ? "background: var(--fondoBotonPequeñoHover);" : "background: var(--fondoBotonPequeño);") padding: 8px 10px; border: 0px;">
                     <div style="width: 24px; height: 24px;">
                         <svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="fill: var(--colorTexto); transform: rotate(@(usuarioEncimaIdiomas == true ? "180deg" : "0deg")); transition: transform 0.2s;">
@@ -3202,8 +3202,8 @@
 
                     if (enseñarAudio == true)
                     {
-                        <div style="background-color: var(--fondoSubsubcabecera); border-radius: 10px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
-                            <div style="display: flex; align-items: center; gap: 30px; padding: 10px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
+                        <div style="background-color: rgba(0,0,0,.2); border: 1px solid rgba(0,0,0,.5);">
+                            <div style="display: flex; align-items: center; gap: 30px; padding: 10px 20px; background-color: rgba(0,0,0,.3);">
                                 <div style="width: 16px; height: 16px;">
                                     <svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
                                         <path d="M533.6 96.5C523.3 88.1 508.2 89.7 499.8 100C491.4 110.3 493 125.4 503.3 133.8C557.5 177.8 592 244.8 592 320C592 395.2 557.5 462.2 503.3 506.3C493 514.7 491.5 529.8 499.8 540.1C508.1 550.4 523.3 551.9 533.6 543.6C598.5 490.7 640 410.2 640 320C640 229.8 598.5 149.2 533.6 96.5zM473.1 171C462.8 162.6 447.7 164.2 439.3 174.5C430.9 184.8 432.5 199.9 442.8 208.3C475.3 234.7 496 274.9 496 320C496 365.1 475.3 405.3 442.8 431.8C432.5 440.2 431 455.3 439.3 465.6C447.6 475.9 462.8 477.4 473.1 469.1C516.3 433.9 544 380.2 544 320.1C544 260 516.3 206.3 473.1 171.1zM412.6 245.5C402.3 237.1 387.2 238.7 378.8 249C370.4 259.3 372 274.4 382.3 282.8C393.1 291.6 400 305 400 320C400 335 393.1 348.4 382.3 357.3C372 365.7 370.5 380.8 378.8 391.1C387.1 401.4 402.3 402.9 412.6 394.6C434.1 376.9 448 350.1 448 320C448 289.9 434.1 263.1 412.6 245.5zM80 416L128 416L262.1 535.2C268.5 540.9 276.7 544 285.2 544C304.4 544 320 528.4 320 509.2L320 130.8C320 111.6 304.4 96 285.2 96C276.7 96 268.5 99.1 262.1 104.8L128 224L80 224C53.5 224 32 245.5 32 272L32 368C32 394.5 53.5 416 80 416z"/>
@@ -3238,8 +3238,8 @@
 
                     if (enseñarTexto == true)
                     {
-                        <div style="background-color: var(--fondoSubsubcabecera); border-radius: 10px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
-                            <div style="display: flex; align-items: center; gap: 30px; padding: 10px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
+                        <div style="background-color: rgba(0,0,0,.2); border: 1px solid rgba(0,0,0,.5);">
+                            <div style="display: flex; align-items: center; gap: 30px; padding: 10px 20px; background-color: rgba(0,0,0,.3);">
                                 <div style="width: 16px; height: 16px;">
                                     <svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
                                         <path d="M349.1 114.7C343.9 103.3 332.5 96 320 96C307.5 96 296.1 103.3 290.9 114.7L123.5 480L112 480C94.3 480 80 494.3 80 512C80 529.7 94.3 544 112 544L200 544C217.7 544 232 529.7 232 512C232 494.3 217.7 480 200 480L193.9 480L215.9 432L424.2 432L446.2 480L440.1 480C422.4 480 408.1 494.3 408.1 512C408.1 529.7 422.4 544 440.1 544L528.1 544C545.8 544 560.1 529.7 560.1 512C560.1 494.3 545.8 480 528.1 480L516.6 480L349.2 114.7zM394.8 368L245.2 368L320 204.8L394.8 368z"/>
@@ -3289,8 +3289,8 @@
     if (juego.Caracteristicas?.RealidadVirtual != null)
     {
         <div class="opciones-panel">
-            <div style="max-width: 600px; width: 100%; background-color: var(--fondoSubcabecera); border: 2px solid var(--fondoSubcabecera); margin: 20px auto; overflow-y: scroll; scrollbar-color: var(--fondoCodigo) var(--fondoOscuro); border-radius: 20px; box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);">
-               <div style="display: flex; align-items: center; gap: 30px; padding: 20px 30px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño));">
+            <div style="max-width: 600px; width: 100%; background-color: var(--fondoSubcabecera); border: 2px solid var(--fondoSubcabecera); margin: 20px auto; overflow-y: scroll; scrollbar-color: var(--fondoCodigo) var(--fondoOscuro);">
+               <div style="display: flex; align-items: center; gap: 30px; padding: 20px 30px; background-color: rgba(0,0,0,.25);">
                     <button @onclick="@(e => RVCerrar(e))" @onmouseenter="_ => usuarioEncimaRV = true" @onmouseleave="_ => usuarioEncimaRV = false" style="@(usuarioEncimaRV == true ? "background: var(--fondoBotonPequeñoHover);" : "background: var(--fondoBotonPequeño);") padding: 8px 10px; border: 0px;">
                         <div style="width: 24px; height: 24px;">
 						    <svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="fill: var(--colorTexto); transform: rotate(@(usuarioEncimaRV == true ? "180deg" : "0deg")); transition: transform 0.2s;">
@@ -3393,8 +3393,8 @@
 @if (mostrarOpciones == true)
 {
     <div class="opciones-panel">
-		<div style="max-width: 800px; width: 100%; background-color: var(--fondoSubcabecera); border: 2px solid var(--fondoSubcabecera); margin: 20px auto; overflow-y: scroll; scrollbar-color: var(--fondoCodigo) var(--fondoOscuro); border-radius: 20px; box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);">
-			<div style="display: flex; align-items: center; gap: 30px; padding: 20px 30px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); position: sticky;">
+		<div style="max-width: 800px; width: 100%; background-color: var(--fondoSubcabecera); border: 2px solid var(--fondoSubcabecera); margin: 20px auto; overflow-y: scroll; scrollbar-color: var(--fondoCodigo) var(--fondoOscuro);">
+			<div style="display: flex; align-items: center; gap: 30px; padding: 20px 30px; background-color: rgba(0,0,0,.25); position: sticky;">
 				<button @onclick="MostrarOcultarOpciones" @onmouseenter="_ => usuarioEncimaOpciones = true" @onmouseleave="_ => usuarioEncimaOpciones = false" style="@(usuarioEncimaOpciones == true ? "background: var(--fondoBotonPequeñoHover);" : "background: var(--fondoBotonPequeño);") padding: 8px 10px; border: 0px; position: absolute;">
 					<div style="width: 24px; height: 24px;">
 						<svg class="svg-icono" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" style="fill: var(--colorTexto); transform: rotate(@(usuarioEncimaOpciones == true ? "180deg" : "0deg")); transition: transform 0.2s;">
@@ -3411,13 +3411,13 @@
 			</div>
 
 			<div style="display: flex; flex-direction: column; gap: 30px; padding: 30px;">
-                <div style="border-radius: 10px;">
-                    <div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background-color: rgba(0,0,0,.25);">
                         @Herramientas.Idiomas.BuscarTexto(idioma, "String126", "Game")
                     </div>
 
-                    <div style="display: flex; flex-direction: column; gap: 5px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
                             <div class="checkbox-caja">
                                 <input type="checkbox" class="checkbox-interior" checked="@(mostrarOpcionesIdiomas == true ? "checked" : null)" @onchange="MostrarOpcionesIdiomas">
                             </div>
@@ -3480,7 +3480,7 @@
                             }                     
                         </div>
 
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
                             <div class="checkbox-caja">
                                 <input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesGeforceNow == true ? "checked" : null)" @onchange="EnseñarGeforceNow">
                             </div>
@@ -3490,7 +3490,7 @@
                             </div>
                         </div>
 
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
                             <div class="checkbox-caja">
                                 <input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesBoosteroid == true ? "checked" : null)" @onchange="EnseñarBoosteroid">
                             </div>
@@ -3500,7 +3500,7 @@
                             </div>
                         </div>
 
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
                             <div class="checkbox-caja">
                                 <input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesGraficoDuplicados == true ? "checked" : null)" @onchange="EnseñarGraficoDuplicados">
                             </div>
@@ -3512,13 +3512,13 @@
                     </div>
                 </div>
 
-                <div style="border-radius: 10px;">
-					<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
+                <div>
+					<div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background-color: rgba(0,0,0,.25);">
 						@Herramientas.Idiomas.BuscarTexto(idioma, "String124", "Game")
 					</div>
 					
-					<div style="display: flex; flex-direction: column; gap: 5px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
-						<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+					<div style="display: flex; flex-direction: column; gap: 5px;">
+						<div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
 							<div class="checkbox-caja">
 								<input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesSteamLogros == true ? "checked" : null)" @onchange="EnseñarSteamLogros">
 							</div>
@@ -3528,7 +3528,7 @@
 							</div>
 						</div>
 
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
 							<div class="checkbox-caja">
 								<input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesSteamGuardadoNube == true ? "checked" : null)" @onchange="EnseñarSteamGuardadoNube">
 							</div>
@@ -3538,7 +3538,7 @@
 							</div>
 						</div>
 
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
 							<div class="checkbox-caja">
 								<input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesSteamCromos == true ? "checked" : null)" @onchange="EnseñarSteamCromos">
 							</div>
@@ -3548,7 +3548,7 @@
 							</div>
 						</div>
 
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
                             <div class="checkbox-caja">
                                 <input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesSteamDeck == true ? "checked" : null)" @onchange="EnseñarSteamDeck">
                             </div>
@@ -3558,7 +3558,7 @@
                             </div>
                         </div>
 
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
                             <div class="checkbox-caja">
                                 <input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesSteamMachine == true ? "checked" : null)" @onchange="EnseñarSteamMachine">
                             </div>
@@ -3568,7 +3568,7 @@
                             </div>
                         </div>
 
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
                             <div class="checkbox-caja">
                                 <input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesSteamFrame == true ? "checked" : null)" @onchange="EnseñarSteamFrame">
                             </div>
@@ -3578,7 +3578,7 @@
                             </div>
                         </div>
 
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
                             <div class="checkbox-caja">
                                 <input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesSteamOS == true ? "checked" : null)" @onchange="EnseñarSteamOS">
                             </div>
@@ -3588,7 +3588,7 @@
                             </div>
                         </div>
 
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
                             <div class="checkbox-caja">
                                 <input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesSteamDemo == true ? "checked" : null)" @onchange="EnseñarSteamDemo">
                             </div>
@@ -3598,7 +3598,7 @@
                             </div>
                         </div>
 
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
                             <div class="checkbox-caja">
                                 <input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesSteamRV == true ? "checked" : null)" @onchange="EnseñarSteamRV">
                             </div>
@@ -3610,13 +3610,13 @@
 					</div>
 				</div>
 
-                <div style="border-radius: 10px;">
-				    <div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background: color-mix(in srgb, var(--fondoSubcabecera) 55%, var(--fondoBotonPequeño)); border-top-left-radius: inherit; border-top-right-radius: inherit;">
+                <div>
+				    <div style="display: flex; align-items: center; gap: 30px; padding: 15px 20px; background-color: rgba(0,0,0,.25);">
 					    @Herramientas.Idiomas.BuscarTexto(idioma, "String135", "Game")
 				    </div>
 
-                    <div style="display: flex; flex-direction: column; gap: 5px; border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
-						<div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+						<div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
 							<div class="checkbox-caja">
 								<input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesGogLogros == true ? "checked" : null)" @onchange="EnseñarGogLogros">
 							</div>
@@ -3626,7 +3626,7 @@
 							</div>
 						</div>
 
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1);">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
 							<div class="checkbox-caja">
 								<input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesGogGuardadoNube == true ? "checked" : null)" @onchange="EnseñarGogGuardadoNube">
 							</div>
@@ -3636,7 +3636,7 @@
 							</div>
 						</div>
 
-                        <div style="background-color: var(--fondoSubsubcabecera); display: flex; align-items: center; gap: 20px; padding: 20px; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1),0px 0px 2px 0px rgba(0, 0, 0, 0.1); border-bottom-left-radius: inherit; border-bottom-right-radius: inherit;">
+                        <div style="background-color: var(--fondoSubsubcabecera); border: 1px solid rgba(0,0,0,.5); display: flex; align-items: center; gap: 20px; padding: 20px;">
 							<div class="checkbox-caja">
 								<input type="checkbox" class="checkbox-interior" checked="@(enseñarOpcionesGogPreservacion == true ? "checked" : null)" @onchange="EnseñarGogPreservacion">
 							</div>

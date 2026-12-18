@@ -5,7 +5,6 @@
 
 using Herramientas;
 using Juegos;
-using System.Reactive;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -801,6 +800,11 @@ namespace APIs.Steam
 								{
 									juego.UltimaActualizacionSteam = DateTimeOffset.FromUnixTimeSeconds(juegoApi.Extra.UltimaActualizacion).UtcDateTime;
 								}
+
+								if (juegoApi?.Extra?.ContenidoSexual?.Contains("This game contains explicit sexual content") == true)
+								{
+									juego.MayorEdad = "true";
+								}
 							}
 
 							if (categorias.Count > 0)
@@ -1474,6 +1478,9 @@ namespace APIs.Steam
 
 		[JsonPropertyName("anticheat")]
 		public SteamJuegoAPI2JuegoExtraAntichetos Antichetos { get; set; }
+
+		[JsonPropertyName("content_survey_notes")]
+		public string ContenidoSexual { get; set; }
 
 		[JsonPropertyName("content_survey_ai_notes")]
 		public string IA { get; set; }

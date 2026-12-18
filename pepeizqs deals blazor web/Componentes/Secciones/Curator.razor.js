@@ -29,3 +29,31 @@ export function cargarVideos() {
 		videos.forEach(video => observer.observe(video));
 	}, 100);
 }
+
+let observador = null;
+let barraObservada = null;
+
+export function observarBarra() {
+	const barra = document.getElementById('barra-curator');
+	const centinela = document.getElementById('centinela-curator');
+
+	if (!barra || !centinela || barra === barraObservada) return;
+
+	desconectarBarra();
+
+	const top = parseInt(getComputedStyle(barra).top) || 0;
+
+	observador = new IntersectionObserver(([entrada]) => {
+		const pegada = !entrada.isIntersecting && entrada.boundingClientRect.top < entrada.rootBounds.top;
+		barra.classList.toggle('pegada', pegada);
+	}, { rootMargin: `-${top}px 0px 0px 0px` });
+
+	observador.observe(centinela);
+	barraObservada = barra;
+}
+
+export function desconectarBarra() {
+	observador?.disconnect();
+	observador = null;
+	barraObservada = null;
+}
