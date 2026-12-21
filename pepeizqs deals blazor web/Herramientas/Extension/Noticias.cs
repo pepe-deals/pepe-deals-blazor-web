@@ -4,7 +4,7 @@ using Noticias;
 namespace Herramientas.Extension
 {
 	[ApiController]
-	[Route("api/noticias")]
+	[Route("api/extension/noticias")]
 	public class NoticiasController : ControllerBase
 	{
 		[HttpGet]

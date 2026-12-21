@@ -5,6 +5,7 @@ namespace Herramientas
 	public static class Bots
 	{
 		public static List<string> botsUserAgents = [
+			"360Spider",
 			"AhrefsBot",
 			"Amazonbot",
 			"Amzon-SearchBot",
@@ -12,6 +13,7 @@ namespace Herramientas
 			"Applebot-Extended",
 			"archive.org_bot",
 			"ArchiveBot",
+			"Baidu",
 			"Baiduspider",
 			"Barkrowler",
 			"Bingbot",
@@ -21,6 +23,7 @@ namespace Herramientas
 			"Chrome-Lighthouse",
 			"claudebot",
 			"CloudFlare",
+			"crawl",
 			"DataForSeoBot",
 			"Discordbot",
 			"DotBot",
@@ -42,6 +45,7 @@ namespace Herramientas
 			"GoogleAssociationService",
 			"Google StoreBot",
 			"Google Web Preview",
+			"heritrix",
 			"ia_archiver",
 			"Lighthouse",
 			"link",
@@ -73,6 +77,7 @@ namespace Herramientas
 			"Twitterbot",
 			"Valve Client",
 			"Valve Steam",
+			"Yandex",
 			"YandexBot",
 			"Yeti",
 			"zoominfobot"

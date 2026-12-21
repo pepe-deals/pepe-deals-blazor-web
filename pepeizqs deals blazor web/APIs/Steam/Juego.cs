@@ -801,7 +801,7 @@ namespace APIs.Steam
 									juego.UltimaActualizacionSteam = DateTimeOffset.FromUnixTimeSeconds(juegoApi.Extra.UltimaActualizacion).UtcDateTime;
 								}
 
-								if (juegoApi?.Extra?.ContenidoSexual?.Contains("This game contains explicit sexual content") == true)
+								if (juegoApi?.Extra?.ContenidoSexual?.Contains("sexual") == true)
 								{
 									juego.MayorEdad = "true";
 								}

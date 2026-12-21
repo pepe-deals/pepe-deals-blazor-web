@@ -62,29 +62,27 @@
 	{
 		<div class="portada-espacio cuerpo-ancho">
 			<a href="/game/@destacadoActual.Juego.IdMaestra.ToString()/@Herramientas.EnlaceAdaptador.Nombre(destacadoActual.Juego.Nombre)/" style="cursor: pointer; border: 0px; padding: 0px; display: block; width: 100%;">
-				<div style="position: relative; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.28),0px 0px 1px 0px rgba(0, 0, 0, 0.24); background-color: @destacadoActual.Color;">
+				<div style="position: relative; box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.28),0px 0px 1px 0px rgba(0, 0, 0, 0.24); background-color: @destacadoActual.Color; transition: background-color 0.6s ease;">
 					<div class="destacado-mostrar" @onmouseover="@(e => EnseñarDestacadoVideo(e, destacadoActual?.Juego))">
+						@if (juegoAnterior != null)
+						{
+							<img class="destacado-imagen" src="@Herramientas.Ficheros.Imagenes.ServidorExterno(juegoAnterior.Imagenes?.Library_1920x620, 1314, 424)" alt="" />
+						}
+
+						<img @key="destacadoActual?.Juego?.Id" class="destacado-imagen @(animarEntrada == true ? "destacado-imagen-entrada" : "")" src="@Herramientas.Ficheros.Imagenes.ServidorExterno(destacadoActual?.Juego?.Imagenes?.Library_1920x620, 1314, 424)" alt="@destacadoActual?.Juego?.Nombre" fetchpriority="high">
+
 						@if (string.IsNullOrEmpty(videoDestacado) == false)
 						{
-							<div class="destacado-fondo">
-								<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(destacadoActual?.Juego?.Imagenes?.Library_1920x620, 1314, 424)" style="width: 100%;" alt="@destacadoActual?.Juego?.Nombre" fetchpriority="high">
-							</div>
-
 							<div class="destacado-video">
-								<video onloadedmetadata="this.muted=true" playsinline autoplay loop muted>
+								<video @key="videoDestacado" onloadedmetadata="this.muted=true" onplaying="this.classList.add('visible')" playsinline autoplay loop muted>
 									<source src="@videoDestacado" type="video/mp4" />
 									<source src="@videoDestacado.Replace(".mp4", ".webm")" type="video/webm" />
 								</video>
 							</div>
 						}
-						else
-						{
-							<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(destacadoActual?.Juego?.Imagenes?.Library_1920x620, 1314, 424)" style="width: 100%; aspect-ratio: 96/31;" alt="@destacadoActual?.Juego?.Nombre" fetchpriority="high">
-						}
 
-						<div style="background-image: linear-gradient(to bottom, rgba(255,0,0,0), @destacadoActual?.Color);" class="destacado-hueco">
-
-							<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(destacadoActual?.Juego?.Imagenes?.Logo)" class="destacado-logo-medidas" alt="@destacadoActual?.Juego?.Nombre" fetchpriority="high">
+						<div style="--destacado-color: @destacadoActual?.Color;" class="destacado-hueco">
+							<img @key="destacadoActual.Juego.Id" src="@Herramientas.Ficheros.Imagenes.ServidorExterno(destacadoActual?.Juego?.Imagenes?.Logo)" class="destacado-logo-medidas @(animarEntrada == true ? "destacado-imagen-entrada" : "")" alt="@destacadoActual?.Juego?.Nombre" fetchpriority="high">
 
 							<div style="display: flex; align-items: center; margin-bottom: 30px; color: var(--colorTexto); position: relative;">
 								@if (usuarioRegion == TiendaRegion.Europa && destacadoActual?.Juego?.PrecioMinimosHistoricos?.Count > 0 ||
@@ -1534,6 +1532,9 @@ else
 	private int cronometroLimite = 30;
 	[PersistentState] public int minimoReseñasDestacados { get; set; }
 
+	private Juegos.Juego juegoAnterior = null;
+	private bool animarEntrada = false;
+
 	public class JuegoMostrar
 	{
 		public Juegos.Juego Juego { get; set; }
@@ -1557,6 +1558,12 @@ else
 			}
 
 			nuevaPosicion += 1;
+		}
+
+		if (nuevaPosicion != posicionMostrarDestacados)
+		{
+			juegoAnterior = juegosDestacadosMostrar[posicionMostrarDestacados].Juego;
+			animarEntrada = true;
 		}
 
 		posicionMostrarDestacados = nuevaPosicion;
@@ -1594,6 +1601,8 @@ else
 						{
 							if (tomarSiguiente == true)
 							{
+								juegoAnterior = juegosDestacadosMostrar[posicionMostrarDestacados].Juego;
+								animarEntrada = true;
 								posicionMostrarDestacados = posicionMostrarDestacados + 1;
 								videoDestacado = null;
 								break;
@@ -1609,6 +1618,7 @@ else
 
 						if (i == juegosDestacadosMostrar.Count)
 						{
+							juegoAnterior = juegosDestacadosMostrar[posicionMostrarDestacados].Juego;
 							juegosDestacadosMostrar.Clear();
 
 							List<Juegos.Juego> juegosDestacadosMostrar2 = await CargarJuegosDestacados(6);
@@ -1616,6 +1626,7 @@ else
 							if (juegosDestacadosMostrar2?.Count > 0)
 							{
 								posicionMostrarDestacados = 0;
+								animarEntrada = true;
 								videoDestacado = null;
 
 								foreach (var juego in juegosDestacadosMostrar2)
