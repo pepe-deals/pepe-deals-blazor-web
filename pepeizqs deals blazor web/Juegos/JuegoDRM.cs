@@ -1213,6 +1213,7 @@ namespace Juegos
 					"windows",
 					"windows 10",
 					"windows store",
+					"winx software",
 					"winxvideo",
 					"winzip",
 					"wolf game",
