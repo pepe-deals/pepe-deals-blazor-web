@@ -958,6 +958,7 @@ namespace Juegos
 					"paul martin's american grill",
 					"paypal instant top up",
 					"paysafecard player pass",
+					"pcs",
 					"peet's coffee",
 					"peohe's",
 					"perigold.com",
