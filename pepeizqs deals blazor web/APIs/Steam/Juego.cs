@@ -111,11 +111,11 @@ namespace APIs.Steam
 
 							if (juegoApi?.Info?.Desarrolladores?.Count > 0)
 							{
-								List<Juegos.JuegoCaracteristicasCurator> desarrolladores = new List<Juegos.JuegoCaracteristicasCurator>();
+								List<JuegoCaracteristicasCurator> desarrolladores = new List<JuegoCaracteristicasCurator>();
 
 								foreach (var desarrollador in juegoApi.Info.Desarrolladores)
 								{
-									Juegos.JuegoCaracteristicasCurator desarrollador2 = new Juegos.JuegoCaracteristicasCurator
+									JuegoCaracteristicasCurator desarrollador2 = new JuegoCaracteristicasCurator
 									{
 										Id = desarrollador.Id,
 										Nombre = desarrollador.Nombre
@@ -129,11 +129,11 @@ namespace APIs.Steam
 
 							if (juegoApi?.Info?.Editores?.Count > 0)
 							{
-								List<Juegos.JuegoCaracteristicasCurator> editores = new List<Juegos.JuegoCaracteristicasCurator>();
+								List<JuegoCaracteristicasCurator> editores = new List<JuegoCaracteristicasCurator>();
 
 								foreach (var editor in juegoApi.Info.Editores)
 								{
-									Juegos.JuegoCaracteristicasCurator editor2 = new Juegos.JuegoCaracteristicasCurator
+									JuegoCaracteristicasCurator editor2 = new JuegoCaracteristicasCurator
 									{
 										Id = editor.Id,
 										Nombre = editor.Nombre
@@ -147,11 +147,11 @@ namespace APIs.Steam
 
 							if (juegoApi?.Info?.Franquicias?.Count > 0)
 							{
-								List<Juegos.JuegoCaracteristicasCurator> franquicias = new List<Juegos.JuegoCaracteristicasCurator>();
+								List<JuegoCaracteristicasCurator> franquicias = new List<JuegoCaracteristicasCurator>();
 
 								foreach (var franquicia in juegoApi.Info.Franquicias)
 								{
-									Juegos.JuegoCaracteristicasCurator franquicia2 = new Juegos.JuegoCaracteristicasCurator
+									JuegoCaracteristicasCurator franquicia2 = new JuegoCaracteristicasCurator
 									{
 										Id = franquicia.Id,
 										Nombre = franquicia.Nombre
@@ -676,6 +676,18 @@ namespace APIs.Steam
 								}
 							}
 
+							if (string.IsNullOrEmpty(juegoApi?.Extra?.EnlacesyInfo?.WebOficial) == false)
+							{
+								if (caracteristicas.Enlaces == null)
+								{
+									caracteristicas.Enlaces = new List<string> { juegoApi?.Extra?.EnlacesyInfo?.WebOficial };
+								}
+								else
+								{
+									caracteristicas.Enlaces.Add(juegoApi?.Extra?.EnlacesyInfo?.WebOficial);
+								}
+							}
+
 							#endregion
 
 							#region Precio 
@@ -760,7 +772,7 @@ namespace APIs.Steam
 								Delistado = delistado
 							};
 
-							if (tipo == Juegos.JuegoTipo.DLC || tipo == Juegos.JuegoTipo.Music)
+							if (tipo == JuegoTipo.DLC || tipo == JuegoTipo.Music)
 							{
 								juego.Imagenes.Logo = null;
 								juego.Imagenes.Library_600x900 = null;
@@ -801,7 +813,7 @@ namespace APIs.Steam
 									juego.UltimaActualizacionSteam = DateTimeOffset.FromUnixTimeSeconds(juegoApi.Extra.UltimaActualizacion).UtcDateTime;
 								}
 
-								if (juegoApi?.Extra?.ContenidoSexual?.Contains("sexual") == true)
+								if (juegoApi?.Extra?.ContenidoSexual?.Contains("sex") == true)
 								{
 									juego.MayorEdad = "true";
 								}
@@ -824,8 +836,8 @@ namespace APIs.Steam
 
 							if (precio != null)
 							{
-								juego.PrecioActualesTiendas = new List<Juegos.JuegoPrecio> { precio };
-								juego.PrecioMinimosHistoricos = new List<Juegos.JuegoPrecio> { precio };
+								juego.PrecioActualesTiendas = new List<JuegoPrecio> { precio };
+								juego.PrecioMinimosHistoricos = new List<JuegoPrecio> { precio };
 							}
 
 							return juego;
@@ -1490,6 +1502,9 @@ namespace APIs.Steam
 
 		[JsonPropertyName("public_branch_time_updated")]
 		public int UltimaActualizacion { get; set; }
+
+		[JsonPropertyName("links_and_info")]
+		public SteamJuegoAPI2EnlacesyInfo EnlacesyInfo { get; set; }
 	}
 
 	public class SteamJuegoAPI2JuegoExtraAntichetos
@@ -1523,6 +1538,12 @@ namespace APIs.Steam
 
 		[JsonPropertyName("loc_token")]
 		public string Token { get; set; }
+	}
+
+	public class SteamJuegoAPI2EnlacesyInfo
+	{
+		[JsonPropertyName("website")]
+		public string WebOficial { get; set; }
 	}
 
 	#endregion

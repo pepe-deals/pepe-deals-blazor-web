@@ -110,7 +110,7 @@ namespace APIs.Fanatical
 							await BaseDatos.Admin.Actualizar.TiendasValorAdicional(region, Generar().Id, "valorAdicional", proximaTanda);
 						}
 
-						juegos.Clear();
+						juegos?.Clear();
 						juegos = null;
 						GC.Collect();
 					}
@@ -308,7 +308,7 @@ namespace APIs.Fanatical
 		public List<FanaticalBundleProducto> Productos { get; set; } = new List<FanaticalBundleProducto>();
 
 		[JsonPropertyName("price")]
-		public Dictionary<string, decimal> Precio { get; set; }
+		public Dictionary<string, decimal?> Precio { get; set; }
 	}
 
 	public class FanaticalBundleProducto
