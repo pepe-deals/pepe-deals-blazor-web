@@ -81,6 +81,7 @@ public static class PrefijosSospechosos
 		"221.8.",
 		"222.141.",
 		"23.21.",
+		"23.230.",
 		"3.210.",
 		"3.212.",
 		"3.230.",
