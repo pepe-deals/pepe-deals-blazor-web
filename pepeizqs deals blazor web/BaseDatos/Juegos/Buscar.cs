@@ -85,7 +85,7 @@ namespace BaseDatos.Juegos
 				) AS SuscripcionesPasados
 			FROM juegos j";
 
-			if (string.IsNullOrEmpty(id) == false)
+			if (int.TryParse(id, out int idNumero) == true && idNumero > 0)
 			{
 				try
 				{
@@ -101,7 +101,7 @@ namespace BaseDatos.Juegos
 			}
 			else
 			{
-				if (string.IsNullOrEmpty(idSteam) == false)
+				if (int.TryParse(idSteam, out int idSteamNumero) == true && idSteamNumero > 0)
 				{
 					try
 					{
