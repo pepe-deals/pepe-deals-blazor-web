@@ -1,31 +1,34 @@
 ﻿@using System.Globalization
 @using System.Text.Encodings.Web
-@using Microsoft.VisualBasic
 
 <HeadContent>
-	@if (!string.IsNullOrEmpty(titulo))
+	@if (string.IsNullOrEmpty(titulo) == false)
 	{
 		<PageTitle>@titulo</PageTitle>
 		<meta property="og:title" content="@titulo" />
 	}
 
-	@if (!string.IsNullOrEmpty(descripcion))
+	@if (string.IsNullOrEmpty(descripcion) == false)
 	{
 		<meta name="description" content="@descripcion" />
 		<meta property="og:description" content="@descripcion" />
 	}
 
-	@if (!string.IsNullOrEmpty(imagen))
+	@if (string.IsNullOrEmpty(imagen) == false)
 	{
 		<meta property="og:image" content="@imagen" />
 		<meta name="twitter:card" content="summary_large_image" />
 	}
 
-	@if (!string.IsNullOrEmpty(enlace))
+	@if (string.IsNullOrEmpty(enlace) == false)
 	{
-		<link rel="canonical" href="@enlace" />
-		<meta property="og:url" content="@enlace" />
-		<meta property="og:type" content="website" />
+		if (tipo != Tipo.Noticia)
+		{
+			<link rel="canonical" href="@enlace" />
+			<meta property="og:url" content="@enlace" />
+		}
+
+		<meta property="og:type" content="@(tipo == Tipo.Noticia ? "article" : "website")" />
 	}
 
 	@if (tipo == Tipo.Bundles && !string.IsNullOrEmpty(contenidoJsonBundles))
@@ -820,6 +823,10 @@
 			else if (idLower.Contains('d') == true)
 			{
 				texto = Herramientas.Idiomas.BuscarTexto(idioma, "Deck" + idLower.Replace("d", ""), "Filter");
+			}
+			else if (idLower.Contains('a') == true)
+			{
+				texto = Herramientas.Idiomas.BuscarTexto(idioma, idLower.Replace("a", ""), "Categories");
 			}
 
 			if (string.IsNullOrEmpty(texto) == false)

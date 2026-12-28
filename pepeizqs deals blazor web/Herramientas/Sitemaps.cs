@@ -15,7 +15,7 @@ namespace Herramientas
 				"https://" + dominio + "/sitemap-main.xml"
 			];
 
-			int cantidadJuegos = await global::BaseDatos.Sitemaps.Buscar.Cantidad("juegos");
+			int cantidadJuegos = await BaseDatos.Sitemaps.Buscar.Cantidad("juegos");
 
 			if (cantidadJuegos > 0)
 			{
@@ -30,7 +30,7 @@ namespace Herramientas
 				}
 			}
 
-			int cantidadBundles = await global::BaseDatos.Sitemaps.Buscar.Cantidad("bundles");
+			int cantidadBundles = await BaseDatos.Sitemaps.Buscar.Cantidad("bundles");
 
 			if (cantidadBundles > 0)
 			{
@@ -45,7 +45,7 @@ namespace Herramientas
 				}
 			}
 
-			int cantidadGratis = await global::BaseDatos.Sitemaps.Buscar.Cantidad("gratis");
+			int cantidadGratis = await BaseDatos.Sitemaps.Buscar.Cantidad("gratis");
 
 			if (cantidadGratis > 0)
 			{
@@ -98,7 +98,7 @@ namespace Herramientas
 				//}
 			}
 
-			int cantidadCurators = await global::BaseDatos.Sitemaps.Buscar.Cantidad("curators");
+			int cantidadCurators = await BaseDatos.Sitemaps.Buscar.Cantidad("curators");
 
 			if (cantidadCurators > 0)
 			{
@@ -347,7 +347,7 @@ namespace Herramientas
 				minimo = 0;
 			}
 
-			List<string> lineas = await global::BaseDatos.Sitemaps.Buscar.Juegos(dominio, minimo - 1, maximo);
+			List<string> lineas = await BaseDatos.Sitemaps.Buscar.Juegos(dominio, minimo - 1, maximo);
 
 			if (lineas.Count > 0)
 			{
@@ -382,7 +382,7 @@ namespace Herramientas
 				minimo = 0;
 			}
 
-			List<string> lineas = await global::BaseDatos.Sitemaps.Buscar.Bundles(dominio, minimo - 1, maximo);
+			List<string> lineas = await BaseDatos.Sitemaps.Buscar.Bundles(dominio, minimo - 1, maximo);
 
 			if (lineas.Count > 0)
 			{
@@ -417,7 +417,7 @@ namespace Herramientas
 				minimo = 0;
 			}
 
-			List<string> lineas = await global::BaseDatos.Sitemaps.Buscar.Gratis(dominio, minimo - 1, maximo);
+			List<string> lineas = await BaseDatos.Sitemaps.Buscar.Gratis(dominio, minimo - 1, maximo);
 
 			if (lineas.Count > 0)
 			{
@@ -479,7 +479,7 @@ namespace Herramientas
 							  xmlns:news=""http://www.google.com/schemas/sitemap-news/0.9""
 							  xmlns:xhtml=""http://www.w3.org/1999/xhtml"">");
 
-			List<string> lineas = await global::BaseDatos.Sitemaps.Buscar.NoticiasUltimas(dominio, "en");
+			List<string> lineas = await BaseDatos.Sitemaps.Buscar.NoticiasUltimas(dominio, "en");
 
 			if (lineas.Count > 0)
 			{

@@ -247,7 +247,7 @@ namespace BaseDatos.Sitemaps
 
 						texto = texto + @$"<news:title>{tituloEn}</news:title>
 											</news:news>
-											<xhtml:link rel=""alternate"" hreflang=""es"" href=""https://{dominio}/news/{id.ToString()}/{EnlaceAdaptador.Nombre(tituloEs)}"" />
+											<xhtml:link rel=""alternate"" hreflang=""es"" href=""https://{dominio}/news/{id.ToString()}/{EnlaceAdaptador.Nombre(tituloEs)}/"" />
 											</url>";
 
 						lineas.Add(texto);
@@ -273,7 +273,7 @@ namespace BaseDatos.Sitemaps
 
 						texto = texto + @$"<news:title>{tituloEs}</news:title>
 											</news:news>
-											<xhtml:link rel=""alternate"" hreflang=""en"" href=""https://{dominio}/news/{id.ToString()}/{EnlaceAdaptador.Nombre(tituloEn)}"" />
+											<xhtml:link rel=""alternate"" hreflang=""en"" href=""https://{dominio}/news/{id.ToString()}/{EnlaceAdaptador.Nombre(tituloEn)}/"" />
 											</url>";
 
 						lineas.Add(texto);

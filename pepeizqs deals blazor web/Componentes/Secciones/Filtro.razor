@@ -27,6 +27,11 @@ else
 		<div class="cuerpo-ancho sub-subcabecera">
 			<h1 style="font-size: 18px; width: fit-content; margin: 0px; padding: 9px 0px;">
 				@Herramientas.Idiomas.BuscarTexto(idioma, "Title", "Filter")
+
+				@if (idsLista?.Count == 1 && idsLista[0].StartsWith("a"))
+				{
+					<text> • @Herramientas.Idiomas.BuscarTexto(idioma, idsLista[0].Substring(1), "Categories")</text>
+				}
 			</h1>
 		</div>
 	</div>
@@ -121,11 +126,12 @@ else
 						}
 					}
 
-					if (id.Contains("c") == true)
+					if (id.Contains("c") == true || id.Contains("a") == true)
 					{
-						string letra = "c";
-						string cadena = id.Replace(letra, null);
-						string categoria = Herramientas.Idiomas.BuscarTexto(idioma, "String5", "Filter") + " • " + Herramientas.Idiomas.BuscarTexto(idioma, cadena, "Categories");
+						string letra = id.Substring(0, 1);
+						string cadena = id.Substring(1);
+						string grupo = letra == "a" ? "String10" : "String5";
+						string categoria = Herramientas.Idiomas.BuscarTexto(idioma, grupo, "Filter") + " • " + Herramientas.Idiomas.BuscarTexto(idioma, cadena, "Categories");
 
 						if (string.IsNullOrEmpty(categoria) == false)
 						{
