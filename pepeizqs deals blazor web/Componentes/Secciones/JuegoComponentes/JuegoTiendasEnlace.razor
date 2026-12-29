@@ -244,7 +244,8 @@
         { "String10", new[] { "Platinum Edition" } },
         { "String11", new[] { "Day One Edition" } },
         { "String12", new[] { "Gold Edition" } },
-        { "String13", new[] { "Complete Edition" } }
+        { "String13", new[] { "Complete Edition" } },
+        { "String14", new[] { "Premium Deluxe Edition" } }
     };
 
     protected override async Task OnInitializedAsync()
@@ -394,6 +395,11 @@
         {
             oferta = System.Text.RegularExpressions.Regex.Replace(oferta, @"\s+", " ").Trim();
 
+            if (oferta.EndsWith("Standard Edition", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return null; //Edicion estandar
+            }
+
             if (Herramientas.Buscador.LimpiarNombre(juego) != Herramientas.Buscador.LimpiarNombre(oferta))
             {
                 string nuevoTexto = oferta.Replace(juego, null);
@@ -498,9 +504,30 @@
                         }
                     }
 
+                    var coincidencia = edicionesEquivalentes
+                        .SelectMany(g => g.Value.Select(v => (Clave: g.Key, Variante: v)))
+                        .Where(x => oferta.EndsWith(x.Variante, StringComparison.OrdinalIgnoreCase)
+                                 && juego.EndsWith(x.Variante, StringComparison.OrdinalIgnoreCase) == false)
+                        .OrderByDescending(x => x.Variante.Length)
+                        .FirstOrDefault();
+
+                    if (coincidencia.Clave != null)
+                    {
+                        if (coincidencia.Clave == "String2") //Edicion estandar
+                        {
+                            return null;
+                        }
+
+                        return Herramientas.Idiomas.BuscarTexto(idioma, coincidencia.Clave, "GameEditions");
+                    }
+
                     if (nuevoTexto.Length > 4 && nuevoTexto != "Edition")
                     {
                         return nuevoTexto;
+                    }
+                    else if (nuevoTexto.Length < 5)
+                    {
+                        return null;
                     }
                 }
             }

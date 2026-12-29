@@ -49,7 +49,7 @@ namespace APIs.IndieGala
 			int i = 1;
 			while (i <= totalPaginas)
 			{
-				string html = await Decompiladores.Estandar("https://www.indiegala.com/store_games_rss?&sale=true&page=" + i.ToString());
+				string html = await Decompiladores.GZipFormato("https://www.indiegala.com/store_games_rss?&sale=true&page=" + i.ToString());
 
 				if (string.IsNullOrEmpty(html) == false)
 				{

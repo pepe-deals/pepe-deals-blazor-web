@@ -12,7 +12,18 @@
                     @foreach (var opcion in OpcionesFiltro())
                     {
                         <button class="juego-boton-pequeño" @onclick="() => CambiarFiltro(opcion.Valor)" style="width: fit-content; padding: 8px 12px; font-size: 14px; @(filtroEdicion == opcion.Valor ? "border: 1px solid rgba(255,255,255,0.2);" : "opacity: 0.5;")">
-                            @opcion.Texto
+                            <div style="display: flex; align-items: center; gap: 5px;">
+                                <div>
+                                    @opcion.Texto
+                                </div>
+                                
+                                @if (opcion.PrecioMinimo > 0)
+                                {
+                                    <div>
+                                        (@(region == TiendaRegion.Europa ? Herramientas.Precios.Euro(opcion.PrecioMinimo) : Herramientas.Precios.Dolar(opcion.PrecioMinimo)))
+                                    </div>
+                                }
+                            </div>
                         </button>
                     }
                 </div>
@@ -321,19 +332,24 @@ else
 
     private bool CoincideFiltro(JuegoPrecio p)
     {
-        if (filtroEdicion == FiltroTodos)
+        return CoincideFiltro(p, filtroEdicion);
+    }
+
+    private bool CoincideFiltro(JuegoPrecio p, string filtro)
+    {
+        if (filtro == FiltroTodos)
         {
             return true;
         }
 
         ediciones.TryGetValue(p.Enlace + p.Tienda, out string edicion);
 
-        if (filtroEdicion == FiltroEstandar)
+        if (filtro == FiltroEstandar)
         {
             return edicion == null;
         }
 
-        return string.Equals(edicion, filtroEdicion, StringComparison.OrdinalIgnoreCase);
+        return string.Equals(edicion, filtro, StringComparison.OrdinalIgnoreCase);
     }
 
     private bool MostrarFiltro()
@@ -341,28 +357,31 @@ else
         return Herramientas.Bots.UserAgentEsBot(userAgent) == false && edicionesDisponibles.Count + (hayEstandar ? 1 : 0) + (hayBundles ? 1 : 0) >= 2;
     }
 
-    private List<(string Valor, string Texto)> OpcionesFiltro()
+    private List<(string Valor, string Texto, decimal PrecioMinimo)> OpcionesFiltro()
     {
-        var opciones = new List<(string Valor, string Texto)>();
+        var opciones = new List<(string Valor, string Texto, decimal PrecioMinimo)>();
 
         if (hayEstandar == true)
         {
-            opciones.Add((FiltroEstandar, Herramientas.Idiomas.BuscarTexto(idioma, "String2", "GameEditions")));
+            opciones.Add((FiltroEstandar, Herramientas.Idiomas.BuscarTexto(idioma, "String2", "GameEditions"), ObtenerPrecioMinimo(FiltroEstandar)));
         }
 
         foreach (var edicion in edicionesDisponibles)
         {
-            opciones.Add((edicion, edicion));
+            opciones.Add((edicion, edicion, ObtenerPrecioMinimo(edicion)));
         }
 
         if (hayBundles == true)
         {
-            opciones.Add((FiltroBundles, Herramientas.Idiomas.BuscarTexto(idioma, "String3", "GameEditions")));
+            opciones.Add((FiltroBundles, Herramientas.Idiomas.BuscarTexto(idioma, "String3", "GameEditions"), ObtenerPrecioMinimo(FiltroBundles)));
         }
 
-        opciones = opciones.OrderBy(o => o.Texto, StringComparer.CurrentCultureIgnoreCase).ToList();
+        opciones = opciones
+             .OrderBy(o => o.PrecioMinimo > 0 ? o.PrecioMinimo : decimal.MaxValue)
+             .ThenBy(o => o.Texto, StringComparer.CurrentCultureIgnoreCase)
+             .ToList();
 
-        opciones.Insert(0, (FiltroTodos, Herramientas.Idiomas.BuscarTexto(idioma, "String1", "GameEditions")));
+        opciones.Insert(0, (FiltroTodos, Herramientas.Idiomas.BuscarTexto(idioma, "String1", "GameEditions"), 0));
 
         return opciones;
     }
@@ -371,6 +390,16 @@ else
     {
         filtroEdicion = valor;
         CalcularListas();
+    }
+
+    private decimal ObtenerPrecioMinimo(string filtro)
+    {
+        return preciosActivos
+            .Where(p => CoincideFiltro(p, filtro))
+            .Select(ObtenerPrecioOrden)
+            .Where(p => p > 0)
+            .DefaultIfEmpty(0)
+            .Min();
     }
 
     #endregion

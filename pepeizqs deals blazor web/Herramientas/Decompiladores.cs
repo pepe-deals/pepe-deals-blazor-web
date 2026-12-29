@@ -143,11 +143,6 @@ namespace Herramientas
 			mensaje.Headers.TE.ParseAdd("trailers");
 
 			CookieContainer cookieContainer = new CookieContainer();
-
-			if (enlace.Contains("https://2game.com") == true)
-			{
-				cookieContainer.Add(new Uri(enlace), new Cookie("store", "es_es"));
-			}
 			
 			using (var handler = new HttpClientHandler() { CookieContainer = cookieContainer, UseCookies = true, AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate })
 			{

@@ -3729,6 +3729,24 @@
 
             await Task.WhenAll(tareaIdioma, tareaJuegos, tareaDeseados, tareaAdmin, tareaOpciones);         
         }
+        else
+        {
+            enseñarOpcionesGeforceNow = true;
+            enseñarOpcionesBoosteroid = true;
+            enseñarOpcionesGraficoDuplicados = false;
+            enseñarOpcionesSteamLogros = true;
+            enseñarOpcionesSteamGuardadoNube = true;
+            enseñarOpcionesSteamCromos = false;
+            enseñarOpcionesSteamDeck = true;
+            enseñarOpcionesSteamMachine = true;
+            enseñarOpcionesSteamFrame = false;
+            enseñarOpcionesSteamOS = false;
+            enseñarOpcionesSteamDemo = true;
+            enseñarOpcionesSteamRV = true;
+            enseñarOpcionesGogLogros = true;
+            enseñarOpcionesGogGuardadoNube = true;
+            enseñarOpcionesGogPreservacion = true;
+        }
 
         Task<Juegos.Juego> tareaJuego = juego != null ? Task.FromResult(juego) : BaseDatos.Juegos.Buscar.UnJuego(juegoId);
         juego = await tareaJuego;
@@ -5600,7 +5618,7 @@
         }
     }
 
-    private bool enseñarOpcionesGeforceNow = true;
+    [PersistentState] public bool enseñarOpcionesGeforceNow { get; set; }
 
     private async Task EnseñarGeforceNow()
     {
@@ -5612,7 +5630,7 @@
         }
     }
 
-    private bool enseñarOpcionesBoosteroid = true;
+    [PersistentState] public bool enseñarOpcionesBoosteroid { get; set; }
 
     private async Task EnseñarBoosteroid()
     {
@@ -5624,7 +5642,7 @@
         }
     }
 
-    private bool enseñarOpcionesGraficoDuplicados = true;
+    [PersistentState] public bool enseñarOpcionesGraficoDuplicados { get; set; }
 
     private async Task EnseñarGraficoDuplicados()
     {
@@ -5636,7 +5654,7 @@
         }
     }
 
-    private bool enseñarOpcionesSteamLogros = true;
+    [PersistentState] public bool enseñarOpcionesSteamLogros { get; set; }
 
     private async Task EnseñarSteamLogros()
     {
@@ -5648,7 +5666,7 @@
         }
     }
 
-    private bool enseñarOpcionesSteamGuardadoNube = true;
+    [PersistentState] public bool enseñarOpcionesSteamGuardadoNube { get; set; }
 
     private async Task EnseñarSteamGuardadoNube()
     {
@@ -5660,7 +5678,7 @@
         }
     }
 
-    private bool enseñarOpcionesSteamCromos = false;
+    [PersistentState] public bool enseñarOpcionesSteamCromos { get; set; }
 
     private async Task EnseñarSteamCromos()
     {
@@ -5672,7 +5690,7 @@
         }
     }
 
-    private bool enseñarOpcionesSteamDeck = true;
+    [PersistentState] public bool enseñarOpcionesSteamDeck { get; set; }
 
 	private async Task EnseñarSteamDeck()
 	{
@@ -5684,7 +5702,7 @@
 		}
 	}
 
-    private bool enseñarOpcionesSteamMachine = true;
+    [PersistentState] public bool enseñarOpcionesSteamMachine { get; set; }
 
 	private async Task EnseñarSteamMachine()
 	{
@@ -5696,7 +5714,7 @@
 		}
 	}
 
-    private bool enseñarOpcionesSteamFrame = true;
+    [PersistentState] public bool enseñarOpcionesSteamFrame { get; set; }
 
 	private async Task EnseñarSteamFrame()
 	{
@@ -5708,7 +5726,7 @@
 		}
 	}
 
-    private bool enseñarOpcionesSteamOS = true;
+    [PersistentState] public bool enseñarOpcionesSteamOS { get; set; }
 
 	private async Task EnseñarSteamOS()
 	{
@@ -5720,7 +5738,7 @@
 		}
 	}
 
-    private bool enseñarOpcionesSteamDemo = true;
+    [PersistentState] public bool enseñarOpcionesSteamDemo { get; set; }
 
     private async Task EnseñarSteamDemo()
     {
@@ -5732,7 +5750,7 @@
         }
     }
 
-    private bool enseñarOpcionesSteamRV = true;
+    [PersistentState] public bool enseñarOpcionesSteamRV { get; set; }
 
     private async Task EnseñarSteamRV()
     {
@@ -5744,7 +5762,7 @@
         }
     }
 
-    private bool enseñarOpcionesGogLogros = true;
+    [PersistentState] public bool enseñarOpcionesGogLogros { get; set; }
 
     private async Task EnseñarGogLogros()
     {
@@ -5756,7 +5774,7 @@
         }
     }
 
-    private bool enseñarOpcionesGogGuardadoNube = true;
+    [PersistentState] public bool enseñarOpcionesGogGuardadoNube { get; set; }
 
     private async Task EnseñarGogGuardadoNube()
     {
@@ -5768,7 +5786,7 @@
         }
     }
 
-    private bool enseñarOpcionesGogPreservacion = true;
+    [PersistentState] public bool enseñarOpcionesGogPreservacion { get; set; }
 
     private async Task EnseñarGogPreservacion()
     {
