@@ -17,9 +17,7 @@
 	#nullable disable
 
 	string patreon = Configuracion.GetValue<string>("RedesSociales:Patreon");
-	string discord = Configuracion.GetValue<string>("RedesSociales:Discord");
 	string telegram = Configuracion.GetValue<string>("RedesSociales:Telegram");
-	string twitter = Configuracion.GetValue<string>("RedesSociales:Twitter");
 	string steam = Configuracion.GetValue<string>("RedesSociales:Steam");
 	string bluesky = Configuracion.GetValue<string>("RedesSociales:Bluesky");
 
@@ -39,15 +37,13 @@
 			""contactType"": ""customer service"",
 			""url"": ""https://@dominio/contact/"",
 			""availableLanguage"": [ ""English"", ""Spanish"" ] },
-		""sameAs"": [ ""@patreon"", ""@discord"", ""@telegram"", ""@twitter"", ""@steam"", ""@bluesky""]
+		""sameAs"": [ ""@patreon"", ""@telegram"", ""@steam"", ""@bluesky""]
 	}";
 
 	contenidoJson = contenidoJson.Replace("@dominio", dominio);
 	contenidoJson = contenidoJson.Replace("@descripcion", Herramientas.Idiomas.BuscarTexto(idioma, "Subtitle", "Index"));
 	contenidoJson = contenidoJson.Replace("@patreon", patreon);
-	contenidoJson = contenidoJson.Replace("@discord", discord);
 	contenidoJson = contenidoJson.Replace("@telegram", telegram);
-	contenidoJson = contenidoJson.Replace("@twitter", twitter);
 	contenidoJson = contenidoJson.Replace("@steam", steam);
 	contenidoJson = contenidoJson.Replace("@bluesky", bluesky);
 

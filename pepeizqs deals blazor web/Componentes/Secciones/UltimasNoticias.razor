@@ -66,7 +66,7 @@
 
 		@if (mostrarArchivo == false)
 		{
-			<a href="https://pepeizqapps.com/last-updates" class="enlace-cabecera-noticias">@Herramientas.Idiomas.BuscarTexto(idioma, "String25", "Footer")</a>
+			<a href="https://pepeizqapps.com/last-updates" class="enlace-cabecera-noticias" target="_blank">@Herramientas.Idiomas.BuscarTexto(idioma, "String25", "Footer")</a>
 		}
 		
 		<div class="tooltip-juego" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String1", "LastNews")">
@@ -112,8 +112,8 @@
 						</a>
 					</div>
 
-					<div style="width: 100%; display: flex; flex-direction: column; gap: 20px; padding: 20px;">
-						<div style="padding: 0px 20px; display: flex; align-items: center; gap: 20px;">
+					<div style="width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 25px;">
+						<div style="display: flex; align-items: center; gap: 20px; justify-content: space-between;">
 							<div style="font-size: 20px; line-height: 30px;">
 								@noticiaTitulo
 							</div>
@@ -123,7 +123,9 @@
 							</div>
 						</div>
 
-						<div style="padding: 20px 25px; background-color: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);">
+						<hr/>
+
+						<div>
 							@{
 								string texto = Herramientas.Idiomas.ElegirTexto(idioma, noticiaMostrar.ContenidoEn, noticiaMostrar.ContenidoEs);
 
@@ -175,8 +177,8 @@
 	}
 	else
 	{
-		<div class="caja-noticia-contenido cuerpo-ancho" style="margin-top: 40px; margin-bottom: 40px;">
-			<div style="display: flex; align-items: start; gap: 15px; padding: 20px; background-color: rgba(255,255,255,.1);">
+		<div class="caja-archivo-contenido cuerpo-ancho" style="margin-top: 40px; margin-bottom: 40px;">
+			<div style="display: flex; align-items: start; gap: 15px; padding: 20px;">
 				@foreach (var año in años)
 				{
 					<div>
@@ -226,7 +228,7 @@
 							{
 								noticiasMensual.Reverse();
 
-								<div class="caja-noticia-contenido cuerpo-ancho" style="width: 100%;">
+								<div class="caja-archivo-contenido cuerpo-ancho" style="width: 100%;">
 									<div class="caja-archivo-titulo">
 										@Herramientas.Idiomas.BuscarTexto(idioma, "Month." + i.ToString(), "Months")
 									</div>

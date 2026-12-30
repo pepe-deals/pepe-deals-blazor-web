@@ -47,7 +47,7 @@ namespace Herramientas
 				}
 			}
 
-			List<Noticia> noticias = await global::BaseDatos.Noticias.Buscar.Actuales(tipos, dias);
+			List<Noticia> noticias = await BaseDatos.Noticias.Buscar.Actuales(tipos, dias);
 
 			if (noticias?.Count > 0)
 			{
@@ -132,7 +132,7 @@ namespace Herramientas
 				}
 			}
 
-			List<Noticia> noticias = await global::BaseDatos.Noticias.Buscar.Actuales(tipos, dias);
+			List<Noticia> noticias = await BaseDatos.Noticias.Buscar.Actuales(tipos, dias);
 
 			if (noticias?.Count > 0)
 			{

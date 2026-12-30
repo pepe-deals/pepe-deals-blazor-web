@@ -105,20 +105,19 @@ namespace Herramientas
 			var directorio = Path.GetDirectoryName(rutaOriginal);
 			var nombre = Path.GetFileNameWithoutExtension(rutaOriginal);
 
-			float lado = Math.Min(bitmap.Width, bitmap.Height);
-			var origen = new SKRect(
-				(bitmap.Width - lado) / 2f,
-				(bitmap.Height - lado) / 2f,
-				(bitmap.Width + lado) / 2f,
-				(bitmap.Height + lado) / 2f);
+			var origen = new SKRect(0, 0, bitmap.Width, bitmap.Height);
 
 			for (int i = 0; i < Tamaños.Length; i++)
 			{
-				using SKBitmap redimensionada = new SKBitmap(Tamaños[i], Tamaños[i]);
+				float escala = (float)Tamaños[i] / Math.Max(bitmap.Width, bitmap.Height);
+				int ancho = Math.Max(1, (int)Math.Round(bitmap.Width * escala));
+				int alto = Math.Max(1, (int)Math.Round(bitmap.Height * escala));
+
+				using SKBitmap redimensionada = new SKBitmap(ancho, alto);
 				using (SKCanvas canvas = new SKCanvas(redimensionada))
 				{
 					canvas.Clear(SKColors.Transparent);
-					canvas.DrawImage(imagen, origen, new SKRect(0, 0, Tamaños[i], Tamaños[i]), muestreo);
+					canvas.DrawImage(imagen, origen, new SKRect(0, 0, ancho, alto), muestreo);
 				}
 
 				var rutaNueva = Path.Combine(directorio!, $"{nombre}{Sufijos[i]}.webp");

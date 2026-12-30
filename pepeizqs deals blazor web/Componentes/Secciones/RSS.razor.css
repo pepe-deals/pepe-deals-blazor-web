@@ -1,21 +1,12 @@
-* {
-    --glaseadoBorde: #FFFFFF1A;
-    --glaseadoFondo: rgba(45, 47, 54, 0.70);
-}
-
 .caja-rss-contenido {
-    background-color: var(--fondoSubsubcabecera);
-    box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);
-    border-radius: 20px;
-    border: 2px solid var(--glaseadoBorde);
+    background-color: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
 }
 
 .caja-rss-titulo {
-    background: color-mix(in srgb, var(--fondoSubcabecera) 45%, var(--fondoBotonPequeño));
+    background-color: rgba(0,0,0,.5);
     font-size: 18px;
     padding: 20px 30px;
-    border-top-left-radius: inherit;
-    border-top-right-radius: inherit;
 }
 
 .juego-boton-pequeño {

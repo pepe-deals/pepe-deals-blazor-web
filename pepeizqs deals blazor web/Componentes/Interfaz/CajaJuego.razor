@@ -784,8 +784,16 @@
 		{
 			string claveGratis = juego.Id.ToString() + "-" + drmGratis.ToString();
 			Gratis2.Gratis gratis = Gratis2.GratisCargar.DevolverGratis(tipoGratis);
+			int progreso = CalcularProgreso();
+			string colorProgreso = ColorProgreso(progreso);
+			string bordeColor = string.Empty;
 
-			<a @key="@claveGratis" class="boton-pequeño" style="padding: 0px; @fondoColor" href="@enlaceGratis" target="@enlaceNuevaPestaña">
+			if (colorProgreso == "--fondoPeligro")
+			{
+				bordeColor = "border: 2px solid var(--fondoPeligro);";
+			}
+
+			<a @key="@claveGratis" class="boton-pequeño" style="padding: 0px; @fondoColor @bordeColor" href="@enlaceGratis" target="@enlaceNuevaPestaña">
 				<div style="width: 100%; text-align: center;">
 					<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(juego.Imagenes.Header_460x215)" style="max-width: 100%; display: block;" alt="@juego.Nombre" loading="lazy" />
 
@@ -797,6 +805,26 @@
 							{
 								<img src="@Juegos.JuegoDRM2.SacarImagen(drmGratis)" style="width: 28px; height: 28px; display: block;" alt="@Juegos.JuegoDRM2.DevolverDRM(drmGratis)" loading="lazy" />
 							}
+						</div>
+					</div>
+
+					<div style="text-align: center; font-size: 14px; margin-bottom: 5px; opacity: 0.7;">
+						@Herramientas.Idiomas.BuscarTexto(idioma, "String13", "Free")
+					</div>
+
+					<div style="display: flex; align-items: center; gap: 15px; margin: 0px 15px 10px 15px;">
+						<div style="flex: 1; height: 8px; background: var(@colorProgreso); border: 1px solid var(@colorProgreso); overflow: hidden;">
+							<div style="width: @(progreso)%; height: 100%; background-color: rgba(0,0,0,.8);"></div>
+						</div>
+
+						<div style="flex-shrink: 0; display: flex; justify-content: space-between; font-size: 15px; opacity: 0.8;">
+							<div class="contador-gratis-caja" hidden>
+								<div class="contador-gratis" data-fin="@fechaTerminaGratis.ToString("o")"></div>
+							</div>
+						</div>
+
+						<div style="flex: 1; height: 8px; background-color: rgba(0,0,0,.8); border: 1px solid var(@colorProgreso); overflow: hidden;">
+							<div style="width: @(100 - progreso)%; height: 100%; background-color: var(@colorProgreso);"></div>
 						</div>
 					</div>
 				</div>
@@ -952,6 +980,12 @@
 
 	[Parameter]
 	public Gratis2.GratisTipo tipoGratis { get; set; } = Gratis2.GratisTipo.Desconocido;
+
+	[Parameter]
+	public DateTime fechaEmpiezaGratis { get; set; }
+
+	[Parameter]
+	public DateTime fechaTerminaGratis { get; set; }
 
 	[Parameter]
 	public int idSuscripcion { get; set; }
@@ -1149,6 +1183,15 @@
 			}
 			catch {}
         }
+
+		if (tipo == Tipo.Gratis && moduloJs != null)
+		{
+			try
+			{
+				await moduloJs.InvokeVoidAsync("iniciarContadores");
+			}
+			catch { }
+		}
 	}
 
 	public async ValueTask DisposeAsync()
@@ -1209,6 +1252,39 @@
 			}
 			catch { }
 		}
+	}
+
+	#endregion
+
+	#region Barra Progreso Gratis
+
+	private int CalcularProgreso()
+	{
+		double total = (fechaTerminaGratis - fechaEmpiezaGratis).TotalSeconds;
+
+		if (total <= 0)
+		{
+			return 100;
+		}
+
+		double transcurrido = (DateTime.Now - fechaEmpiezaGratis).TotalSeconds;
+
+		return (int)Math.Clamp(transcurrido * 100 / total, 0, 100);
+	}
+
+	private string ColorProgreso(int progreso)
+	{
+		if (progreso >= 85)
+		{
+			return "--fondoPeligro";
+		}
+
+		if (progreso >= 60)
+		{
+			return "--fondoAlerta";
+		}
+
+		return "--fondoBien";
 	}
 
 	#endregion

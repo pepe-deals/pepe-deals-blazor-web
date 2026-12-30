@@ -128,7 +128,7 @@
     padding: 20px;
     font-size: 20px;
     background-color: rgba(0,0,0,.95);
-    border: 1px solid rgba(255,255,255,0.3);
+    border: 1px solid rgba(255,255,255,.3);
     transition: transform 0.2s ease, border-color 0.2s ease;
     width: 100%;
     display: block;
@@ -139,4 +139,5 @@
     .boton-bundle-abrir:hover {
         transform: scale(1.01);
         border-color: rgba(255,255,255,.6);
+        color: var(--colorTextoHover);
     }
