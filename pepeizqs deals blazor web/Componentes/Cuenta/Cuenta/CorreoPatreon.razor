@@ -1,13 +1,9 @@
-﻿@using System.Net.Mail
-@using Microsoft.AspNetCore.Identity
-@using pepeizqs_deals_web.Data
+﻿@using pepeizqs_deals_web.Data
+@using System.Net.Mail
 
-@inject UserManager<Usuario> UserManager
-@inject IHttpContextAccessor Contexto
-
-<div style="padding: 30px; display: flex; flex-direction: column; gap: 15px;">
+<div style="padding: 30px; display: flex; flex-direction: column; gap: 20px;">
 	<div class="caja-cuenta-bloque">
-		<div style="font-size: 14px;">
+		<div>
 			@Herramientas.Idiomas.BuscarTexto(idioma, "String14", "PatreonStore")
 		</div>
 
@@ -15,7 +11,7 @@
 
 		@if (string.IsNullOrEmpty(correoAlternativo) == false && correoUsado == true)
 		{
-			<div style="font-size: 14px;">
+			<div>
 				@Herramientas.Idiomas.BuscarTexto(idioma, "String16", "PatreonStore")
 			</div>
 		}
@@ -32,19 +28,36 @@
 	[Parameter]
 	public string usuarioId { get; set; }
 
-	private Usuario usuario = new Usuario();
+	[PersistentState] public Usuario opciones { get; set; }
 
 	protected override async Task OnInitializedAsync()
 	{
-		usuario = await UserManager.GetUserAsync(Contexto.HttpContext.User);
+		Task tareaOpciones = (cargadoUsuarioOpciones == false) ? CargarUsuarioOpciones(usuarioId) : Task.CompletedTask;
 
-		if (usuario != null)
-		{
-			correoAlternativo = usuario.PatreonMail;
-		}
+		await Task.WhenAll(tareaOpciones);
 	}
 
-	private string correoAlternativo = null;
+	#region Inicio Tareas
+
+	[PersistentState] public bool cargadoUsuarioOpciones { get; set; }
+
+	public async Task CargarUsuarioOpciones(string usuarioId)
+	{
+		cargadoUsuarioOpciones = false;
+
+		opciones = await BaseDatos.Usuarios.Buscar.OpcionesPatreon(usuarioId);
+
+		if (opciones != null)
+		{
+			correoAlternativo = opciones.PatreonMail;
+		}
+
+		cargadoUsuarioOpciones = true;
+	}
+
+	#endregion
+
+	[PersistentState] public string correoAlternativo { get; set; }
 	private bool correoUsado = false;
 
 	private async Task CambiarCorreo(ChangeEventArgs texto)

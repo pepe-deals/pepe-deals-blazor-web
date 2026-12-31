@@ -1,7 +1,6 @@
 .caja-perfil-contenido {
-    background-color: var(--fondoCuentaBloque);
-    border: 1px solid var(--glaseadoBorde);
-    padding: 30px;
+    background-color: rgba(0,0,0,.2);
+    border: 1px solid rgba(0,0,0,.5);
     border-radius: 5px;
 }
 

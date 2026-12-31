@@ -78,7 +78,7 @@
 						}
 
 						<div style="--destacado-color: @destacadoActual?.Color;" class="destacado-hueco">
-							<img @key="destacadoActual.Juego.Id" src="@Herramientas.Ficheros.Imagenes.ServidorExterno(destacadoActual?.Juego?.Imagenes?.Logo)" class="destacado-logo-medidas @(animarEntrada == true ? "destacado-imagen-entrada" : "")" alt="@destacadoActual?.Juego?.Nombre" fetchpriority="high">
+							<img @key="destacadoActual?.Juego.Id" src="@Herramientas.Ficheros.Imagenes.ServidorExterno(destacadoActual?.Juego?.Imagenes?.Logo)" class="destacado-logo-medidas @(animarEntrada == true ? "destacado-imagen-entrada" : "")" alt="@destacadoActual?.Juego?.Nombre" fetchpriority="high">
 
 							<div style="display: flex; align-items: center; margin-bottom: 30px; color: var(--colorTexto); position: relative;">
 								@if (usuarioRegion == TiendaRegion.Europa && destacadoActual?.Juego?.PrecioMinimosHistoricos?.Count > 0 ||

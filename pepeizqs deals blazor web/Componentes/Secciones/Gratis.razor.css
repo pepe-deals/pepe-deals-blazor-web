@@ -43,18 +43,22 @@
         backdrop-filter: brightness(50%);
     }
 
-.caja-archivo-contenido {
+.caja-gratis-contenido {
     background-color: var(--fondoSubsubcabecera);
     box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.28),0px 0px 2px 0px rgba(0, 0, 0, 0.24);
     border: 1px solid var(--glaseadoBorde);
     border-radius: 20px;
 }
 
+.caja-archivo-contenido {
+    background-color: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
+    overflow: hidden;
+}
+
 .caja-archivo-titulo {
-    background: color-mix(in srgb, var(--fondoSubcabecera) 45%, var(--fondoBotonPequeño));
+    background-color: rgba(0,0,0,.5);
     padding: 20px 30px;
-    border-top-left-radius: inherit;
-    border-top-right-radius: inherit;
 }
 
 .cargando {

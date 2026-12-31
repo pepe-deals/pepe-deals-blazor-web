@@ -162,7 +162,7 @@ else
 
 	[CascadingParameter] private Herramientas.ContextoUsuarioDatos datos { get; set; }
 
-	private string idioma = "en";
+	[PersistentState] public string idioma { get; set; }
 	private string usuarioId = null;
 	private string userAgent = null;
 
@@ -305,6 +305,8 @@ else
 			}
 		}
 	}
+
+
 
 	private string CambiarEstilo(bool enseñar)
 	{

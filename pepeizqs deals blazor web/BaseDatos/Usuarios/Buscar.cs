@@ -474,6 +474,34 @@ namespace BaseDatos.Usuarios
 			return null;
 		}
 
+		public static async Task<Usuario> OpcionesPerfilCuenta(string usuarioId)
+		{
+			if (string.IsNullOrEmpty(usuarioId) == true)
+			{
+				return null;
+			}
+
+			string busqueda = @"SELECT ProfileShow, ProfileNickname, ProfileSteamAccount, ProfileGogAccount, ProfileLastPlayed,
+								ProfileGames, ProfileWishlist, ProfileAvatar, ProfileNickname2, 
+								SteamGames, GogGames, AmazonGames, EpicGames, UbisoftGames, EaGames, BattlenetGames,
+								Wishlist, SteamWishlist, GogWishlist
+								FROM AspNetUsers WHERE Id=@Id";
+
+			try
+			{
+				return await Herramientas.Conexiones.Pepedeals.Select(async conexion =>
+				{
+					return await conexion.QueryFirstOrDefaultAsync<Usuario>(busqueda, new { Id = usuarioId });
+				});
+			}
+			catch (Exception ex)
+			{
+				BaseDatos.Errores.Insertar.Mensaje("Usuario Opciones Perfil", ex);
+			}
+
+			return null;
+		}
+
 		public static async Task<Usuario> OpcionesSteam(string usuarioId)
 		{
 			if (string.IsNullOrEmpty(usuarioId) == true)

@@ -399,7 +399,7 @@ builder.Services.AddRateLimiter(opciones =>
 		{
 			return RateLimitPartition.GetFixedWindowLimiter("verify-" + ip, _ => new FixedWindowRateLimiterOptions
 			{
-				PermitLimit = 10,
+				PermitLimit = 30,
 				Window = TimeSpan.FromMinutes(1),
 				QueueLimit = 0
 			});

@@ -70,7 +70,7 @@ namespace APIs.Humble
 						.Select((precio, indice) => new Bundles2.BundleTier
 						{
 							Posicion = indice + 1,
-							Precio = precio.ToString()
+							Precio = precio.ToString("0.00", CultureInfo.InvariantCulture)
 						}).ToList();
 
 					bundle.Tiers = tiers2;
