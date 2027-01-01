@@ -331,7 +331,7 @@
     [PersistentState] public List<JuegoReseñasAmpliadoIdioma> reseñasRegiones { get; set; }
     private string idiomaReseñas = string.Empty;
 
-    private bool cargado = false;
+    [PersistentState] public bool cargado { get; set; }
 
     protected override async Task OnAfterRenderAsync(bool primerRender)
     {

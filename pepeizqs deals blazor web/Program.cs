@@ -928,8 +928,6 @@ app.MapGet("/robots.txt", async (HttpContext http) =>
 	string texto = @$"Sitemap: https://{dominio}/sitemap.xml
 
 User-agent: *
-Disallow: /account/
-Disallow: /link/news/
 Disallow: /publisher/
 Disallow: /_framework/
 Disallow: /_blazor/

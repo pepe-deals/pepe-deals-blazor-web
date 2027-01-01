@@ -1,6 +1,6 @@
 ﻿@using Juegos
-@using Tiendas2
 @using pepeizqs_deals_blazor_web.Componentes.Interfaz
+@using Tiendas2
 
 @attribute [StreamRendering(true)]
 
@@ -114,11 +114,15 @@
     private Dictionary<int, string> animaciones = new();
     private HashSet<int> cargando = new();
 
+    [PersistentState] public bool cargado { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
+        cargado = false;
+
         List<string> curatorsBuscar = new List<string>();
 
-        if (Herramientas.Bots.UserAgentEsBot(userAgent) == false)
+        if (Herramientas.Bots.UserAgentEsBot(userAgent) == false && cargado == false)
         {
             ExtraerCurators(juego.Caracteristicas?.Desarrolladores2, curatorsBuscar);
             ExtraerCurators(juego.Caracteristicas?.Editores2, curatorsBuscar);
@@ -140,6 +144,8 @@
                 await InvokeAsync(StateHasChanged);
             }
         }
+
+        cargado = true;
     }
 
     #region Inicio

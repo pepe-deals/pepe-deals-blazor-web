@@ -1,7 +1,7 @@
 ﻿@page "/user/{usuarioNombre}/"
 
-@using pepeizqs_deals_web.Data
 @using Juegos
+@using pepeizqs_deals_web.Data
 
 @if (perfil != null)
 {
@@ -11,7 +11,7 @@
 		<PageTitle>@titulo</PageTitle>
 	</HeadContent>
 
-	<div class="subcabecera">
+	<div>
 		<div class="cuerpo-ancho sub-subcabecera" style="flex-wrap: nowrap;">
 			<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(perfil.ProfileAvatar)" style="width: 100px; height: 100px;" alt="@perfil.Nickname" />
 
@@ -26,7 +26,7 @@
 						<a class="boton-pequeño" href="@perfilSteamCuenta" target="_blank" style="font-size: 14px; width: fit-content; padding: 6px 10px; border: 0px; color: var(--colorTexto);">
 							<div style="display: flex; align-items: center; gap: 10px;">
 								<div>
-									<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(Juegos.JuegoDRM2.SacarImagen(Juegos.JuegoDRM.Steam))" style="max-width: 20px; max-height: 20px;" />
+									<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(Juegos.JuegoDRM2.SacarImagen(Juegos.JuegoDRM.Steam))" style="max-width: 20px; max-height: 20px; display: block;" />
 								</div>
 
 								<div>
@@ -41,7 +41,7 @@
 						<a class="boton-pequeño" href="@perfilGogCuenta" target="_blank" style="font-size: 14px; width: fit-content; padding: 6px 10px; border: 0px; color: var(--colorTexto);">
 							<div style="display: flex; align-items: center; gap: 10px;">
 								<div>
-									<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(Juegos.JuegoDRM2.SacarImagen(Juegos.JuegoDRM.GOG))" style="max-width: 20px; max-height: 20px;" />
+									<img src="@Herramientas.Ficheros.Imagenes.ServidorExterno(Juegos.JuegoDRM2.SacarImagen(Juegos.JuegoDRM.GOG))" style="max-width: 20px; max-height: 20px; display: block;" />
 								</div>
 
 								<div>
@@ -57,27 +57,27 @@
 
 	if (perfil.ProfileLastPlayed == true || perfil.ProfileGames == true || perfil.ProfileWishlist == true)
 	{
-		<div class="subcabecera" style="background-color: var(--fondoSubsubcabecera);">
+		<div style="background-color: rgba(255,255,255,.1);">
 			<div class="cuerpo-ancho sub-subcabecera" style="padding: 20px 0px;">
-				@if (perfil.ProfileLastPlayed == true)
-				{
-					<button class="boton-pequeño" style="@CambiarEstilo(enseñarUltimoJugado) width: fit-content; font-size: 18px; padding: 8px 20px; border-radius: 5px;" @onclick="PestañaUltimoJugado">
-						@Herramientas.Idiomas.BuscarTexto(idioma, "String11", "AccountUser")
-					</button>
-				}
-
 				@if (Herramientas.Bots.UserAgentEsBot(userAgent) == false)
 				{
+					@if (perfil.ProfileLastPlayed == true)
+					{
+						<button class="boton-perfil" style="@(enseñarUltimoJugado == true ? "background-color: rgba(0,0,0,.9);" : "")" @onclick="PestañaUltimoJugado">
+							@Herramientas.Idiomas.BuscarTexto(idioma, "String11", "AccountUser")
+						</button>
+					}
+
 					if (perfil.ProfileGames == true)
 					{
-						<button class="boton-pequeño" style="@CambiarEstilo(enseñarJuegos) width: fit-content; font-size: 18px; padding: 8px 20px; border-radius: 5px;" @onclick="PestañaJuegos">
+						<button class="boton-perfil" style="@(enseñarJuegos == true ? "background-color: rgba(0,0,0,.9);" : "")" @onclick="PestañaJuegos">
 							@Herramientas.Idiomas.BuscarTexto(idioma, "String10", "AccountUser")
 						</button>
 					}
 
 					if (perfil.ProfileWishlist == true)
 					{
-						<button class="boton-pequeño" style="@CambiarEstilo(enseñarDeseados) width: fit-content; font-size: 18px; padding: 8px 20px; border-radius: 5px;" @onclick="PestañaDeseados">
+						<button class="boton-perfil" style="@(enseñarDeseados == true ? "background-color: rgba(0,0,0,.9);" : "")" @onclick="PestañaDeseados">
 							@Herramientas.Idiomas.BuscarTexto(idioma, "String7", "AccountUser")
 						</button>
 					}
@@ -88,26 +88,25 @@
 
 	if (enseñarUltimoJugado == true)
 	{
-		if (listaMostrar.Count > 0)
+		if (listaGestor?.Count > 0)
 		{
-			<div style="max-width: 1000px; margin: 20px auto;">
-				<Virtualize Context="juego" Items="listaMostrar">
-					<ItemContent>
-						<div style="margin: 20px 0px; display: flex; align-items: center; position: relative;">
-							<a class="boton-pequeño" style="background: radial-gradient(ellipse at top left, var(--fondoBotonPequeño), var(--fondoOscuro)); padding: 2px;" href="/game/@juego.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(juego.Nombre)/" target="_blank">
-								<div style="display: flex; align-items: center; justify-content: center; flex-direction: row;">
-									<div>
-										<img src="@juego.Imagen" style="height: 100%; width: 100%; min-width: 231px; max-height: 87px; object-fit: cover;" />
-									</div>
+			<div class="cuerpo-ancho" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 30px; margin: 20px auto;">
+				@foreach (var juego in listaMostrar)
+				{
+					<div style="margin: 20px 0px;">
+						<a class="boton-pequeño" style="background: radial-gradient(ellipse at top left, var(--fondoBotonPequeño), var(--fondoOscuro)); padding: 2px;" href="/game/@juego.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(juego.Nombre)/" target="_blank">
+							<div style="display: flex; flex-direction: column;">
+								<div>
+									<img src="@juego.Imagen" style="height: 100%; width: 100%; object-fit: contain; display: block;" />
+								</div>
 
-									<div style="width: 100%; padding: 5px 20px;">
-										<div>@juego.Nombre</div>
-
-										<div style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
-											@foreach (var drm in juego.DRMs)
-											{
+								<div style="width: 100%; padding: 10px 15px;">
+									<div style="display: flex; flex-direction: column; gap: 10px;">
+										@foreach (var drm in juego.DRMs)
+										{
+											<div style="display: flex; align-items: center; gap: 15px;">
 												<div style="max-width: 20px; max-height: 20px; display: flex;">
-													<img src="@Juegos.JuegoDRM2.SacarImagen(drm.DRM)" style="width: 100%; height: 100%;" />
+													<img src="@Juegos.JuegoDRM2.SacarImagen(drm.DRM)" style="width: 100%; height: 100%; display: block;" />
 												</div>
 
 												@if (drm.JugadoTiempo > 0)
@@ -116,25 +115,25 @@
 
 													string horasJugadas = tiempoJugado.TotalHours.ToString("N1");
 
-													<label>@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String28", "AccountGames"), horasJugadas)</label>
+													<div>@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String28", "AccountGames"), horasJugadas)</div>
 												}
+											</div>
+											
+											@if (drm.JugadoUltimaVez > 0 && drm.JugadoUltimaVez != 86400)
+											{
+												DateTimeOffset fecha = DateTimeOffset.FromUnixTimeSeconds(drm.JugadoUltimaVez);
 
-												@if (drm.JugadoUltimaVez > 0 && drm.JugadoUltimaVez != 86400)
-												{
-													DateTimeOffset fecha = DateTimeOffset.FromUnixTimeSeconds(drm.JugadoUltimaVez);
+												string ultimaVezJugado = Herramientas.Calculadora.DiferenciaTiempo(fecha.UtcDateTime, idioma);
 
-													string ultimaVezJugado = Herramientas.Calculadora.DiferenciaTiempo(fecha.UtcDateTime, idioma);
-
-													<label>(@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String33", "Game"), ultimaVezJugado))</label>
-												}
+												<div>@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String33", "Game"), ultimaVezJugado)</div>
 											}
-										</div>
+										}
 									</div>
 								</div>
-							</a>
-						</div>
-					</ItemContent>
-				</Virtualize>
+							</div>
+						</a>
+					</div>
+				}
 			</div>
 		}
 	}
@@ -146,7 +145,7 @@
 
 	if (enseñarDeseados == true)
 	{
-		<Deseados perfilUsuarioId="@usuarioId"/>
+		<Deseados perfilUsuarioId="@perfil.Id"/>
 	}
 }
 else
@@ -166,18 +165,19 @@ else
 	private string usuarioId = null;
 	private string userAgent = null;
 
-	private bool usuarioPatreon = false;
-	private bool usuarioAdmin = false;
+	[PersistentState] public bool usuarioPatreon { get; set; }
+	[PersistentState] public bool usuarioAdmin { get; set; }
 
 	[Parameter]
 	public string usuarioNombre { get; set; }
 
-	public Usuario perfil = null;
+	[PersistentState] public Usuario perfil { get; set; }
 
-	private List<JuegoUsuario> listaMostrar = new List<JuegoUsuario>();
+	[PersistentState] public List<JuegoUsuario> listaGestor { get; set; }
+	[PersistentState] public List<JuegoUsuario> listaMostrar { get; set; }
 
-	private string perfilSteamCuenta = null;
-	private string perfilGogCuenta = null;
+	[PersistentState] public string perfilSteamCuenta { get; set; }
+	[PersistentState] public string perfilGogCuenta { get; set; }
 
 	protected override async Task OnInitializedAsync()
 	{
@@ -187,17 +187,23 @@ else
 
 		if (string.IsNullOrEmpty(usuarioId) == false)
 		{
-			idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
-			usuarioPatreon = Herramientas.Patreon.VerificarActivo(await BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId));
-			usuarioAdmin = await BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
+			Task tareaIdioma = (cargadoUsuarioIdioma == false) ? CargarUsuarioIdioma(usuarioId) : Task.CompletedTask;
+			Task tareaPatreon = (cargadoUsuarioPatreon == false) ? CargarUsuarioPatreon(usuarioId) : Task.CompletedTask;
+			Task tareaAdmin = (cargadoUsuarioAdmin == false) ? CargarUsuarioAdmin(usuarioId) : Task.CompletedTask;
+
+			await Task.WhenAll(tareaIdioma, tareaPatreon, tareaAdmin);
 		}
 
-		perfil = await BaseDatos.Usuarios.Buscar.PerfilCargar(usuarioNombre);
+		Task tareaPerfil = (cargadoPerfil == false) ? CargarPerfil(usuarioNombre) : Task.CompletedTask;
+
+		await Task.WhenAll(tareaPerfil);
 
 		if (perfil != null)
 		{
-			perfilSteamCuenta = await BaseDatos.Usuarios.Buscar.PerfilSteamCuenta(perfil.Id);
-			perfilGogCuenta = await BaseDatos.Usuarios.Buscar.PerfilGogCuenta(perfil.Id);
+			Task tareaPerfilSteamCuenta = (cargadoPerfilSteamCuenta == false) ? CargarPerfilSteamCuenta(perfil.Id) : Task.CompletedTask;
+			Task tareaPerfilGogCuenta = (cargadoPerfilGogCuenta == false) ? CargarPerfilGogCuenta(perfil.Id) : Task.CompletedTask;
+
+			await Task.WhenAll(tareaPerfilSteamCuenta, tareaPerfilGogCuenta);
 
 			if (string.IsNullOrEmpty(perfilGogCuenta) == false)
 			{
@@ -211,83 +217,9 @@ else
 			{
 				enseñarUltimoJugado = true;
 
-				Herramientas.UsuarioListadosJuegos ultimoJugado = await Herramientas.UsuarioJuegos.Cargar(perfil.Id);
+				Task tareaPerfilUltimosJugados = (cargadoPerfilUltimosJugados == false) ? CargarPerfilUltimosJugados(perfil.Id) : Task.CompletedTask;
 
-				if (ultimoJugado != null)
-				{
-					List<JuegoUsuario> listaGestor = new List<JuegoUsuario>();
-
-					if (ultimoJugado.Steam != null && ultimoJugado.Steam.Count > 0)
-					{
-						List<string> idsSteam = ultimoJugado.Steam.OrderByDescending(j => j.TiempoJugadoUltimaVez).Take(5).Select(juego => juego.Id.ToString()).ToList();
-
-						listaGestor = await global::BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestor, Juegos.JuegoDRM.Steam, idsSteam);
-
-						foreach (var juegoSteam in ultimoJugado.Steam)
-						{
-							foreach (var juegoMostrar in listaGestor)
-							{
-								if (juegoMostrar.DRMs.Count > 0)
-								{
-									foreach (var drm in juegoMostrar.DRMs)
-									{
-										if (drm.DRM == Juegos.JuegoDRM.Steam && juegoSteam.Id.ToString() == drm.Id)
-										{
-											drm.JugadoTiempo = juegoSteam.TiempoJugadoEnMinutos;
-											drm.JugadoUltimaVez = juegoSteam.TiempoJugadoUltimaVez;
-										}
-									}
-								}
-							}
-						}
-					}
-
-					if (ultimoJugado.Gog != null && ultimoJugado.Gog.Count > 0)
-					{
-						List<string> idsGog = ultimoJugado.Gog.OrderByDescending(j => j.TiempoJugadoUltimaVez).Take(5).Select(juego => juego.Id.ToString()).ToList();
-
-						listaGestor = await global::BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestor, Juegos.JuegoDRM.GOG, idsGog);
-
-						foreach (var juegoGog in ultimoJugado.Gog)
-						{
-							foreach (var juegoMostrar in listaGestor)
-							{
-								if (juegoMostrar.DRMs.Count > 0)
-								{
-									foreach (var drm in juegoMostrar.DRMs)
-									{
-										if (drm.DRM == Juegos.JuegoDRM.GOG && juegoGog.Id.ToString() == drm.Id)
-										{
-											drm.JugadoTiempo = juegoGog.TiempoJugadoEnMinutos;
-											drm.JugadoUltimaVez = juegoGog.TiempoJugadoUltimaVez;
-										}
-									}
-								}
-							}
-						}
-					}
-
-					if (listaGestor.Count > 0)
-					{
-						int mesAnterior = (int)((DateTimeOffset)DateTime.Now.AddMonths(-3)).ToUnixTimeSeconds();
-
-						foreach (var juego in listaGestor)
-						{
-							foreach (var drm in juego.DRMs)
-							{
-								if (drm.JugadoUltimaVez > mesAnterior && drm.JugadoTiempo > 5)
-								{
-                                    listaMostrar.Add(juego);
-								}
-							}
-						}
-
-						if (listaMostrar.Count > 0)
-						{
-							listaMostrar = listaMostrar.OrderByDescending(j => j.DRMs.Max(d => d.JugadoUltimaVez)).ToList();
-                        }
-                    }
-				}
+				await Task.WhenAll(tareaPerfilUltimosJugados);
 			}
 			else
 			{
@@ -301,24 +233,215 @@ else
 					{
 						enseñarDeseados = true;
 					}
-                }
+				}
 			}
 		}
 	}
 
+	#region Inicio Usuario
 
+	[PersistentState] public bool cargadoUsuarioIdioma { get; set; }
 
-	private string CambiarEstilo(bool enseñar)
+	public async Task CargarUsuarioIdioma(string usuarioId)
 	{
-		if (enseñar == false)
-		{
-			return "background-color: transparent;";
-		}
-		else
-		{
-			return "background-color: var(--botonSubcabecera); box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.25),0px 0px 1px 0px rgba(0, 0, 0, 0.25);";
-		}
+		cargadoUsuarioIdioma = false;
+
+		idioma = await BaseDatos.Usuarios.Buscar.IdiomaSobreescribir(usuarioId);
+
+		cargadoUsuarioIdioma = true;
 	}
+
+	[PersistentState] public bool cargadoUsuarioPatreon { get; set; }
+
+	public async Task CargarUsuarioPatreon(string usuarioId)
+	{
+		cargadoUsuarioPatreon = false;
+
+		usuarioPatreon = Herramientas.Patreon.VerificarActivo(await BaseDatos.Usuarios.Buscar.FechaPatreon(usuarioId));
+
+		cargadoUsuarioPatreon = true;
+	}
+
+	[PersistentState] public bool cargadoUsuarioAdmin { get; set; }
+
+	public async Task CargarUsuarioAdmin(string usuarioId)
+	{
+		cargadoUsuarioAdmin = false;
+
+		usuarioAdmin = await BaseDatos.Usuarios.Buscar.RolDios(usuarioId);
+
+		cargadoUsuarioAdmin = true;
+	}
+
+	#endregion
+
+	#region Inicio Perfil
+
+	[PersistentState] public bool cargadoPerfil { get; set; }
+
+	public async Task CargarPerfil(string usuarioNombre)
+	{
+		cargadoPerfil = false;
+
+		perfil = await BaseDatos.Usuarios.Buscar.PerfilCargar(usuarioNombre);
+
+		cargadoPerfil = true;
+	}
+
+	[PersistentState] public bool cargadoPerfilSteamCuenta { get; set; }
+
+	public async Task CargarPerfilSteamCuenta(string perfilId)
+	{
+		cargadoPerfilSteamCuenta = false;
+
+		perfilSteamCuenta = await BaseDatos.Usuarios.Buscar.PerfilSteamCuenta(perfilId);
+
+		cargadoPerfilSteamCuenta = true;
+	}
+
+	[PersistentState] public bool cargadoPerfilGogCuenta { get; set; }
+
+	public async Task CargarPerfilGogCuenta(string perfilId)
+	{
+		cargadoPerfilGogCuenta = false;
+
+		perfilGogCuenta = await BaseDatos.Usuarios.Buscar.PerfilGogCuenta(perfilId);
+
+		cargadoPerfilGogCuenta = true;
+	}
+
+	[PersistentState] public bool cargadoPerfilUltimosJugados { get; set; }
+
+	public async Task CargarPerfilUltimosJugados(string perfilId)
+	{
+		cargadoPerfilUltimosJugados = false;
+
+		Herramientas.UsuarioListadosJuegos ultimoJugado = await Herramientas.UsuarioJuegos.Cargar(perfilId);
+
+		if (ultimoJugado != null)
+		{
+			Task tareaPerfilSteamJuegos = (cargadoPerfilSteamJuegos == false) ? CargarPerfilSteamJuegos(ultimoJugado) : Task.CompletedTask;
+			Task tareaPerfilGogJuegos = (cargadoPerfilGogJuegos == false) ? CargarPerfilGogJuegos(ultimoJugado) : Task.CompletedTask;
+
+			await Task.WhenAll(tareaPerfilSteamJuegos, tareaPerfilGogJuegos);
+
+			Task tareaPerfilJuegosJugados = (cargadoPerfilJuegosJugados == false) ? CargarPerfilJuegosJugados(listaGestor) : Task.CompletedTask;
+
+			await Task.WhenAll(tareaPerfilJuegosJugados);
+		}
+
+		cargadoPerfilUltimosJugados = true;
+	}
+
+	[PersistentState] public bool cargadoPerfilSteamJuegos { get; set; }
+
+	public async Task CargarPerfilSteamJuegos(Herramientas.UsuarioListadosJuegos ultimoJugado)
+	{
+		cargadoPerfilSteamJuegos = false;
+
+		if (ultimoJugado.Steam != null && ultimoJugado.Steam.Count > 0)
+		{
+			List<string> idsSteam = ultimoJugado.Steam.OrderByDescending(j => j.TiempoJugadoUltimaVez).Take(5).Select(juego => juego.Id.ToString()).ToList();
+
+			if (listaGestor == null)
+			{
+				listaGestor = new List<JuegoUsuario>();
+			}
+
+			listaGestor = await global::BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestor, Juegos.JuegoDRM.Steam, idsSteam, true);
+
+			foreach (var juegoSteam in ultimoJugado.Steam)
+			{
+				foreach (var juegoMostrar in listaGestor)
+				{
+					if (juegoMostrar.DRMs.Count > 0)
+					{
+						foreach (var drm in juegoMostrar.DRMs)
+						{
+							if (drm.DRM == Juegos.JuegoDRM.Steam && juegoSteam.Id.ToString() == drm.Id)
+							{
+								drm.JugadoTiempo = juegoSteam.TiempoJugadoEnMinutos;
+								drm.JugadoUltimaVez = juegoSteam.TiempoJugadoUltimaVez;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		cargadoPerfilSteamJuegos = true;
+	}
+
+	[PersistentState] public bool cargadoPerfilGogJuegos { get; set; }
+
+	public async Task CargarPerfilGogJuegos(Herramientas.UsuarioListadosJuegos ultimoJugado)
+	{
+		cargadoPerfilGogJuegos = false;
+
+		if (ultimoJugado.Gog != null && ultimoJugado.Gog.Count > 0)
+		{
+			List<string> idsGog = ultimoJugado.Gog.OrderByDescending(j => j.TiempoJugadoUltimaVez).Take(5).Select(juego => juego.Id.ToString()).ToList();
+
+			listaGestor = await global::BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestor, Juegos.JuegoDRM.GOG, idsGog, true);
+
+			foreach (var juegoGog in ultimoJugado.Gog)
+			{
+				foreach (var juegoMostrar in listaGestor)
+				{
+					if (juegoMostrar.DRMs.Count > 0)
+					{
+						foreach (var drm in juegoMostrar.DRMs)
+						{
+							if (drm.DRM == Juegos.JuegoDRM.GOG && juegoGog.Id.ToString() == drm.Id)
+							{
+								drm.JugadoTiempo = juegoGog.TiempoJugadoEnMinutos;
+								drm.JugadoUltimaVez = juegoGog.TiempoJugadoUltimaVez;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		cargadoPerfilGogJuegos = true;
+	}
+
+	[PersistentState] public bool cargadoPerfilJuegosJugados { get; set; }
+
+	public async Task CargarPerfilJuegosJugados(List<JuegoUsuario> listaGestor)
+	{
+		cargadoPerfilJuegosJugados = false;
+
+		if (listaGestor?.Count > 0)
+		{
+			int mesAnterior = (int)((DateTimeOffset)DateTime.Now.AddMonths(-3)).ToUnixTimeSeconds();
+
+			foreach (var juego in listaGestor)
+			{
+				foreach (var drm in juego.DRMs)
+				{
+					if (drm.JugadoUltimaVez > mesAnterior && drm.JugadoTiempo > 5)
+					{
+						if (listaMostrar == null)
+						{
+							listaMostrar = new List<JuegoUsuario>();
+						}
+
+						listaMostrar.Add(juego);
+					}
+				}
+			}
+
+			if (listaMostrar.Count > 0)
+			{
+				listaMostrar = listaMostrar.OrderByDescending(j => j.DRMs.Max(d => d.JugadoUltimaVez)).ToList();
+			}
+		}
+
+		cargadoPerfilJuegosJugados = true;
+	}
+
+	#endregion
 
 	private void PestañasOcultar()
 	{

@@ -22,7 +22,7 @@ namespace Herramientas
 
 		public static async Task<List<JuegoDeseadoMostrar>> LeerJuegos(bool noOficial, bool marketplace, TiendaRegion region, string usuarioId)
 		{
-			Usuario deseadosUsuario = await global::BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
+			Usuario deseadosUsuario = await BaseDatos.Usuarios.Buscar.DeseadosTiene(usuarioId);
 
 			Task<List<JuegoDeseadoMostrar>> tareaSteam = CargarDeseadosSteam(deseadosUsuario, noOficial, marketplace, region);
 			Task<List<JuegoDeseadoMostrar>> tareaWeb = CargarDeseadosWeb(deseadosUsuario, noOficial, marketplace, region);

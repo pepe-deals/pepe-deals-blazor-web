@@ -474,7 +474,7 @@ namespace BaseDatos.Usuarios
 			return null;
 		}
 
-		public static async Task<Usuario> OpcionesPerfilCuenta(string usuarioId)
+		public static async Task<Usuario> OpcionesPerfil(string usuarioId)
 		{
 			if (string.IsNullOrEmpty(usuarioId) == true)
 			{

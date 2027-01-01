@@ -2,6 +2,7 @@
 
 using Dapper;
 using Juegos;
+using pepeizqs_deals_blazor_web.Componentes.Cuenta.Cuenta;
 using System.Data;
 using System.Text.Json;
 using Tiendas2;
@@ -1186,8 +1187,15 @@ END DESC";
 			}
 		}
 
-		public static async Task<List<JuegoUsuario>> MultiplesJuegosUsuario(List<JuegoUsuario> juegos, JuegoDRM drm, List<string> ids)
+		public static async Task<List<JuegoUsuario>> MultiplesJuegosUsuario(List<JuegoUsuario> juegos, JuegoDRM drm, List<string> ids, bool perfil = false)
 		{
+			string imagen = "Capsule_231x87";
+
+			if (perfil == true)
+			{
+				imagen = "Library_600x900";
+			}
+
 			bool cogerNumero = false;
 			string campo = string.Empty;
 
@@ -1230,7 +1238,7 @@ END DESC";
 
 					if (ids.Count > 0)
 					{
-						sqlBuscar = "SELECT id, nombre, JSON_VALUE(imagenes, '$.Capsule_231x87'), " + campo + " FROM juegos WHERE " + campo + " IN (";
+						sqlBuscar = "SELECT id, nombre, JSON_VALUE(imagenes, '$." + imagen + "'), " + campo + " FROM juegos WHERE " + campo + " IN (";
 
 						int i = 0;
 						while (i < ids.Count)
