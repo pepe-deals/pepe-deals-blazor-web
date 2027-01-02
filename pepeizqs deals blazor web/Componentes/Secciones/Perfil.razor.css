@@ -1,5 +1,5 @@
 .sub-subcabecera {
-    padding: 15px 0px;
+    padding: 20px 0px;
     font-size: 18px;
     display: flex;
     align-items: center;
@@ -13,19 +13,93 @@
     }
 }
 
-.boton-perfil {
+.boton-perfil-cabecera {
     width: fit-content;
     font-size: 16px;
     padding: 8px 20px;
-    border-radius: 5px;
-    background-color: rgba(0,0,0,.4);
-    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 25px;
+    background-color: rgba(0,0,0,.3);
+    border: 2px solid rgba(255,255,255,.15);
     color: var(--colorTexto);
     transition: transform .2s, background-color .1s linear, border-color .1s linear;
 }
 
-    .boton-perfil:hover {
+    .boton-perfil-cabecera:hover {
         transform: scale(1.05);
         border-color: rgba(255,255,255,.5);
         background-color: rgba(0,0,0,.9);
     }
+
+* {
+    --glaseadoBorde: #FFFFFF1A;
+    --glaseadoFondo: rgba(41, 55, 81, 0.6);
+    --botonSeleccionado: rgba(13, 22, 33, 0.75);
+    --noResultados: rgba(132, 32, 41, 0.5);
+}
+
+.caja-perfil {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 5px;
+    width: max-content;
+    box-shadow: 0 22px 34px rgba(0, 0, 0, 0.25);
+    background-color: var(--glaseadoFondo);
+    background-blend-mode: overlay;
+    border-radius: 100px;
+    border: 2px solid var(--glaseadoBorde);
+    backdrop-filter: blur(25px);
+    flex-wrap: wrap;
+}
+
+.caja-perfil > button {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 15px 25px;
+}
+
+.caja-perfil-animacion {
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+    transition: all 0.5s ease, transform 0.2s ease;
+    max-width: 0;
+}
+
+    .caja-perfil-animacion.visible {
+        opacity: 1;
+        pointer-events: auto;
+        transform: scaleX(1);
+        max-width: fit-content;
+    }
+
+.boton-perfil {
+    transition: backdrop-filter 0.2s ease;
+}
+
+    .boton-perfil:hover {
+        backdrop-filter: brightness(50%);
+    }
+
+.cargando {
+    width: 48px;
+    height: 48px;
+    border: 5px solid var(--colorTexto);
+    border-bottom-color: transparent;
+    border-radius: 50%;
+    display: inline-block;
+    box-sizing: border-box;
+    animation: rotacion 1s linear infinite;
+}
+
+@keyframes rotacion {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}

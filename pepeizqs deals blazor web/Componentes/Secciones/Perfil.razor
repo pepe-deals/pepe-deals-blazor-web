@@ -58,26 +58,26 @@
 	if (perfil.ProfileLastPlayed == true || perfil.ProfileGames == true || perfil.ProfileWishlist == true)
 	{
 		<div style="background-color: rgba(255,255,255,.1);">
-			<div class="cuerpo-ancho sub-subcabecera" style="padding: 20px 0px;">
+			<div class="cuerpo-ancho sub-subcabecera" style="padding: 20px 0px; gap: 10px;">
 				@if (Herramientas.Bots.UserAgentEsBot(userAgent) == false)
 				{
 					@if (perfil.ProfileLastPlayed == true)
 					{
-						<button class="boton-perfil" style="@(enseñarUltimoJugado == true ? "background-color: rgba(0,0,0,.9);" : "")" @onclick="PestañaUltimoJugado">
+						<button class="boton-perfil-cabecera" style="@(enseñarUltimoJugado == true ? "background-color: rgba(0,0,0,.9);" : "")" @onclick="PestañaUltimoJugado">
 							@Herramientas.Idiomas.BuscarTexto(idioma, "String11", "AccountUser")
 						</button>
 					}
 
 					if (perfil.ProfileGames == true)
 					{
-						<button class="boton-perfil" style="@(enseñarJuegos == true ? "background-color: rgba(0,0,0,.9);" : "")" @onclick="PestañaJuegos">
+						<button class="boton-perfil-cabecera" style="@(enseñarJuegos == true ? "background-color: rgba(0,0,0,.9);" : "")" @onclick="PestañaJuegos">
 							@Herramientas.Idiomas.BuscarTexto(idioma, "String10", "AccountUser")
 						</button>
 					}
 
 					if (perfil.ProfileWishlist == true)
 					{
-						<button class="boton-perfil" style="@(enseñarDeseados == true ? "background-color: rgba(0,0,0,.9);" : "")" @onclick="PestañaDeseados">
+						<button class="boton-perfil-cabecera" style="@(enseñarDeseados == true ? "background-color: rgba(0,0,0,.9);" : "")" @onclick="PestañaDeseados">
 							@Herramientas.Idiomas.BuscarTexto(idioma, "String7", "AccountUser")
 						</button>
 					}
@@ -88,10 +88,10 @@
 
 	if (enseñarUltimoJugado == true)
 	{
-		if (listaGestor?.Count > 0)
+		if (listaGestorUltimoJugado?.Count > 0)
 		{
-			<div class="cuerpo-ancho" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 30px; margin: 20px auto;">
-				@foreach (var juego in listaMostrar)
+			<div class="cuerpo-ancho" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 30px; margin: 20px auto;">
+				@foreach (var juego in listaMostrarUltimoJugado)
 				{
 					<div style="margin: 20px 0px;">
 						<a class="boton-pequeño" style="background: radial-gradient(ellipse at top left, var(--fondoBotonPequeño), var(--fondoOscuro)); padding: 2px;" href="/game/@juego.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(juego.Nombre)/" target="_blank">
@@ -125,7 +125,7 @@
 
 												string ultimaVezJugado = Herramientas.Calculadora.DiferenciaTiempo(fecha.UtcDateTime, idioma);
 
-												<div>@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String33", "Game"), ultimaVezJugado)</div>
+												<div style="font-size: 14px;">@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String33", "Game"), ultimaVezJugado)</div>
 											}
 										}
 									</div>
@@ -140,7 +140,131 @@
 
 	if (enseñarJuegos == true)
 	{
-		<pepeizqs_deals_blazor_web.Componentes.Cuenta.Cuenta.Juegos usuarioId="@usuarioId" idioma="@idioma"/>
+		if (cargadoPerfilJuegosCompleto == false)
+		{
+			<div style="min-height: 200px; display: flex; align-items: center; justify-content: space-around;">
+				<div class="cargando" />
+			</div>
+		}
+		else
+		{
+			<div style="display: flex; align-items: center; justify-content: center; margin-top: 40px; transition: transform 0.3s ease, opacity 0.3s ease;">
+				<div class="caja-perfil">
+					<button @onclick="(e => CambiarPestaña(e, 0))" class="boton-perfil" style="@fondoPerfilJuegosCompletoSteam border: 0px; height: 50px; padding: 15px 25px; display: inline-flex; align-items: center; @(mostrarBuscador == true ? "" : "gap: 20px;") color: var(--colorTexto); border-radius: inherit; @(mostrarBuscador == true && pestañaMostrar != 0 ? "display: none;" : "")">
+						<div style="display: flex; width: 30px; height: 30px;">
+							<img src="@JuegoDRM2.SacarImagen(JuegoDRM.Steam)" style="width: 100%; height: 100%; display: block;" />
+						</div>
+					</button>
+
+					<button @onclick="(e => CambiarPestaña(e, 1))" class="boton-perfil" style="@fondoPerfilJuegosCompletoGog border: 0px; height: 50px; padding: 15px 25px; display: inline-flex; align-items: center; @(mostrarBuscador == true ? "" : "gap: 20px;") color: var(--colorTexto); border-radius: inherit; @(mostrarBuscador == true && pestañaMostrar != 1 ? "display: none;" : "")">
+						<div style="display: flex; width: 30px; height: 30px;">
+							<img src="@JuegoDRM2.SacarImagen(JuegoDRM.GOG)" style="width: 100%; height: 100%; display: block;" />
+						</div>
+					</button>
+
+					<button @onclick="(e => CambiarPestaña(e, 2))" class="boton-perfil" style="@fondoPerfilJuegosCompletoEpicGames border: 0px; height: 50px; padding: 15px 25px; display: inline-flex; align-items: center; @(mostrarBuscador == true ? "" : "gap: 20px;") color: var(--colorTexto); border-radius: inherit; @(mostrarBuscador == true && pestañaMostrar != 2 ? "display: none;" : "")">
+						<div style="display: flex; width: 30px; height: 30px;">
+							<img src="@JuegoDRM2.SacarImagen(JuegoDRM.Epic)" style="width: 100%; height: 100%; display: block;" />
+						</div>
+					</button>
+					
+					<button @onclick="(e => CambiarPestaña(e, 3))" class="boton-perfil" style="@fondoPerfilJuegosCompletoAmazon border: 0px; height: 50px; padding: 15px 25px; display: inline-flex; align-items: center; @(mostrarBuscador == true ? "" : "gap: 20px;") color: var(--colorTexto); border-radius: inherit; @(mostrarBuscador == true && pestañaMostrar != 3 ? "display: none;" : "")">
+						<div style="display: flex; width: 30px; height: 30px;">
+							<img src="@JuegoDRM2.SacarImagen(JuegoDRM.Amazon)" style="width: 100%; height: 100%; display: block;" />
+						</div>
+					</button
+
+					<button @onclick="(e => CambiarPestaña(e, 4))" class="boton-perfil" style="@fondoPerfilJuegosCompletoEA border: 0px; height: 50px; padding: 15px 25px; display: inline-flex; align-items: center; @(mostrarBuscador == true ? "" : "gap: 20px;") color: var(--colorTexto); border-radius: inherit; @(mostrarBuscador == true && pestañaMostrar != 4 ? "display: none;" : "")">
+						<div style="display: flex; width: 30px; height: 30px;">
+							<img src="@JuegoDRM2.SacarImagen(JuegoDRM.EA)" style="width: 100%; height: 100%; display: block;" />
+						</div>
+					</button>
+
+					<button @onclick="(e => CambiarPestaña(e, 5))" class="boton-perfil" style="@fondoPerfilJuegosCompletoBattlenet border: 0px; height: 50px; padding: 15px 25px; display: inline-flex; align-items: center; @(mostrarBuscador == true ? "" : "gap: 20px;") color: var(--colorTexto); border-radius: inherit; @(mostrarBuscador == true && pestañaMostrar != 5 ? "display: none;" : "")">
+						<div style="display: flex; width: 30px; height: 30px;">
+							<img src="@JuegoDRM2.SacarImagen(JuegoDRM.BattleNet)" style="width: 100%; height: 100%; display: block;" />
+						</div>
+					</button>
+				</div>
+
+				<div style="display: flex; align-items: center; gap: 25px; max-width: 500px; height: 35px; margin-left: 40px; @anchoBuscador">
+					<div class="tooltip-juego" style="display: flex;" data-tooltip="@Herramientas.Idiomas.BuscarTexto(idioma, "String1", "Users")">
+						<button @onclick="MostrarOcultarBuscador" style="background: transparent; border: 0px; padding: 0px;">
+							<div style="width: 24px; height: 24px;">
+								<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+									<path d="M480 272C480 317.9 465.1 360.3 440 394.7L566.6 521.4C579.1 533.9 579.1 554.2 566.6 566.7C554.1 579.2 533.8 579.2 521.3 566.7L394.7 440C360.3 465.1 317.9 480 272 480C157.1 480 64 386.9 64 272C64 157.1 157.1 64 272 64C386.9 64 480 157.1 480 272zM272 416C351.5 416 416 351.5 416 272C416 192.5 351.5 128 272 128C192.5 128 128 192.5 128 272C128 351.5 192.5 416 272 416z" />
+								</svg>
+							</div>
+						</button>
+					</div>
+
+					<div class="caja-perfil caja-perfil-animacion @(mostrarBuscador == true ? "visible" : "")">
+						<input type="text" @bind-value="textoBuscador" @bind-value:event="oninput" @bind-value:after="TextoCambiaBuscador" @onclick="ClickBuscador" @onfocusout="PerderBuscador" class="entrada-texto" style="border-radius: inherit; color: var(--colorTexto); padding: 5px 15px; border: 0px; transition: background-color 1000ms linear; @fondoBuscador" placeholder="@Herramientas.Idiomas.BuscarTexto(idioma, "String1", "Users")" />
+					</div>
+				</div>
+			</div>
+
+			@if (listaMostrarCompleto?.Count > 0)
+			{
+				<div class="cuerpo-ancho" style="margin: 40px auto;">
+					<Virtualize Context="juego" Items="listaMostrarCompleto" ItemSize="107" OverscanCount="3">
+						<ItemContent>
+							<div style="display: flex; align-items: center; gap: 20px; background-color: rgba(0,0,0,0.15); justify-content: space-between; margin: 15px 0px;">
+								<a class="boton-pequeño" style="padding: 1px;" href="/game/@juego.Id.ToString()/@Herramientas.EnlaceAdaptador.Nombre(juego.Nombre)/" target="_blank">
+									<div style="display: flex; align-items: center; gap: 20px;">
+										<img src="@juego.Imagen" alt="@juego.Nombre" class="juego-imagen" />
+											
+										<div style="width: 100%;">
+											<div>@juego.Nombre</div>
+
+											<div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+												@foreach (var drm in juego.DRMs)
+												{
+													bool mostrarDRM = true;
+
+													if (drm.DRM == JuegoDRM.NoEspecificado)
+													{
+														mostrarDRM = false;
+													}
+
+													if (mostrarDRM == true)
+													{
+														@if (drm.JugadoTiempo > 0)
+														{
+															TimeSpan tiempoJugado = TimeSpan.FromMinutes((long)drm.JugadoTiempo);
+
+															string horasJugadas = tiempoJugado.TotalHours.ToString("N1");
+
+															<label style="font-size: 14px;">@string.Format(Herramientas.Idiomas.BuscarTexto(idioma, "String28", "AccountGames"), horasJugadas)</label>
+														}
+													}
+												}
+											</div>
+										</div>
+									</div>
+								</a>
+							</div>
+						</ItemContent>
+					</Virtualize>
+				</div>
+			}
+			else
+			{
+				<div class="cuerpo-ancho" style="margin: 40px auto;">
+					<div class="caja-perfil" style="background-color: var(--noResultados); justify-content: center; margin: 40px auto; padding: 20px; border-radius: 30px; max-width: 600px; display: flex; align-items: center; gap: 30px;">
+						<div style="width: 30px; height: 30px; flex-shrink: 0;">
+							<svg class="svg-boton" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+								<path d="M528 320C528 205.1 434.9 112 320 112C205.1 112 112 205.1 112 320C112 434.9 205.1 528 320 528C434.9 528 528 434.9 528 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320zM320 240C302.3 240 288 254.3 288 272C288 285.3 277.3 296 264 296C250.7 296 240 285.3 240 272C240 227.8 275.8 192 320 192C364.2 192 400 227.8 400 272C400 319.2 364 339.2 344 346.5L344 350.3C344 363.6 333.3 374.3 320 374.3C306.7 374.3 296 363.6 296 350.3L296 342.2C296 321.7 310.8 307 326.1 302C332.5 299.9 339.3 296.5 344.3 291.7C348.6 287.5 352 281.7 352 272.1C352 254.4 337.7 240.1 320 240.1zM288 432C288 414.3 302.3 400 320 400C337.7 400 352 414.3 352 432C352 449.7 337.7 464 320 464C302.3 464 288 449.7 288 432z" />
+							</svg>
+						</div>
+
+						<div>
+							@Herramientas.Idiomas.BuscarTexto(idioma, "String2", "Users")
+						</div>
+					</div>
+				</div>
+			}
+		}
 	}
 
 	if (enseñarDeseados == true)
@@ -173,8 +297,16 @@ else
 
 	[PersistentState] public Usuario perfil { get; set; }
 
-	[PersistentState] public List<JuegoUsuario> listaGestor { get; set; }
-	[PersistentState] public List<JuegoUsuario> listaMostrar { get; set; }
+	[PersistentState] public List<JuegoUsuario> listaGestorUltimoJugado { get; set; }
+	[PersistentState] public List<JuegoUsuario> listaMostrarUltimoJugado { get; set; }
+
+	[PersistentState] public List<JuegoUsuario> listaGestorCompletoSteam { get; set; }
+	[PersistentState] public List<JuegoUsuario> listaGestorCompletoGog { get; set; }
+	[PersistentState] public List<JuegoUsuario> listaGestorCompletoEpicGames { get; set; }
+	[PersistentState] public List<JuegoUsuario> listaGestorCompletoAmazon { get; set; }
+	[PersistentState] public List<JuegoUsuario> listaGestorCompletoEA { get; set; }
+	[PersistentState] public List<JuegoUsuario> listaGestorCompletoBattlenet { get; set; }
+	[PersistentState] public List<JuegoUsuario> listaMostrarCompleto { get; set; }
 
 	[PersistentState] public string perfilSteamCuenta { get; set; }
 	[PersistentState] public string perfilGogCuenta { get; set; }
@@ -226,6 +358,12 @@ else
 				if (perfil.ProfileGames == true)
 				{
 					enseñarJuegos = true;
+
+					Task tareaPerfilJuegosCompleto = (cargadoPerfilJuegosCompleto == false) ? CargarPerfilJuegosCompleto(perfil.Id) : Task.CompletedTask;
+
+					await Task.WhenAll(tareaPerfilJuegosCompleto);
+
+					await CambiarPestaña(0);
 				}
 				else
 				{
@@ -273,10 +411,6 @@ else
 		cargadoUsuarioAdmin = true;
 	}
 
-	#endregion
-
-	#region Inicio Perfil
-
 	[PersistentState] public bool cargadoPerfil { get; set; }
 
 	public async Task CargarPerfil(string usuarioNombre)
@@ -287,6 +421,10 @@ else
 
 		cargadoPerfil = true;
 	}
+
+	#endregion
+
+	#region Tareas Ultimo Jugado
 
 	[PersistentState] public bool cargadoPerfilSteamCuenta { get; set; }
 
@@ -325,7 +463,7 @@ else
 
 			await Task.WhenAll(tareaPerfilSteamJuegos, tareaPerfilGogJuegos);
 
-			Task tareaPerfilJuegosJugados = (cargadoPerfilJuegosJugados == false) ? CargarPerfilJuegosJugados(listaGestor) : Task.CompletedTask;
+			Task tareaPerfilJuegosJugados = (cargadoPerfilJuegosJugados == false) ? CargarPerfilJuegosJugados(listaGestorUltimoJugado) : Task.CompletedTask;
 
 			await Task.WhenAll(tareaPerfilJuegosJugados);
 		}
@@ -341,18 +479,18 @@ else
 
 		if (ultimoJugado.Steam != null && ultimoJugado.Steam.Count > 0)
 		{
-			List<string> idsSteam = ultimoJugado.Steam.OrderByDescending(j => j.TiempoJugadoUltimaVez).Take(5).Select(juego => juego.Id.ToString()).ToList();
+			List<string> idsSteam = ultimoJugado.Steam.OrderByDescending(j => j.TiempoJugadoUltimaVez).Take(6).Select(juego => juego.Id.ToString()).ToList();
 
-			if (listaGestor == null)
+			if (listaGestorUltimoJugado == null)
 			{
-				listaGestor = new List<JuegoUsuario>();
+				listaGestorUltimoJugado = new List<JuegoUsuario>();
 			}
 
-			listaGestor = await global::BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestor, Juegos.JuegoDRM.Steam, idsSteam, true);
+			listaGestorUltimoJugado = await global::BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestorUltimoJugado, Juegos.JuegoDRM.Steam, idsSteam, true);
 
 			foreach (var juegoSteam in ultimoJugado.Steam)
 			{
-				foreach (var juegoMostrar in listaGestor)
+				foreach (var juegoMostrar in listaGestorUltimoJugado)
 				{
 					if (juegoMostrar.DRMs.Count > 0)
 					{
@@ -382,11 +520,11 @@ else
 		{
 			List<string> idsGog = ultimoJugado.Gog.OrderByDescending(j => j.TiempoJugadoUltimaVez).Take(5).Select(juego => juego.Id.ToString()).ToList();
 
-			listaGestor = await global::BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestor, Juegos.JuegoDRM.GOG, idsGog, true);
+			listaGestorUltimoJugado = await global::BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestorUltimoJugado, Juegos.JuegoDRM.GOG, idsGog, true);
 
 			foreach (var juegoGog in ultimoJugado.Gog)
 			{
-				foreach (var juegoMostrar in listaGestor)
+				foreach (var juegoMostrar in listaGestorUltimoJugado)
 				{
 					if (juegoMostrar.DRMs.Count > 0)
 					{
@@ -422,23 +560,247 @@ else
 				{
 					if (drm.JugadoUltimaVez > mesAnterior && drm.JugadoTiempo > 5)
 					{
-						if (listaMostrar == null)
+						if (listaMostrarUltimoJugado == null)
 						{
-							listaMostrar = new List<JuegoUsuario>();
+							listaMostrarUltimoJugado = new List<JuegoUsuario>();
 						}
 
-						listaMostrar.Add(juego);
+						listaMostrarUltimoJugado.Add(juego);
 					}
 				}
 			}
 
-			if (listaMostrar.Count > 0)
+			if (listaMostrarUltimoJugado?.Count > 0)
 			{
-				listaMostrar = listaMostrar.OrderByDescending(j => j.DRMs.Max(d => d.JugadoUltimaVez)).ToList();
+				listaMostrarUltimoJugado = listaMostrarUltimoJugado.OrderByDescending(j => j.DRMs.Max(d => d.JugadoUltimaVez)).ToList();
 			}
 		}
 
 		cargadoPerfilJuegosJugados = true;
+	}
+
+	#endregion
+
+	#region Tareas Juegos Completo
+
+	[PersistentState] public bool cargadoPerfilJuegosCompleto { get; set; }
+
+	public async Task CargarPerfilJuegosCompleto(string perfilId)
+	{
+		cargadoPerfilJuegosCompleto = false;
+
+		Herramientas.UsuarioListadosJuegos juegos = await Herramientas.UsuarioJuegos.Cargar(perfilId);
+
+		if (juegos != null)
+		{
+			List<string> idsSteam = juegos.Steam?.Select(juego => juego.Id.ToString()).ToList();
+
+			if (idsSteam?.Count > 0)
+			{
+				if (listaGestorCompletoSteam == null)
+				{
+					listaGestorCompletoSteam = new List<JuegoUsuario>();
+				}
+
+				listaGestorCompletoSteam = await BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestorCompletoSteam, JuegoDRM.Steam, idsSteam, false, true);
+			}
+
+			List<string> idsGog = juegos.Gog?.Select(juego => juego.Id.ToString()).ToList();
+
+			if (idsGog?.Count > 0)
+			{
+				if (listaGestorCompletoGog == null)
+				{
+					listaGestorCompletoGog = new List<JuegoUsuario>();
+				}
+
+				listaGestorCompletoGog = await BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestorCompletoGog, JuegoDRM.GOG, idsGog, false, true);
+			}
+
+			if (listaGestorCompletoEpicGames == null)
+			{
+				listaGestorCompletoEpicGames = new List<JuegoUsuario>();
+			}
+
+			listaGestorCompletoEpicGames = await BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestorCompletoEpicGames, JuegoDRM.Epic, juegos.Epic, false, true);
+		
+			if (listaGestorCompletoAmazon == null)
+			{
+				listaGestorCompletoAmazon = new List<JuegoUsuario>();
+			}
+
+			listaGestorCompletoAmazon = await BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestorCompletoAmazon, JuegoDRM.Amazon, juegos.Amazon, false, true);
+	
+			if (listaGestorCompletoEA == null)
+			{
+				listaGestorCompletoEA = new List<JuegoUsuario>();
+			}
+
+			listaGestorCompletoEA = await BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestorCompletoEA, JuegoDRM.EA, juegos.Ea, false, true);
+
+			if (listaGestorCompletoBattlenet == null)
+			{
+				listaGestorCompletoBattlenet = new List<JuegoUsuario>();
+			}
+
+			listaGestorCompletoBattlenet = await BaseDatos.Juegos.Buscar.MultiplesJuegosUsuario(listaGestorCompletoBattlenet, JuegoDRM.BattleNet, juegos.Battlenet, false, true);
+		}
+
+		cargadoPerfilJuegosCompleto = true;
+	}
+
+	#endregion
+
+	#region Juegos Completo
+
+	[PersistentState] public int pestañaMostrar { get; set; }
+
+	private async Task CambiarPestaña(MouseEventArgs e, int nuevaPestaña)
+	{
+		pestañaMostrar = nuevaPestaña;
+
+		await CambiarPestaña(nuevaPestaña);
+	}
+
+	[PersistentState] public string fondoPerfilJuegosCompletoSteam { get; set; }
+	[PersistentState] public string fondoPerfilJuegosCompletoGog { get; set; }
+	[PersistentState] public string fondoPerfilJuegosCompletoEpicGames { get; set; }
+	[PersistentState] public string fondoPerfilJuegosCompletoAmazon { get; set; }
+	[PersistentState] public string fondoPerfilJuegosCompletoEA { get; set; }
+	[PersistentState] public string fondoPerfilJuegosCompletoBattlenet { get; set; }
+
+	private async Task CambiarPestaña(int nuevaPestaña)
+	{
+		fondoPerfilJuegosCompletoSteam = "background: transparent;";
+		fondoPerfilJuegosCompletoGog = "background: transparent;";
+		fondoPerfilJuegosCompletoEpicGames = "background: transparent;";
+		fondoPerfilJuegosCompletoAmazon = "background: transparent;";
+		fondoPerfilJuegosCompletoEA = "background: transparent;";
+		fondoPerfilJuegosCompletoBattlenet = "background: transparent;";
+
+		if (nuevaPestaña == 0)
+		{
+			fondoPerfilJuegosCompletoSteam = "background: var(--botonSeleccionado);";
+			listaMostrarCompleto = listaGestorCompletoSteam;
+		}
+		else if (nuevaPestaña == 1)
+		{
+			fondoPerfilJuegosCompletoGog = "background: var(--botonSeleccionado);";
+			listaMostrarCompleto = listaGestorCompletoGog;
+		}
+		else if (nuevaPestaña == 2)
+		{
+			fondoPerfilJuegosCompletoEpicGames = "background: var(--botonSeleccionado);";
+			listaMostrarCompleto = listaGestorCompletoEpicGames;
+		}
+		else if (nuevaPestaña == 3)
+		{
+			fondoPerfilJuegosCompletoAmazon = "background: var(--botonSeleccionado);";
+			listaMostrarCompleto = listaGestorCompletoAmazon;
+		}
+		else if (nuevaPestaña == 4)
+		{
+			fondoPerfilJuegosCompletoEA = "background: var(--botonSeleccionado);";
+			listaMostrarCompleto = listaGestorCompletoEA;
+		}
+		else if (nuevaPestaña == 5)
+		{
+			fondoPerfilJuegosCompletoBattlenet = "background: var(--botonSeleccionado);";
+			listaMostrarCompleto = listaGestorCompletoBattlenet;
+		}
+
+		FiltrarJuegos();
+	}
+
+	private string textoBuscador { get; set; }
+	private bool mostrarBuscador { get; set; } = false;
+	private string anchoBuscador => mostrarBuscador ? "width: 100%;" : "width: 45px;";
+	private string fondoBuscador = "background-color: var(--fondoEntrada);";
+	private bool haEscrito = false;
+
+	private void MostrarOcultarBuscador()
+	{
+		mostrarBuscador = !mostrarBuscador;
+
+		if (mostrarBuscador == false)
+		{
+			textoBuscador = string.Empty;
+		}
+	}
+
+	private async Task TextoCambiaBuscador()
+	{
+		FiltrarJuegos();
+
+		if (haEscrito == false)
+		{
+			if (textoBuscador?.Trim().Length > 0)
+			{
+				haEscrito = true;
+			}
+		}
+		else if (haEscrito == true)
+		{
+			if (textoBuscador?.Trim().Length == 0)
+			{
+				mostrarBuscador = false;
+				haEscrito = false;
+			}
+		}
+	}
+
+	private void ClickBuscador()
+	{
+		fondoBuscador = "background-color: var(--fondoBotonPequeñoHover);";
+	}
+
+	private void PerderBuscador()
+	{
+		if (string.IsNullOrEmpty(textoBuscador) == true)
+		{
+			fondoBuscador = "background-color: var(--fondoEntrada);";
+		}
+	}
+
+	private void FiltrarJuegos()
+	{
+		List<JuegoUsuario> origen = null;
+
+		if (pestañaMostrar == 0)
+		{
+			origen = listaGestorCompletoSteam;
+		}
+		else if (pestañaMostrar == 1)
+		{
+			origen = listaGestorCompletoGog;
+		}
+		else if (pestañaMostrar == 2)
+		{
+			origen = listaGestorCompletoEpicGames;
+		}
+		else if (pestañaMostrar == 3)
+		{
+			origen = listaGestorCompletoAmazon;
+		}
+		else if (pestañaMostrar == 4)
+		{
+			origen = listaGestorCompletoEA;
+		}
+		else if (pestañaMostrar == 5)
+		{
+			origen = listaGestorCompletoBattlenet;
+		}
+
+		string texto = textoBuscador?.Trim();
+
+		if (string.IsNullOrEmpty(texto) == true || origen == null)
+		{
+			listaMostrarCompleto = origen;
+		}
+		else
+		{
+			listaMostrarCompleto = origen.Where(j => j.Nombre?.Contains(texto, StringComparison.OrdinalIgnoreCase) == true).ToList();
+		}
 	}
 
 	#endregion
@@ -468,13 +830,19 @@ else
 
 	private bool enseñarJuegos = false;
 
-	private void PestañaJuegos()
+	private async Task PestañaJuegos()
 	{
 		if (enseñarJuegos == false)
 		{
 			PestañasOcultar();
 
 			enseñarJuegos = true;
+
+			Task tareaPerfilJuegosCompleto = (cargadoPerfilJuegosCompleto == false) ? CargarPerfilJuegosCompleto(perfil.Id) : Task.CompletedTask;
+
+			await Task.WhenAll(tareaPerfilJuegosCompleto);
+
+			await CambiarPestaña(0);
 		}
 		else
 		{

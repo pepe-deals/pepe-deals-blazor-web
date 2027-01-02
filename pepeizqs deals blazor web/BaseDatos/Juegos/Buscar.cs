@@ -1187,7 +1187,7 @@ END DESC";
 			}
 		}
 
-		public static async Task<List<JuegoUsuario>> MultiplesJuegosUsuario(List<JuegoUsuario> juegos, JuegoDRM drm, List<string> ids, bool perfil = false)
+		public static async Task<List<JuegoUsuario>> MultiplesJuegosUsuario(List<JuegoUsuario> juegos, JuegoDRM drm, List<string> ids, bool perfil = false, bool ordenarReseñas = false)
 		{
 			string imagen = "Capsule_231x87";
 
@@ -1238,7 +1238,7 @@ END DESC";
 
 					if (ids.Count > 0)
 					{
-						sqlBuscar = "SELECT id, nombre, JSON_VALUE(imagenes, '$." + imagen + "'), " + campo + " FROM juegos WHERE " + campo + " IN (";
+						sqlBuscar = "SELECT id, nombre, JSON_VALUE(imagenes, '$." + imagen + "'), " + campo + " FROM juegos j WHERE " + campo + " IN (";
 
 						int i = 0;
 						while (i < ids.Count)
@@ -1260,6 +1260,15 @@ END DESC";
 
 					if (string.IsNullOrEmpty(sqlBuscar) == false)
 					{
+						if (ordenarReseñas == true)
+						{
+							sqlBuscar = $@"{sqlBuscar}
+								ORDER BY CASE 
+									WHEN j.analisis = 'null' OR j.analisis IS NULL THEN 0 
+									ELSE CONVERT(int, REPLACE(JSON_VALUE(j.analisis, '$.Cantidad'),',',''))
+								END DESC";
+						}
+
 						try
 						{
 							var resultados = await Herramientas.Conexiones.Pepedeals.Select(async conexion =>
